@@ -494,6 +494,8 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .ntben{display:inline-flex;gap:4px}.ntben .chip.on.benA{background:var(--blue);border-color:var(--blue);color:#fff}.ntben .chip.on.benB{background:var(--orange);border-color:var(--orange);color:#fff}
 .ntthem{display:flex;gap:8px;padding:10px 14px;align-items:center}.ntthem .inp{flex:1}
 .ntzh{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
+/* Bảng phân công công việc (v2.81) */
+.pcrow{margin-bottom:10px}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}
 .ntgio{margin:4px 0 10px}.ntgiom{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--soft)}
 .ntgiom .codv .inp{max-width:180px}.ntdat{color:var(--green);font-weight:600;margin-top:4px}
 .ngtmuc .stt{font:700 12.5px/1.5 var(--f-mono);color:var(--ink3)}
@@ -11170,7 +11172,7 @@ VIEWS.cv = {
       ${kstHtml('k-red', 'cvKQua', null, all.filter(cvQua).length, 'data-act="cvLoc" data-v="qua"')}${kstHtml('k-green', 'cvKKT', null, all.filter((x) => x.trangThai === 'XONG').length, 'data-act="cvLoc" data-v="kt"')}</div>`;
     o += `<div class="btns cvbtns">${can('ghiviec') ? `<button class="btn" data-act="cvNew">${IC.plus} ${t('cvGhi')}</button>` : ''}${can('confirm') ? `<button class="btn${can('ghiviec') ? ' ghost' : ''}" data-act="go" data-v="scGhi">${IC.wrench || IC.edit} ${t('scGhiBtn')}</button>` : ''}<button class="btn ghost" data-act="go" data-v="scDS">${IC.hist} ${t('scDSBtn')}</button>${srvOld('ngt') ? '' : `<button class="btn ghost" data-act="tab" data-v="ngt">${IC.check} ${t('ngtMo')}</button>`}
       ${ql && nCho ? `<button class="btn y" data-act="go" data-v="cvGiao">${IC.user} ${t('cvGiaoN', { n: nCho })}</button>` : ''}
-      ${ql ? `<button class="btn ghost" data-act="go" data-v="cvLap">${IC.refresh} ${t('cvLapBtn')}</button><button class="btn ghost" data-act="go" data-v="cvBC">${IC.dl} ${t('cvBCBtn')}</button><button class="btn ghost" data-act="xlsGiao">${IC.dl} ${t('xlsGiaoBtn')}</button>` : ''}</div>`;
+      ${ql ? `<button class="btn ghost" data-act="go" data-v="cvLap">${IC.refresh} ${t('cvLapBtn')}</button><button class="btn ghost" data-act="go" data-v="cvBC">${IC.dl} ${t('cvBCBtn')}</button><button class="btn ghost" data-act="xlsGiao">${IC.dl} ${t('xlsGiaoBtn')}</button><button class="btn ghost" data-act="go" data-v="cvPC">${IC.list || IC.dl} ${t('pcBtn')}</button>` : ''}</div>`;
     const bang = isWide() && ql;
     if (bang) o += `<div class="seg" style="margin-bottom:12px"><button class="${f.cvXem !== 'nguoi' ? 'on' : ''}" data-act="cvXem" data-v="ds">${tv('xemDS')} ${tz('xemDS')}</button><button class="${f.cvXem === 'nguoi' ? 'on' : ''}" data-act="cvXem" data-v="nguoi">${tv('xemNguoi')} ${tz('xemNguoi')}</button></div>`;
     if (bang && f.cvXem === 'nguoi') return o + cvBoard();
@@ -11972,6 +11974,187 @@ function bcWorkbook(ym) {
 }
 // Việc đang giao (chờ giao, đã giao, đang làm, tạm hoãn): trang tổng hợp + mỗi người một trang để in ra đưa cho từng người
 const KHONG_DAU = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+// ===================== Bảng phân công công việc (v2.81) — xuất Excel song ngữ, logo để giao việc =====================
+// Quản lý lập bảng cho một ngày (vd Chủ nhật): mỗi dòng một việc, chọn người làm theo danh sách nhân viên (tên Việt + tên Trung),
+// thời gian, ghi chú. Lấy được các việc đang giao trong app. Chữ tiếng Việt chưa có tiếng Trung thì tự dịch khi xuất (Google Dịch
+// qua máy chủ). Bảng nháp lưu trên máy này theo ngày để sửa tiếp.
+Object.assign(TX, {
+  t_cvPC: ['Bảng phân công công việc', '工作安排表'], pcBtn: ['Bảng phân công', '工作安排表'],
+  pcHelp: ['Lập bảng giao việc cho một ngày: nội dung, người làm (chọn trong danh sách nhân viên), thời gian, ghi chú. Bấm Xuất Excel: chữ tiếng Việt chưa có tiếng Trung tự dịch, file có logo Credible, in ra giao cho nhân viên.',
+    '为某一天编制工作安排：内容、人员（从员工名单中选择）、时间、备注。点击导出Excel：未有中文的越南语自动翻译，文件带可悦Logo，打印后派发给员工。'],
+  pcNgay: ['Ngày làm', '工作日期'], pcHomNay: ['Hôm nay', '今天'], pcMai: ['Ngày mai', '明天'], pcCN: ['Chủ nhật này', '本周日'],
+  pcTD: ['Tiêu đề (tiếng Việt)', '标题（越南语）'], pcTDZh: ['Tiêu đề (tiếng Trung)', '标题（中文）'],
+  pcViec: ['Công việc', '工作'], pcND: ['Nội dung công việc', '工作内容'], pcNDZh: ['Tiếng Trung (tự dịch khi xuất, sửa được)', '中文（导出时自动翻译，可修改）'],
+  pcNguoi: ['Người làm', '人员'], pcNguoiHelp: ['Chọn theo danh sách nhân viên (Lịch trực → Danh sách người). Người nghỉ ngày này có ghi chú.', '按员工名单选择（值班 → 人员名单）。当天请假的人有标注。'],
+  pcTG: ['Thời gian', '时间'], pcGC: ['Ghi chú', '备注'], pcThem: ['Thêm việc', '添加工作'], pcBo: ['Bỏ dòng', '删除'],
+  pcLay: ['Lấy việc đang giao ({n})', '导入在办工作（{n}）'], pcLayXong: ['Đã thêm {n} việc đang giao', '已导入 {n} 项在办工作'], pcLayKhong: ['Không còn việc đang giao nào chưa có trong bảng', '没有未导入的在办工作'],
+  pcDich: ['Dịch sang tiếng Trung', '翻译成中文'], pcDichXong: ['Đã dịch {n} câu', '已翻译 {n} 句'], pcDichLoi: ['Chưa dịch được (cần mạng) — vẫn xuất bản tiếng Việt', '暂时无法翻译（需联网）——仍导出越南语版'],
+  pcXuat: ['Xuất Excel giao việc', '导出派工Excel'], pcXoa: ['Xoá bảng này', '清空此表'], pcXoaHoi: ['Xoá hết các dòng của bảng ngày này?', '清空该日期的所有行？'],
+  pcTrong: ['Chưa có việc nào — bấm Thêm việc hoặc Lấy việc đang giao', '暂无工作——点击添加工作或导入在办工作'],
+  pcThieuND: ['Dòng {n} chưa có nội dung', '第 {n} 行未填写内容'], pcChuaNguoi: ['Chưa có danh sách nhân viên: lập ở Lịch trực → Điểm danh → Danh sách người.', '尚无员工名单：请在 值班 → 考勤 → 人员名单 中建立。'],
+  pcHT: ['Hoàn thành', '是否完成'], pcLap: ['Người lập', '制表人'], pcXN: ['Trưởng bộ phận', '部门主管']
+});
+Object.assign(TITLES, { cvPC: 't_cvPC' });
+HAN_CHE.add('cvPC');
+// Người để phân công: danh sách nhân viên theo tên (điểm danh, có tên Trung); chưa lập danh sách thì dùng tài khoản app
+function pcNguoiDS() {
+  const dd = ddNguoi();
+  if (dd.length) return dd.map((n) => ({ k: 'd:' + n.id, id: n.id, ten: n.ten, zh: ddTT(n).tenZh || '', uid: n.uid || '' }));
+  return nvDS().filter((n) => n.vaiTro !== 'admin').map((n) => ({ k: 'u:' + n.id, id: '', ten: n.ten, zh: n.tenZh && n.tenZh !== n.ten ? n.tenZh : '', uid: n.id }));
+}
+function pcTen(k) {
+  const n = pcNguoiDS().find((x) => x.k === k);
+  if (n) return n;
+  const u = k.indexOf('u:') === 0 && S.V.nvById[k.slice(2)];
+  return u ? { k, ten: u.ten, zh: u.tenZh && u.tenZh !== u.ten ? u.tenZh : '', uid: u.id } : { k, ten: '', zh: '' };
+}
+const pcNgayZh = (d) => +d.slice(5, 7) + '月' + +d.slice(8, 10) + '日';
+function pcTDMacDinh(ngay) {
+  const cd = (S.base && S.base.caiDat) || {}, cn = wday(ngay) === 0;
+  return [(cd.ddBoPhan || 'Bộ phận thiết bị') + ' — Phân công công việc' + (cn ? ' Chủ nhật' : '') + ' ' + fmtD(ngay),
+    '越南可悦' + (cd.ddBoPhanZh || '设备部') + '-' + (cn ? '周日' : '') + '工作安排（' + pcNgayZh(ngay) + '）'];
+}
+// Nháp theo ngày (máy này): giữ 15 ngày gần nhất
+const pcKho = () => store.get('bd_pc', {}) || {};
+function pcLuu(f) {
+  const k = pcKho(); k[f.ngay] = f;
+  Object.keys(k).sort().reverse().slice(15).forEach((d) => { delete k[d]; });
+  store.set('bd_pc', k);
+}
+function pcMo(ngay) {
+  const f = pcKho()[ngay];
+  if (f && Array.isArray(f.rows)) return Object.assign({ td: '', tdZh: '', tdTay: false }, f);
+  const [td, tdZh] = pcTDMacDinh(ngay);
+  return { ngay, td, tdZh, tdTay: false, rows: [pcDongMoi(ngay)] };
+}
+const pcDongMoi = (ngay) => ({ nd: '', ndZh: '', ndTu: false, nguoi: [], tg: fmtD(ngay), gc: '', gcZh: '', gcTu: false, cv: '' });
+// Việc đang giao trong app chưa có trong bảng (hạn tới ngày này hoặc không hạn)
+const pcViecMo = (f) => S.V.cv.filter((x) => cvMo(x) && x.trangThai !== 'CHO_GIAO' && (!x.han || x.han <= f.ngay) && !f.rows.some((r) => r.cv === x.id));
+VIEWS.cvPC = {
+  html(p) {
+    if (!p.f) p.f = pcMo(S.f.pcNgay || TODAY());
+    const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo(f);
+    const nghi = (n) => { if (!n.id) return ''; const m = ddMa(f.ngay, n.id); return DD_NGHI.indexOf(m) >= 0 ? m : ''; };
+    let o = `<div class="card pad"><div class="help">${t('pcHelp')}</div>
+      <div class="row2f" style="margin-top:10px"><label class="fld"><span>${t('pcNgay')}</span><input class="inp" type="date" id="pcNgay" value="${esc(f.ngay)}"></label>
+        <div class="fld"><span>&nbsp;</span><div class="chips">${[['pcHomNay', cn], ['pcMai', addD(cn, 1)], ['pcCN', cnNay]].map(([k, d]) => `<button type="button" class="chip${f.ngay === d ? ' on' : ''}" data-act="pcNgayChon" data-v="${d}">${t(k)}</button>`).join('')}</div></div></div>
+      <label class="fld"><span>${t('pcTD')}</span><input class="inp" data-pf="td" maxlength="150" value="${esc(f.td)}"></label>
+      <label class="fld"><span>${t('pcTDZh')}</span><input class="inp" lang="zh-CN" data-pf="tdZh" maxlength="150" value="${esc(f.tdZh)}"></label></div>`;
+    if (!ds.length) o += `<div class="note warn" style="margin-top:10px">${t('pcChuaNguoi')}</div>`;
+    o += `<div class="sec"><h2>${tv('pcViec')} <span class="zi">${tz('pcViec')}</span><span class="cnt">${f.rows.length}</span></h2></div>
+      <div class="help" style="margin:-2px 0 8px">${t('pcNguoiHelp')}</div>`;
+    o += f.rows.length ? f.rows.map((r, i) => `<div class="card pad pcrow" data-i="${i}">
+      <div class="pch"><b class="mono">${i + 1}</b><span style="flex:1"></span><button type="button" class="btn ghost sm" data-act="pcBo" data-i="${i}" aria-label="${esc(tp('pcBo'))}">✕</button></div>
+      <div class="row2f"><label class="fld"><span>${t('pcND')}</span><textarea class="inp" rows="2" data-pr="${i}" data-k="nd" maxlength="300">${esc(r.nd)}</textarea></label>
+        <label class="fld"><span>${t('pcNDZh')}</span><textarea class="inp" rows="2" lang="zh-CN" data-pr="${i}" data-k="ndZh" maxlength="300">${esc(r.ndZh)}</textarea></label></div>
+      <div class="fld"><span>${t('pcNguoi')}</span><div class="chips">${ds.map((n) => { const ng = nghi(n), on = r.nguoi.indexOf(n.k) >= 0; return `<button type="button" class="chip${on ? ' on' : ''}${ng ? ' pcnghi' : ''}" data-act="pcNguoi" data-i="${i}" data-k="${esc(n.k)}"${ng ? ` title="${esc(tp('dd_' + ng))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${ng ? ` <small>· ${esc(tv('dd_' + ng))}</small>` : ''}</button>`; }).join('')}
+        ${r.nguoi.filter((k) => !ds.some((n) => n.k === k)).map((k) => { const n = pcTen(k); return n.ten ? `<button type="button" class="chip on" data-act="pcNguoi" data-i="${i}" data-k="${esc(k)}">${esc(n.ten)}</button>` : ''; }).join('')}</div></div>
+      <div class="row2f"><label class="fld"><span>${t('pcTG')}</span><input class="inp" data-pr="${i}" data-k="tg" maxlength="60" value="${esc(r.tg)}"></label>
+        <label class="fld"><span>${t('pcGC')}</span><input class="inp" data-pr="${i}" data-k="gc" maxlength="200" value="${esc(r.gc)}"></label></div>
+      ${r.gcZh ? `<label class="fld"><span>${t('pcGC')} · 中文</span><input class="inp" lang="zh-CN" data-pr="${i}" data-k="gcZh" maxlength="200" value="${esc(r.gcZh)}"></label>` : ''}</div>`).join('')
+      : `<div class="card empty">${t('pcTrong')}</div>`;
+    o += `<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-act="pcThem">${IC.plus} ${t('pcThem')}</button>
+        ${mo.length ? `<button type="button" class="btn ghost" data-act="pcLay">${IC.list || IC.plus} ${t('pcLay', { n: mo.length })}</button>` : ''}</div>
+      <div class="err" id="pcErr" hidden></div>
+      <div class="btns" style="margin-top:14px"><button type="button" class="btn g" data-act="pcXuat">${IC.dl} ${t('pcXuat')}</button>
+        <button type="button" class="btn ghost" data-act="pcDichBtn">${t('pcDich')}</button>
+        <button type="button" class="btn ghost" data-act="pcXoa">${t('pcXoa')}</button></div>`;
+    return o;
+  },
+  after(p) {
+    const f = p.f;
+    $$('[data-pf]').forEach((el) => el.addEventListener('input', () => { f[el.dataset.pf] = el.value; f.tdTay = true; pcLuu(f); }));
+    $$('[data-pr]').forEach((el) => el.addEventListener('input', () => {
+      const r = f.rows[+el.dataset.pr], k = el.dataset.k; if (!r) return;
+      r[k] = el.value;
+      // Sửa chữ tiếng Việt thì bản dịch tự động cũ không còn đúng; sửa tay ô tiếng Trung thì giữ
+      if (k === 'nd' && r.ndTu) { r.ndZh = ''; r.ndTu = false; const z = $(`[data-pr="${el.dataset.pr}"][data-k="ndZh"]`); if (z) z.value = ''; }
+      if (k === 'gc' && r.gcTu) { r.gcZh = ''; r.gcTu = false; }
+      if (k === 'ndZh') r.ndTu = false;
+      if (k === 'gcZh') r.gcTu = false;
+      pcLuu(f);
+    }));
+    const ng = $('#pcNgay');
+    if (ng) ng.addEventListener('change', () => { if (ng.value) pcDoiNgay(p, ng.value); });
+  }
+};
+function pcDoiNgay(p, d) { S.f.pcNgay = d; p.f = pcMo(d); render(); }
+// Dịch các ô tiếng Việt chưa có tiếng Trung (tối đa 40 câu mỗi lần gọi). Trả số câu đã dịch; lỗi mạng thì -1.
+async function pcDichCon(f) {
+  const viec = [];
+  f.rows.forEach((r) => {
+    if (String(r.nd).trim() && !String(r.ndZh).trim()) viec.push([r, 'nd']);
+    if (String(r.gc).trim() && !String(r.gcZh).trim()) viec.push([r, 'gc']);
+  });
+  let n = 0;
+  for (let i = 0; i < viec.length; i += 40) {
+    const lo = viec.slice(i, i + 40);
+    let kq;
+    try { kq = await api('translate', { ds: lo.map(([r, k]) => String(r[k]).trim().slice(0, 200)) }); } catch (e) { return n ? n : -1; }
+    lo.forEach(([r, k], j) => { const z = String(((kq && kq.dich) || [])[j] || '').trim(); if (z) { r[k + 'Zh'] = z; r[k + 'Tu'] = true; n++; } });
+  }
+  pcLuu(f);
+  return n;
+}
+// Excel: logo, tiêu đề Việt / Trung, STT | Nội dung | Nhân viên | Thời gian | Hoàn thành | Ghi chú — mỗi ô hai thứ tiếng
+function pcXlsx(f) {
+  const B = { border: '#000000', valign: 'center', wrap: 1 }, H = Object.assign({ b: 1, fill: '#D9E1F2', align: 'center', sz: 11 }, B);
+  const c = (v, st) => ({ v: v === undefined || v === null ? '' : v, s: Object.assign({}, B, st || {}) }), tx = (v, st) => ({ v, s: Object.assign({ valign: 'center', wrap: 1 }, st || {}) });
+  const hai = (a, b) => (String(b || '').trim() ? String(a || '') + '\n' + String(b).trim() : String(a || ''));
+  const rows = [], merges = [], heights = {}, dong = (cells, h) => { rows.push(cells); if (h) heights[rows.length] = h; return rows.length; }, tron = (r, a, b) => merges.push(a + r + ':' + b + r);
+  let r = dong([tx(f.tdZh || '', { b: 1, sz: 18, align: 'center' })], 30); tron(r, 'A', 'F');
+  r = dong([tx(f.td || '', { b: 1, sz: 13, align: 'center' })], 22); tron(r, 'A', 'F');
+  r = dong([tx('Ngày · 日期: ' + fmtD(f.ngay) + ' (' + WD_VI_F[wday(f.ngay)] + ' · ' + WD_ZH_F[wday(f.ngay)] + ')', { i: 1, align: 'center' })]); tron(r, 'A', 'F');
+  dong([]);
+  dong([c('STT\n序号', H), c('Nội dung công việc\n工作内容', H), c('Nhân viên\n人员', H), c('Thời gian\n时间', H), c('Hoàn thành\n是否完成', H), c('Ghi chú\n备注', H)], 34);
+  const tgZh = (v) => { const m = /^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(String(v || '').trim()); return m ? (+m[2]) + '月' + (+m[1]) + '日' : ''; };
+  f.rows.filter((x) => String(x.nd).trim()).forEach((x, i) => {
+    const ng = x.nguoi.map(pcTen).filter((n) => n.ten);
+    const vi = ng.map((n) => n.ten).join(', '), zh = ng.some((n) => n.zh) ? ng.map((n) => n.zh || n.ten).join('，') : '';
+    // Chiều cao dòng theo số dòng chữ ước tính của ô dài nhất (cột rộng 46 / 30 / 32 ký tự)
+    const soDong = (v, w) => String(v || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / w)), 0);
+    const h = Math.max(40, 15 * Math.max(soDong(hai(x.nd, x.ndZh), 44), soDong(hai(vi, zh), 28), soDong(hai(x.gc, x.gcZh), 30)) + 8);
+    dong([c(i + 1, { align: 'center' }), c(hai(x.nd, x.ndZh)), c(hai(vi, zh), { align: 'center' }), c(hai(x.tg, tgZh(x.tg)), { align: 'center' }), c('☐', { align: 'center', sz: 14 }), c(hai(x.gc, x.gcZh))], h);
+  });
+  dong([]);
+  r = dong([tx('Người lập · 制表人: ______________________', { b: 1 }), '', '', tx('Trưởng bộ phận · 部门主管: ______________________', { b: 1 })], 26); tron(r, 'A', 'C'); tron(r, 'D', 'F');
+  return XW.build([{ name: 'Phan cong', rows, cols: [6, 46, 30, 16, 12, 32], merges, heights, landscape: true }]);
+}
+Object.assign(ACT, {
+  pcNgayChon: (el) => pcDoiNgay(topV().p, el.dataset.v),
+  pcThem: () => { const f = topV().p.f; f.rows.push(pcDongMoi(f.ngay)); pcLuu(f); render(); },
+  pcBo: (el) => { const f = topV().p.f; f.rows.splice(+el.dataset.i, 1); pcLuu(f); render(); },
+  pcNguoi: (el) => { const f = topV().p.f, r = f.rows[+el.dataset.i]; if (!r) return; const k = el.dataset.k, j = r.nguoi.indexOf(k); if (j >= 0) r.nguoi.splice(j, 1); else r.nguoi.push(k); pcLuu(f); render(); },
+  pcLay: () => {
+    const f = topV().p.f, mo = pcViecMo(f), ds = pcNguoiDS();
+    if (!mo.length) { toast(t('pcLayKhong')); return; }
+    // Hàng trống đầu tiên thì thay luôn
+    if (f.rows.length === 1 && !String(f.rows[0].nd).trim() && !f.rows[0].nguoi.length) f.rows = [];
+    const keyCua = (uid) => { const n = ds.find((x) => x.uid === uid); return n ? n.k : 'u:' + uid; };
+    mo.sort(cvSapMo).forEach((x) => {
+      const nd = x.tieuDe + (x.ma ? ' (' + mh(x.ma) + ')' : ''), ndZh = x.tieuDeDich ? x.tieuDeDich + (x.ma ? '（' + mh(x.ma) + '）' : '') : '';
+      f.rows.push(Object.assign(pcDongMoi(f.ngay), { nd, ndZh, nguoi: [x.uidLam].concat(x.uidPhu || []).filter(Boolean).map(keyCua), cv: x.id, tg: x.han ? fmtD(x.han) : fmtD(f.ngay) }));
+    });
+    pcLuu(f); toast(t('pcLayXong', { n: mo.length })); render();
+  },
+  pcDichBtn: async (el) => {
+    const f = topV().p.f; el.disabled = true;
+    const n = await pcDichCon(f); el.disabled = false;
+    toast(n < 0 ? t('pcDichLoi') : t('pcDichXong', { n }), n < 0); render();
+  },
+  pcXuat: async (el) => {
+    const f = topV().p.f, fe = $('#pcErr'); fe.hidden = true;
+    const thieu = f.rows.findIndex((r) => !String(r.nd).trim() && (r.nguoi.length || String(r.gc).trim()));
+    if (thieu >= 0) { fe.innerHTML = t('pcThieuND', { n: thieu + 1 }); fe.hidden = false; return; }
+    el.disabled = true;
+    const n = await pcDichCon(f);
+    if (n < 0) toast(t('pcDichLoi'), true);
+    let blob; try { blob = pcXlsx(f); } catch (e) { el.disabled = false; toast(t('LOI', { m: e.message }), true); return; }
+    el.disabled = false; render();
+    await saveFile(blob, 'Phan-cong-cong-viec_' + f.ngay + '.xlsx');
+  },
+  pcXoa: () => { const f = topV().p.f; if (!confirm(tp('pcXoaHoi'))) return; f.rows = []; pcLuu(f); render(); }
+});
 function giaoWorkbook() {
   const today = TODAY(), B = { border: true }, H = { b: 1, fill: '#1E3A6E', color: '#FFFFFF', align: 'center', valign: 'center', wrap: 1, border: '#5B6B8A' };
   const T = (txt) => [{ v: txt, s: { b: 1, sz: 14 } }], hd = (ks) => ks.map((k) => ({ v: tp(k).replace(' · ', '\n'), s: H }));
@@ -11983,11 +12166,11 @@ function giaoWorkbook() {
   const xuat = [{ v: tp('xlsExported') + ': ' + fmtD(today), s: { i: 1, color: '#55625F' } }];
   const may = (x) => (x.ma ? mh(x.ma) + (tbTen(x.ma) ? ' · ' + tbTen(x.ma) : '') : '');
   const han = (x) => ngay(x.han, cvQua(x) ? { color: '#C62828', b: 1 } : {});
-  const phu = (x) => (x.uidPhu || []).map(nvTen).filter(Boolean).join(', ');
+  const phu = (x) => (x.uidPhu || []).map(nvTen2).filter(Boolean).join(', ');
   // Trang 1: tất cả
   const r1 = [T('Việc đang giao · 在办工作 — ' + fmtD(today)), xuat, [], hd(['stt', 'thSo', 'thViec', 'thLoaiCV', 'thUu', 'thMay', 'thNguoiLam', 'thLamCung', 'thNgayGiao', 'thHanCV', 'thTT'])];
   ds.forEach((x, i) => r1.push([c(i + 1, { align: 'center' }), c(x.so ? '#' + x.so : ''), c(sv1(x.tieuDe, x.tieuDeDich, '\n')), c(tp('lv_' + x.loai)), c(tp('uu_' + x.uuTien)), c(may(x)),
-    c(x.nguoiLam || tp('cv_CHO_GIAO'), x.nguoiLam ? {} : { color: '#C25E00' }), c(phu(x)), ngay(x.lucGiao), han(x), c(tp('cv_' + x.trangThai))]));
+    c((x.uidLam && nvTen2(x.uidLam)) || x.nguoiLam || tp('cv_CHO_GIAO'), x.nguoiLam ? {} : { color: '#C25E00' }), c(phu(x)), ngay(x.lucGiao), han(x), c(tp('cv_' + x.trangThai))]));
   if (!ds.length) r1.push([c(tp('xlsGiaoTrong'))]);
   const sheets = [{ name: 'Tat ca', rows: r1, cols: [5, 7, 40, 14, 11, 22, 18, 18, 11, 11, 16], merges: ['A1:K1'], freeze: { r: 4, c: 0 }, landscape: true }];
   // Mỗi người một trang: việc mình làm chính và việc làm cùng
@@ -12000,7 +12183,7 @@ function giaoWorkbook() {
     const r = [T('Phiếu giao việc · 工作派工单 — ' + n.ten + (n.tenZh && n.tenZh !== n.ten ? ' · ' + n.tenZh : '')), [{ v: (n.maNV ? tp('meMa') + ': ' + n.maNV + ' · ' : '') + tp('xlsExported') + ': ' + fmtD(today), s: { i: 1, color: '#55625F' } }], [],
       hd(['stt', 'thSo', 'thViec', 'thUu', 'thMay', 'thLamCung', 'thHanCV', 'thTT', 'thGhiKQ'])];
     a.forEach((x, j) => {
-      const cung = x.uidLam === n.id ? phu(x) : [x.nguoiLam].concat((x.uidPhu || []).filter((id) => id !== n.id).map(nvTen)).filter(Boolean).join(', ');
+      const cung = x.uidLam === n.id ? phu(x) : [(x.uidLam && nvTen2(x.uidLam)) || x.nguoiLam].concat((x.uidPhu || []).filter((id) => id !== n.id).map(nvTen2)).filter(Boolean).join(', ');
       r.push([c(j + 1, { align: 'center' }), c(x.so ? '#' + x.so : ''), c(sv1(x.tieuDe, x.tieuDeDich, '\n') + (x.moTa ? '\n— ' + sv1(x.moTa, x.moTaDich, '\n') : '')), c(tp('uu_' + x.uuTien)), c(may(x)), c(cung), han(x), c(tp('cv_' + x.trangThai)), c('')]);
     });
     r.push([], [{ v: tp('thKy') + ': ____________________', s: { b: 1 } }]);

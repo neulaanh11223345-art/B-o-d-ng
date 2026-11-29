@@ -591,7 +591,8 @@ const don = await page.evaluate(() => Array.from(document.querySelectorAll('.tcs
 assert.match(don, /ĐƠN XIN TỰ NGUYỆN TĂNG CA/); assert.match(don, /自愿加班申请表/);
 assert.match(don, /CÔNG TY TNHH CREDIBLE VIỆT NAM/);
 // Logo công ty lấy từ chính mẫu đơn giấy, nhúng thẳng vào app nên in offline vẫn có
-assert.equal(await page.locator('.tcsheet.don .dh .lg img').count(), 1, 'đầu tờ có logo công ty');
+// (chạy đúng Chủ nhật thì có thêm tờ Chủ nhật riêng: mỗi tờ một logo)
+assert.equal(await page.locator('.tcsheet.don .dh .lg img').count(), await page.locator('.tcsheet.don').count(), 'đầu mỗi tờ có logo công ty');
 assert.ok(await page.evaluate(() => {
   const i = document.querySelector('.tcsheet.don .dh .lg img');
   return i.src.startsWith('data:image/png;base64,') && i.naturalWidth > 0;
@@ -607,8 +608,9 @@ assert.equal(await page.locator('.tcsheet.don').count(), coCN17 ? 2 : 1, 'một 
 assert.equal(await page.locator('.tcsheet.don').first().locator('.ot tr:not(.tg)').count(), 17, 'hai dòng tiêu đề + đúng 15 dòng như mẫu giấy');
 assert.equal(await page.locator('.tcsheet.don').first().locator('.ot tr.tg').count(), 1, 'thêm một dòng tổng số tiếng ở cuối bảng');
 // Mỗi dòng là một lượt tăng ca: mã thẻ, giờ kiểu 22h00, số tiếng, ngày ở cột Ghi chú
-const hangDon = await page.evaluate(() => Array.from(document.querySelectorAll('.tcsheet.don .ot tr:not(.tg)'))
-  .slice(2).map((tr) => Array.from(tr.children).map((td) => td.textContent.trim())).filter((r) => r[1]));
+// (đọc từng tờ: chạy đúng Chủ nhật thì có thêm tờ Chủ nhật, mỗi tờ hai dòng tiêu đề bảng)
+const hangDon = await page.evaluate(() => Array.from(document.querySelectorAll('.tcsheet.don')).reduce((a, sh) => a.concat(Array.from(sh.querySelectorAll('.ot tr:not(.tg)'))
+  .slice(2).map((tr) => Array.from(tr.children).map((td) => td.textContent.trim())).filter((r) => r[1])), []));
 assert.ok(hangDon.length >= 1, 'có ít nhất một lượt tăng ca trong đơn');
 assert.match(hangDon[0][1], /^V\d+$/, 'cột mã số thẻ');
 assert.equal(hangDon[0][3], '', 'cột KÝ TÊN để trống cho người ký tay');
@@ -3968,6 +3970,75 @@ assert.equal(await page.locator('#main [data-act="ntdnNew"][data-mnk]').count(),
   'máy sắp đến hạn / quá hạn có nút đề nghị bảo dưỡng');
 assert.equal(await page.locator('#main [data-act="ntdnNew"]:not([data-mnk])').count(), 1, 'màn máy nén khí có nút đề nghị bảo dưỡng');
 ok('Bản 2.80.1: đề nghị bảo dưỡng tới kế hoạch dự kiến (không có kết quả), tự dịch, logo; bảo dưỡng xong lập biên bản nghiệm thu từ đề nghị');
+
+// 73. Bảng phân công công việc: chọn ngày (Chủ nhật này), tiêu đề Việt / Trung tự đặt, mỗi dòng việc chọn người làm theo danh sách
+//     nhân viên (tên Việt + Trung, người nghỉ có ghi chú), lấy việc đang giao; xuất Excel song ngữ có logo; nháp lưu theo ngày;
+//     Excel việc đang giao ghi tên người làm kèm tên tiếng Trung
+await page.evaluate(() => { while (S.stack.length > 1) back(); S.f.pcNgay = ''; store.del('bd_pc'); tab('cv'); }); await wait(700);
+assert.equal(await page.locator('#main [data-act="go"][data-v="cvPC"]').count(), 1, 'màn Công việc có nút Bảng phân công');
+await page.click('#main [data-act="go"][data-v="cvPC"]'); await wait(700);
+assert.match(await text('#barTitle'), /Bảng phân công công việc/);
+const cn73 = await page.evaluate(() => { const d = TODAY(); return addD(d, (7 - wday(d)) % 7); });
+await page.click(`[data-act="pcNgayChon"][data-v="${cn73}"]`); await wait(500);
+const td73 = await page.evaluate(() => [topV().p.f.td, topV().p.f.tdZh]);
+assert.match(td73[0], /Phân công công việc Chủ nhật/, 'tiêu đề tiếng Việt theo ngày Chủ nhật: ' + td73[0]);
+assert.match(td73[1], /^越南可悦.*-周日工作安排（\d+月\d+日）$/, 'tiêu đề tiếng Trung kiểu 越南可悦设备部-周日工作安排: ' + td73[1]);
+// Người làm chọn theo danh sách nhân viên (tên Việt + tên Trung)
+const ds73 = await page.evaluate(() => pcNguoiDS().map((n) => n.k));
+assert.deepEqual(ds73, await page.evaluate(() => ddNguoi().map((n) => 'd:' + n.id)), 'người làm lấy theo danh sách nhân viên (theo tên)');
+await page.fill('[data-pr="0"][data-k="nd"]', 'TEST Hỗ trợ máy sản xuất');
+await page.click(`[data-act="pcNguoi"][data-i="0"][data-k="${ds73[0]}"]`); await wait(300);
+await page.click(`[data-act="pcNguoi"][data-i="0"][data-k="${ds73[1]}"]`); await wait(300);
+await page.fill('[data-pr="0"][data-k="gc"]', 'TEST Cơ khí chờ việc');
+await page.click('[data-act="pcThem"]'); await wait(300);
+await page.fill('[data-pr="1"][data-k="nd"]', 'TEST Hỗ trợ lắp đường ống máy 13');
+await page.click(`[data-act="pcNguoi"][data-i="1"][data-k="${ds73[2]}"]`); await wait(300);
+assert.deepEqual(await page.evaluate(() => topV().p.f.rows.map((r) => [r.nd, r.nguoi.length])), [['TEST Hỗ trợ máy sản xuất', 2], ['TEST Hỗ trợ lắp đường ống máy 13', 1]]);
+// Người nghỉ ngày đó (điểm danh) có ghi chú trên nút
+await page.evaluate(async (o) => { mergeResult(await api('attendanceSet', { ngay: o.d, tt: { [o.id]: 'P' } })); render(); }, { d: cn73, id: ds73[3].slice(2) }); await wait(500);
+assert.match(await text(`[data-act="pcNguoi"][data-i="0"][data-k="${ds73[3]}"]`), /Nghỉ phép/, 'người nghỉ phép ngày đó có ghi chú');
+// Lấy việc đang giao: thêm dòng có sẵn tiếng Trung từ việc trong app
+const mo73 = await page.evaluate(() => pcViecMo(topV().p.f).length);
+if (mo73) {
+  await page.click('[data-act="pcLay"]'); await wait(500);
+  const l73 = await page.evaluate(() => topV().p.f.rows.slice(2));
+  assert.equal(l73.length, mo73, 'thêm đủ việc đang giao');
+  assert.ok(l73.every((r) => r.cv && r.nd), 'dòng lấy từ việc trong app');
+}
+await page.evaluate(() => window.scrollTo(0, document.querySelector('.pcrow').getBoundingClientRect().top + window.scrollY - 200)); await wait(300);
+await shot('111-bang-phan-cong');
+// Nháp lưu theo ngày: mở lại vẫn còn
+await page.evaluate(() => { back(); }); await wait(400);
+await page.click('#main [data-act="go"][data-v="cvPC"]'); await wait(600);
+assert.equal(await page.evaluate(() => topV().p.f.ngay), cn73, 'mở lại vào đúng ngày đang làm');
+assert.equal(await page.evaluate(() => topV().p.f.rows[0].nd), 'TEST Hỗ trợ máy sản xuất', 'nháp còn nguyên');
+// Xuất Excel: tự dịch, logo, song ngữ
+await page.evaluate(() => { window.__saveFile0 = window.__saveFile0 || saveFile; saveFile = async (b, n) => { window.__xuat = { b, n }; }; });
+await page.click('[data-act="pcXuat"]'); await wait(1800);
+const x73 = await page.evaluate(async (ks) => {
+  const buf = await window.__xuat.b.arrayBuffer(), r = await (await readXlsx(buf))[0].rows();
+  const ten = ks.slice(0, 2).map(pcTen);
+  return { n: window.__xuat.n, t: r.map((y) => (y || []).join('|')).join('\n'), logo: unzipFile(buf).ten.includes('xl/media/logo.png'), ten, zh: topV().p.f.rows[0].ndZh };
+}, ds73);
+assert.match(x73.n, /^Phan-cong-cong-viec_\d{4}-\d\d-\d\d\.xlsx$/);
+assert.equal(x73.logo, true, 'Excel có logo Credible');
+assert.ok(x73.zh, 'nội dung tự dịch sang tiếng Trung khi xuất');
+assert.match(x73.t, /越南可悦.*-周日工作安排[\s\S]*Phân công công việc Chủ nhật/, 'tiêu đề Trung + Việt');
+assert.match(x73.t, /STT\n序号\|Nội dung công việc\n工作内容\|Nhân viên\n人员\|Thời gian\n时间\|Hoàn thành\n是否完成\|Ghi chú\n备注/, 'cột song ngữ như bảng mẫu');
+const ng73 = x73.ten.map((n) => n.ten).join(', ') + (x73.ten.some((n) => n.zh) ? '\n' + x73.ten.map((n) => n.zh || n.ten).join('，') : '');
+assert.ok(x73.t.indexOf('1|TEST Hỗ trợ máy sản xuất\n' + x73.zh + '|' + ng73 + '|') >= 0, 'dòng 1: nội dung Việt + Trung, người làm Việt + Trung: ' + ng73);
+assert.match(x73.t, /\d\d\/\d\d\/\d{4}\n\d+月\d+日\|☐\|TEST Cơ khí chờ việc\n/, 'thời gian Việt + Trung, ô hoàn thành để tích, ghi chú song ngữ');
+assert.match(x73.t, /Người lập · 制表人[\s\S]*Trưởng bộ phận · 部门主管/);
+// Excel việc đang giao: tên người làm kèm tên tiếng Trung
+const g73 = await page.evaluate(async () => {
+  const x = S.V.cv.find((y) => cvMo(y) && y.uidLam && S.V.nvById[y.uidLam] && S.V.nvById[y.uidLam].tenZh && S.V.nvById[y.uidLam].tenZh !== S.V.nvById[y.uidLam].ten);
+  if (!x) return null;
+  const r = await (await readXlsx(await giaoWorkbook().arrayBuffer()))[0].rows();
+  return [nvTen2(x.uidLam), r.some((y) => (y || []).indexOf(nvTen2(x.uidLam)) >= 0)];
+});
+if (g73) assert.equal(g73[1], true, 'Excel việc đang giao ghi người làm kèm tên tiếng Trung: ' + g73[0]);
+await page.evaluate(async (o) => { saveFile = window.__saveFile0; mergeResult(await api('attendanceSet', { ngay: o.d, tt: {} })); store.del('bd_pc'); while (S.stack.length > 1) back(); }, { d: cn73 }); await wait(300);
+ok('Bản 2.81: bảng phân công công việc — chọn người theo danh sách nhân viên, lấy việc đang giao, Excel song ngữ có logo');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
