@@ -3997,13 +3997,29 @@ assert.deepEqual(await page.evaluate(() => topV().p.f.rows.map((r) => [r.nd, r.n
 // Người nghỉ ngày đó (điểm danh) có ghi chú trên nút
 await page.evaluate(async (o) => { mergeResult(await api('attendanceSet', { ngay: o.d, tt: { [o.id]: 'P' } })); render(); }, { d: cn73, id: ds73[3].slice(2) }); await wait(500);
 assert.match(await text(`[data-act="pcNguoi"][data-i="0"][data-k="${ds73[3]}"]`), /Nghỉ phép/, 'người nghỉ phép ngày đó có ghi chú');
-// Lấy việc đang giao: thêm dòng có sẵn tiếng Trung từ việc trong app
-const mo73 = await page.evaluate(() => pcViecMo(topV().p.f).length);
+// Chọn việc từ Công việc (v2.81.1): tích từng việc muốn đưa vào bảng; lọc đến hạn / tất cả / chờ giao; việc đã có thì không chọn lại
+const mo73 = await page.evaluate(() => pcViecMo().length);
 if (mo73) {
   await page.click('[data-act="pcLay"]'); await wait(500);
+  assert.match(await text('#sheetBg'), /Chọn việc đưa vào bảng/, 'mở danh sách công việc để chọn');
+  const c73 = await page.evaluate(() => ({ han: pcUngVien(topV().p.f, 'han').length, mo: pcUngVien(topV().p.f, 'mo').length, cho: pcUngVien(topV().p.f, 'cho').length, hien: document.querySelectorAll('#pcChonDs [data-pcc]').length }));
+  assert.equal(c73.hien, c73.han, 'mặc định: việc đến hạn ngày này');
+  await page.click('[data-act="pcChonLoc"][data-v="mo"]'); await wait(300);
+  assert.equal(await page.locator('#pcChonDs [data-pcc]').count(), c73.mo, 'lọc tất cả việc đang mở');
+  assert.equal(await page.locator('#pcThemBtn').isDisabled(), true, 'chưa chọn thì chưa thêm được');
+  const ids73 = await page.evaluate(() => [...document.querySelectorAll('#pcChonDs [data-pcc]')].slice(0, 2).map((x) => x.dataset.pcc));
+  for (const id of ids73) { await page.click(`#pcChonDs [data-pcc="${id}"]`); await wait(200); }
+  assert.match(await text('#pcThemBtn'), new RegExp('Thêm ' + ids73.length + ' việc vào bảng'), 'nút ghi số việc đã chọn');
+  await shot('112-chon-viec-vao-bang');
+  await page.click('#pcThemBtn'); await wait(600);
   const l73 = await page.evaluate(() => topV().p.f.rows.slice(2));
-  assert.equal(l73.length, mo73, 'thêm đủ việc đang giao');
-  assert.ok(l73.every((r) => r.cv && r.nd), 'dòng lấy từ việc trong app');
+  assert.deepEqual(l73.map((r) => r.cv), ids73, 'chỉ thêm những việc đã tích (theo thứ tự danh sách)');
+  assert.ok(l73.every((r) => r.nd), 'dòng lấy nội dung từ việc trong app');
+  // Mở lại: việc đã có trong bảng bị khoá, không chọn lại được
+  await page.click('[data-act="pcLay"]'); await wait(400);
+  await page.click('[data-act="pcChonLoc"][data-v="mo"]'); await wait(300);
+  assert.equal(await page.locator(`#pcChonDs [data-pcc="${ids73[0]}"]`).isDisabled(), true, 'việc đã có trong bảng không chọn lại được');
+  await page.evaluate(() => closeSheet()); await wait(300);
 }
 await page.evaluate(() => window.scrollTo(0, document.querySelector('.pcrow').getBoundingClientRect().top + window.scrollY - 200)); await wait(300);
 await shot('111-bang-phan-cong');

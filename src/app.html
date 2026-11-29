@@ -495,7 +495,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .ntthem{display:flex;gap:8px;padding:10px 14px;align-items:center}.ntthem .inp{flex:1}
 .ntzh{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
 /* Bảng phân công công việc (v2.81) */
-.pcrow{margin-bottom:10px}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}
+.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}
 .ntgio{margin:4px 0 10px}.ntgiom{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--soft)}
 .ntgiom .codv .inp{max-width:180px}.ntdat{color:var(--green);font-weight:600;margin-top:4px}
 .ngtmuc .stt{font:700 12.5px/1.5 var(--f-mono);color:var(--ink3)}
@@ -11980,14 +11980,19 @@ const KHONG_DAU = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036
 // qua máy chủ). Bảng nháp lưu trên máy này theo ngày để sửa tiếp.
 Object.assign(TX, {
   t_cvPC: ['Bảng phân công công việc', '工作安排表'], pcBtn: ['Bảng phân công', '工作安排表'],
-  pcHelp: ['Lập bảng giao việc cho một ngày: nội dung, người làm (chọn trong danh sách nhân viên), thời gian, ghi chú. Bấm Xuất Excel: chữ tiếng Việt chưa có tiếng Trung tự dịch, file có logo Credible, in ra giao cho nhân viên.',
-    '为某一天编制工作安排：内容、人员（从员工名单中选择）、时间、备注。点击导出Excel：未有中文的越南语自动翻译，文件带可悦Logo，打印后派发给员工。'],
+  pcHelp: ['Lập bảng giao việc cho một ngày: gõ thêm việc, hoặc bấm "Chọn việc từ Công việc" để tích những việc có sẵn trong app; người làm chọn trong danh sách nhân viên; thời gian, ghi chú. Bấm Xuất Excel: chữ tiếng Việt chưa có tiếng Trung tự dịch, file có logo Credible, in ra giao cho nhân viên.',
+    '为某一天编制工作安排：手动添加工作，或点击“从工作中选择”勾选应用中已有的工作；人员从员工名单中选择；时间、备注。点击导出Excel：未有中文的越南语自动翻译，文件带可悦Logo，打印后派发给员工。'],
   pcNgay: ['Ngày làm', '工作日期'], pcHomNay: ['Hôm nay', '今天'], pcMai: ['Ngày mai', '明天'], pcCN: ['Chủ nhật này', '本周日'],
   pcTD: ['Tiêu đề (tiếng Việt)', '标题（越南语）'], pcTDZh: ['Tiêu đề (tiếng Trung)', '标题（中文）'],
   pcViec: ['Công việc', '工作'], pcND: ['Nội dung công việc', '工作内容'], pcNDZh: ['Tiếng Trung (tự dịch khi xuất, sửa được)', '中文（导出时自动翻译，可修改）'],
   pcNguoi: ['Người làm', '人员'], pcNguoiHelp: ['Chọn theo danh sách nhân viên (Lịch trực → Danh sách người). Người nghỉ ngày này có ghi chú.', '按员工名单选择（值班 → 人员名单）。当天请假的人有标注。'],
   pcTG: ['Thời gian', '时间'], pcGC: ['Ghi chú', '备注'], pcThem: ['Thêm việc', '添加工作'], pcBo: ['Bỏ dòng', '删除'],
-  pcLay: ['Lấy việc đang giao ({n})', '导入在办工作（{n}）'], pcLayXong: ['Đã thêm {n} việc đang giao', '已导入 {n} 项在办工作'], pcLayKhong: ['Không còn việc đang giao nào chưa có trong bảng', '没有未导入的在办工作'],
+  pcLay: ['Chọn việc từ Công việc ({n})', '从工作中选择（{n}）'], pcLayXong: ['Đã thêm {n} việc vào bảng', '已添加 {n} 项工作'], pcLayKhong: ['Không có việc nào đang mở', '没有进行中的工作'],
+  pcChonTD: ['Chọn việc đưa vào bảng', '选择要列入的工作'],
+  pcChonHelp: ['Tích những việc muốn giao trong bảng. Việc đã có trong bảng thì không chọn lại được.', '勾选要列入安排表的工作。已在表中的工作不能重复选择。'],
+  pcLoc_han: ['Đến hạn ngày này', '当天到期'], pcLoc_mo: ['Tất cả việc đang mở', '全部进行中'], pcLoc_cho: ['Chờ giao', '待派工'],
+  pcDaCo: ['Đã có trong bảng', '已在表中'], pcChonHet: ['Chọn hết', '全选'], pcBoChon: ['Bỏ chọn', '取消全选'],
+  pcThemN: ['Thêm {n} việc vào bảng', '添加 {n} 项到表中'], pcKhongViec: ['Không có việc nào trong mục này', '此类中没有工作'],
   pcDich: ['Dịch sang tiếng Trung', '翻译成中文'], pcDichXong: ['Đã dịch {n} câu', '已翻译 {n} 句'], pcDichLoi: ['Chưa dịch được (cần mạng) — vẫn xuất bản tiếng Việt', '暂时无法翻译（需联网）——仍导出越南语版'],
   pcXuat: ['Xuất Excel giao việc', '导出派工Excel'], pcXoa: ['Xoá bảng này', '清空此表'], pcXoaHoi: ['Xoá hết các dòng của bảng ngày này?', '清空该日期的所有行？'],
   pcTrong: ['Chưa có việc nào — bấm Thêm việc hoặc Lấy việc đang giao', '暂无工作——点击添加工作或导入在办工作'],
@@ -12028,12 +12033,35 @@ function pcMo(ngay) {
   return { ngay, td, tdZh, tdTay: false, rows: [pcDongMoi(ngay)] };
 }
 const pcDongMoi = (ngay) => ({ nd: '', ndZh: '', ndTu: false, nguoi: [], tg: fmtD(ngay), gc: '', gcZh: '', gcTu: false, cv: '' });
-// Việc đang giao trong app chưa có trong bảng (hạn tới ngày này hoặc không hạn)
-const pcViecMo = (f) => S.V.cv.filter((x) => cvMo(x) && x.trangThai !== 'CHO_GIAO' && (!x.han || x.han <= f.ngay) && !f.rows.some((r) => r.cv === x.id));
+// Việc trong app để chọn đưa vào bảng (v2.81.1: người dùng tự tích chọn): đến hạn ngày này (hạn tới ngày đó hoặc không hạn),
+// tất cả việc đang mở, hoặc việc chờ giao
+const pcViecMo = () => S.V.cv.filter(cvMo);
+const pcUngVien = (f, loc) => pcViecMo().filter((x) => (loc === 'cho' ? x.trangThai === 'CHO_GIAO' : loc === 'mo' ? true : !x.han || x.han <= f.ngay)).sort(cvSapMo);
+const pcCoTrongBang = (f, id) => f.rows.some((r) => r.cv === id);
+function pcDongTuViec(f, x) {
+  const ds = pcNguoiDS(), keyCua = (uid) => { const n = ds.find((y) => y.uid === uid); return n ? n.k : 'u:' + uid; };
+  const nd = x.tieuDe + (x.ma ? ' (' + mh(x.ma) + ')' : ''), ndZh = x.tieuDeDich ? x.tieuDeDich + (x.ma ? '（' + mh(x.ma) + '）' : '') : '';
+  return Object.assign(pcDongMoi(f.ngay), { nd, ndZh, nguoi: [x.uidLam].concat(x.uidPhu || []).filter(Boolean).map(keyCua), cv: x.id, tg: x.han ? fmtD(x.han) : fmtD(f.ngay) });
+}
+function pcChonDsHtml() {
+  const f = topV().p.f, c = S.pcChon, q = norm(c.q || '');
+  const ds = pcUngVien(f, c.loc).filter((x) => !q || norm([x.so, x.tieuDe, x.tieuDeDich, x.ma, x.nguoiLam].join(' ')).indexOf(q) >= 0);
+  if (!ds.length) return `<div class="empty">${t('pcKhongViec')}</div>`;
+  return ds.map((x) => { const co = pcCoTrongBang(f, x.id); return `<label class="row pcchon${co ? ' co' : ''}"><input type="checkbox" data-pcc="${esc(x.id)}"${c.sel[x.id] || co ? ' checked' : ''}${co ? ' disabled' : ''}>
+    <div class="main"><div class="nm">${x.so ? `<span class="mono">#${esc(x.so)}</span> ` : ''}${svH(x.tieuDe, x.tieuDeDich)}</div>
+      <div class="sub">${[x.ma ? esc(mh(x.ma)) : '', esc(x.uidLam ? nvTen2(x.uidLam) || x.nguoiLam || '' : tv('cv_CHO_GIAO')), x.han ? esc(fmtD(x.han)) : ''].filter(Boolean).join(' · ')}</div></div>
+    ${co ? `<span class="pill p-ok">${esc(tv('pcDaCo'))}</span>` : cvPill(x)}</label>`; }).join('');
+}
+function pcChonVe() {
+  const b = $('#pcChonDs'); if (b) b.innerHTML = pcChonDsHtml();
+  const n = Object.keys(S.pcChon.sel).length, k = $('#pcThemBtn');
+  if (k) { k.disabled = !n; k.innerHTML = IC.check + ' ' + t('pcThemN', { n }); }
+  $$('[data-act="pcChonLoc"]').forEach((el) => el.classList.toggle('on', el.dataset.v === S.pcChon.loc));
+}
 VIEWS.cvPC = {
   html(p) {
     if (!p.f) p.f = pcMo(S.f.pcNgay || TODAY());
-    const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo(f);
+    const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo();
     const nghi = (n) => { if (!n.id) return ''; const m = ddMa(f.ngay, n.id); return DD_NGHI.indexOf(m) >= 0 ? m : ''; };
     let o = `<div class="card pad"><div class="help">${t('pcHelp')}</div>
       <div class="row2f" style="margin-top:10px"><label class="fld"><span>${t('pcNgay')}</span><input class="inp" type="date" id="pcNgay" value="${esc(f.ngay)}"></label>
@@ -12125,17 +12153,32 @@ Object.assign(ACT, {
   pcThem: () => { const f = topV().p.f; f.rows.push(pcDongMoi(f.ngay)); pcLuu(f); render(); },
   pcBo: (el) => { const f = topV().p.f; f.rows.splice(+el.dataset.i, 1); pcLuu(f); render(); },
   pcNguoi: (el) => { const f = topV().p.f, r = f.rows[+el.dataset.i]; if (!r) return; const k = el.dataset.k, j = r.nguoi.indexOf(k); if (j >= 0) r.nguoi.splice(j, 1); else r.nguoi.push(k); pcLuu(f); render(); },
+  // Mở danh sách công việc để tích chọn việc đưa vào bảng
   pcLay: () => {
-    const f = topV().p.f, mo = pcViecMo(f), ds = pcNguoiDS();
-    if (!mo.length) { toast(t('pcLayKhong')); return; }
+    if (!pcViecMo().length) { toast(t('pcLayKhong')); return; }
+    S.pcChon = { loc: 'han', q: '', sel: {} };
+    openSheet(`<div class="grab"></div><h3>${tv('pcChonTD')}<span class="zi">${tz('pcChonTD')}</span></h3><p class="help">${t('pcChonHelp')}</p>
+      <div class="hscroll stchips">${['han', 'mo', 'cho'].map((k) => `<button type="button" class="chip${k === 'han' ? ' on' : ''}" data-act="pcChonLoc" data-v="${k}">${t('pcLoc_' + k)}</button>`).join('')}</div>
+      <div class="searchbox" style="margin:8px 0">${IC.search}<input class="inp" id="pcChonQ" type="search" placeholder="${esc(tp('search'))}" autocomplete="off"></div>
+      <div class="btns" style="margin:0 0 6px"><button type="button" class="btn ghost sm" data-act="pcChonHet">${t('pcChonHet')}</button><button type="button" class="btn ghost sm" data-act="pcBoChon">${t('pcBoChon')}</button></div>
+      <div class="list pcchonds" id="pcChonDs"></div>
+      <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button><button class="btn g" id="pcThemBtn" data-act="pcThemChon" disabled></button></div>`, () => {
+      const q = $('#pcChonQ'); if (q) q.addEventListener('input', () => { S.pcChon.q = q.value; pcChonVe(); });
+      const b = $('#pcChonDs'); if (b) b.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.pcc) return; if (el.checked) S.pcChon.sel[el.dataset.pcc] = 1; else delete S.pcChon.sel[el.dataset.pcc]; pcChonVe(); });
+    });
+    pcChonVe();
+  },
+  pcChonLoc: (el) => { S.pcChon.loc = el.dataset.v; pcChonVe(); },
+  pcChonHet: () => { const f = topV().p.f; $$('#pcChonDs [data-pcc]').forEach((el) => { if (!pcCoTrongBang(f, el.dataset.pcc)) S.pcChon.sel[el.dataset.pcc] = 1; }); pcChonVe(); },
+  pcBoChon: () => { S.pcChon.sel = {}; pcChonVe(); },
+  pcThemChon: () => {
+    const f = topV().p.f, ids = Object.keys(S.pcChon.sel);
+    const ds = pcViecMo().filter((x) => ids.indexOf(x.id) >= 0 && !pcCoTrongBang(f, x.id)).sort(cvSapMo);
+    if (!ds.length) return;
     // Hàng trống đầu tiên thì thay luôn
     if (f.rows.length === 1 && !String(f.rows[0].nd).trim() && !f.rows[0].nguoi.length) f.rows = [];
-    const keyCua = (uid) => { const n = ds.find((x) => x.uid === uid); return n ? n.k : 'u:' + uid; };
-    mo.sort(cvSapMo).forEach((x) => {
-      const nd = x.tieuDe + (x.ma ? ' (' + mh(x.ma) + ')' : ''), ndZh = x.tieuDeDich ? x.tieuDeDich + (x.ma ? '（' + mh(x.ma) + '）' : '') : '';
-      f.rows.push(Object.assign(pcDongMoi(f.ngay), { nd, ndZh, nguoi: [x.uidLam].concat(x.uidPhu || []).filter(Boolean).map(keyCua), cv: x.id, tg: x.han ? fmtD(x.han) : fmtD(f.ngay) }));
-    });
-    pcLuu(f); toast(t('pcLayXong', { n: mo.length })); render();
+    ds.forEach((x) => f.rows.push(pcDongTuViec(f, x)));
+    pcLuu(f); S.pcChon = null; closeSheet(); toast(t('pcLayXong', { n: ds.length })); render();
   },
   pcDichBtn: async (el) => {
     const f = topV().p.f; el.disabled = true;
