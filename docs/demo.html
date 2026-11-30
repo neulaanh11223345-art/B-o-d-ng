@@ -495,7 +495,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .ntthem{display:flex;gap:8px;padding:10px 14px;align-items:center}.ntthem .inp{flex:1}
 .ntzh{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
 /* Bảng phân công công việc (v2.81) */
-.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}
+.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}.pcchonds.pcbdds{max-height:36vh}.pcbdtag{display:inline-flex;align-items:center;gap:4px}.pcbdtag svg{width:13px;height:13px}
 .ntgio{margin:4px 0 10px}.ntgiom{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--soft)}
 .ntgiom .codv .inp{max-width:180px}.ntdat{color:var(--green);font-weight:600;margin-top:4px}
 .ngtmuc .stt{font:700 12.5px/1.5 var(--f-mono);color:var(--ink3)}
@@ -1791,7 +1791,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.81.1";
+const APP_VER = "2.82.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2190,7 +2190,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.81.1';
+var PHIEN_BAN = '2.82.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -19618,7 +19618,18 @@ Object.assign(TX, {
   pcXuat: ['Xuất Excel giao việc', '导出派工Excel'], pcXoa: ['Xoá bảng này', '清空此表'], pcXoaHoi: ['Xoá hết các dòng của bảng ngày này?', '清空该日期的所有行？'],
   pcTrong: ['Chưa có việc nào — bấm Thêm việc hoặc Lấy việc đang giao', '暂无工作——点击添加工作或导入在办工作'],
   pcThieuND: ['Dòng {n} chưa có nội dung', '第 {n} 行未填写内容'], pcChuaNguoi: ['Chưa có danh sách nhân viên: lập ở Lịch trực → Điểm danh → Danh sách người.', '尚无员工名单：请在 值班 → 考勤 → 人员名单 中建立。'],
-  pcHT: ['Hoàn thành', '是否完成'], pcLap: ['Người lập', '制表人'], pcXN: ['Trưởng bộ phận', '部门主管']
+  pcHT: ['Hoàn thành', '是否完成'], pcLap: ['Người lập', '制表人'], pcXN: ['Trưởng bộ phận', '部门主管'],
+  pcBDBtn: ['Chọn máy bảo dưỡng ({n} đến hạn)', '选择保养设备（{n} 台到期）'], pcBDTD: ['Chọn máy bảo dưỡng đưa vào bảng', '选择要列入的保养设备'],
+  pcBDHelp: ['Danh sách lấy từ mục Bảo dưỡng, hạn tính theo ngày làm của bảng. Tích máy muốn giao, chọn người bảo dưỡng rồi bấm Thêm. Máy đã có trong bảng thì không chọn lại được.',
+    '名单来自“保养”，期限按安排表的工作日期计算。勾选要派工的设备，选择保养人员后点击添加。已在表中的设备不能重复选择。'],
+  pcBDLoc_han: ['Đến hạn / quá hạn', '到期 / 逾期'], pcBDLoc_sap: ['Sắp đến hạn ({n} ngày)', '即将到期（{n}天）'], pcBDLoc_all: ['Tất cả máy', '全部设备'],
+  pcBDNguoi: ['Người bảo dưỡng', '保养人员'], pcBDNguoiHelp: ['Áp cho các máy đã chọn. Không chọn thì lấy người phụ trách của máy (nếu có), sửa tiếp được trong bảng.', '应用于所选设备。不选则使用设备负责人（如有），可在表中继续修改。'],
+  pcBDGop: ['Gộp các máy đã chọn thành một dòng', '所选设备合并为一行'],
+  pcBDThemN: ['Thêm {n} máy vào bảng', '添加 {n} 台设备到表中'], pcBDXong: ['Đã thêm {n} máy bảo dưỡng vào bảng', '已添加 {n} 台保养设备'],
+  pcBDKhong: ['Không có máy nào trong mục này', '此类中没有设备'], pcBDTag: ['Bảo dưỡng', '保养'],
+  pcBDQua: ['Quá {n} ngày', '逾期{n}天'], pcBDNay: ['Đến hạn ngày làm', '工作日到期'], pcBDCon: ['Còn {n} ngày', '还有{n}天'],
+  pcBDGioQua: ['Quá {n} giờ', '超{n}小时'], pcBDGioCon: ['Còn {n} giờ', '剩{n}小时'], pcBDHanL: ['Hạn', '期限'],
+  pcGCZh: ['Ghi chú (tiếng Trung)', '备注（中文）']
 });
 Object.assign(TITLES, { cvPC: 't_cvPC' });
 HAN_CHE.add('cvPC');
@@ -19653,7 +19664,7 @@ function pcMo(ngay) {
   const [td, tdZh] = pcTDMacDinh(ngay);
   return { ngay, td, tdZh, tdTay: false, rows: [pcDongMoi(ngay)] };
 }
-const pcDongMoi = (ngay) => ({ nd: '', ndZh: '', ndTu: false, nguoi: [], tg: fmtD(ngay), gc: '', gcZh: '', gcTu: false, cv: '' });
+const pcDongMoi = (ngay) => ({ nd: '', ndZh: '', ndTu: false, nguoi: [], tg: fmtD(ngay), gc: '', gcZh: '', gcTu: false, cv: '', bd: [] });
 // Việc trong app để chọn đưa vào bảng (v2.81.1: người dùng tự tích chọn): đến hạn ngày này (hạn tới ngày đó hoặc không hạn),
 // tất cả việc đang mở, hoặc việc chờ giao
 const pcViecMo = () => S.V.cv.filter(cvMo);
@@ -19663,6 +19674,84 @@ function pcDongTuViec(f, x) {
   const ds = pcNguoiDS(), keyCua = (uid) => { const n = ds.find((y) => y.uid === uid); return n ? n.k : 'u:' + uid; };
   const nd = x.tieuDe + (x.ma ? ' (' + mh(x.ma) + ')' : ''), ndZh = x.tieuDeDich ? x.tieuDeDich + (x.ma ? '（' + mh(x.ma) + '）' : '') : '';
   return Object.assign(pcDongMoi(f.ngay), { nd, ndZh, nguoi: [x.uidLam].concat(x.uidPhu || []).filter(Boolean).map(keyCua), cv: x.id, tg: x.han ? fmtD(x.han) : fmtD(f.ngay) });
+}
+// Máy bảo dưỡng để đưa vào bảng (v2.82): lấy từ mục Bảo dưỡng; hạn tính theo NGÀY LÀM của bảng (vd Chủ nhật), không phải hôm nay.
+// Máy nén khí tính theo giờ chạy: quá / sắp hết giờ (mnkSt) hoặc ngày dự kiến tới hạn đã tới ngày làm.
+const pcBDSap = () => Math.max(7, nhacTruoc());
+const PC_BD_HANG = { qua: 0, nay: 1, sap: 2, ok: 3 };
+function pcBDUngVien(f) {
+  const sap = pcBDSap();
+  const may = activeMay().filter((m) => m.hanKeTiep).map((m) => {
+    const d = diffD(m.hanKeTiep, f.ngay);
+    return { k: 'm:' + m.ma, loai: 'm', m, d, st: d < 0 ? 'qua' : d === 0 ? 'nay' : d <= sap ? 'sap' : 'ok' };
+  });
+  const mn = mnkHD().map((m) => {
+    const s = mnkSt(m).k, dk = m.ngayDK, d = dk ? diffD(dk, f.ngay) : 99999;
+    return { k: 'n:' + m.id, loai: 'n', m, d, st: s === 'qua' ? 'qua' : s === 'nay' || d <= 0 ? 'nay' : d <= sap ? 'sap' : 'ok' };
+  });
+  return may.concat(mn).sort((a, b) => (PC_BD_HANG[a.st] - PC_BD_HANG[b.st]) || (a.d - b.d) || (a.loai !== b.loai ? (a.loai === 'n' ? 1 : -1) : a.loai === 'm' ? sapMay(a.m, b.m) : (a.m.thuTu || 0) - (b.m.thuTu || 0)));
+}
+const pcBDLoc = (ds, loc) => ds.filter((x) => (loc === 'all' ? true : loc === 'sap' ? x.st === 'sap' : x.st === 'qua' || x.st === 'nay'));
+const pcBDTrongBang = (f, k) => f.rows.some((r) => (r.bd || []).indexOf(k) >= 0);
+// Tên máy hai thứ tiếng [Việt, Trung] (tên gốc có thể là tiếng Trung); không có tên Trung thì để trống, khi xuất tự dịch
+function pcBDTen(x) {
+  const m = x.m, nc = x.loai === 'n';
+  let [v, z] = hai(m.ten, nc ? m.tenZh : m.tenPhu);
+  if (!z && laZh(v)) z = v;
+  const ma = nc ? m.ma || '' : mh(m.ma) + (m.chuyen ? ' · ' + mh(m.chuyen) : '');
+  const vi = (nc && !/^may nen khi/.test(norm(v)) ? 'Máy nén khí ' : '') + v + (ma ? ' (' + ma + ')' : '');
+  const zh = z ? (nc && z.indexOf('空压机') < 0 ? '空压机 ' : '') + z + (ma ? '（' + ma + '）' : '') : '';
+  return [vi, zh];
+}
+// Hạn của máy [Việt, Trung], ghi vào cột ghi chú
+function pcBDHan(x) {
+  const m = x.m;
+  if (x.loai === 'n') {
+    const g = Math.round(m.tuBD) + '/' + m.ck + ' giờ', gz = Math.round(m.tuBD) + '/' + m.ck + '小时', c = Math.round(m.conLai);
+    return c <= 0 ? ['Đã chạy ' + g + ' — quá ' + -c + ' giờ', '已运行' + gz + '，超' + -c + '小时'] : ['Đã chạy ' + g + ' — còn ' + c + ' giờ', '已运行' + gz + '，剩' + c + '小时'];
+  }
+  const h = fmtD(m.hanKeTiep);
+  return x.st === 'qua' ? ['Hạn ' + h + ' — quá ' + -x.d + ' ngày', '保养期限 ' + h + '，逾期' + -x.d + '天']
+    : x.st === 'nay' ? ['Hạn ' + h + ' — đến hạn', '保养期限 ' + h + '，到期'] : ['Hạn ' + h, '保养期限 ' + h];
+}
+function pcBDPill(x) {
+  if (x.loai === 'n') { const c = Math.round(x.m.conLai); return `<span class="pill p-${x.st === 'ok' ? 'ok' : x.st}">${c <= 0 ? t('pcBDGioQua', { n: -c }) : t('pcBDGioCon', { n: c })}</span>`; }
+  return `<span class="pill p-${x.st}">${x.st === 'qua' ? t('pcBDQua', { n: -x.d }) : x.st === 'nay' ? t('pcBDNay') : t('pcBDCon', { n: x.d })}</span>`;
+}
+// Người phụ trách ghi ở máy (chữ tự do) → người trong danh sách nhân viên có tên trùng
+function pcBDPhuTrach(m) {
+  const ds = pcNguoiDS(), ten = String((m && m.phuTrach) || '').split(/[,;/、，]/).map(norm).filter(Boolean);
+  return ds.filter((n) => ten.indexOf(norm(n.ten)) >= 0 || (n.zh && ten.indexOf(norm(n.zh)) >= 0)).map((n) => n.k);
+}
+// Một dòng cho một hay nhiều máy (gộp)
+function pcBDDong(f, xs, nguoi) {
+  const ten = xs.map(pcBDTen), han = xs.map(pcBDHan), mot = xs.length === 1, coZh = ten.every((a) => a[1]);
+  const nd = mot ? 'Bảo dưỡng định kỳ ' + ten[0][0] : 'Bảo dưỡng định kỳ ' + xs.length + ' máy: ' + ten.map((a) => a[0]).join('; ');
+  const ndZh = !coZh ? '' : mot ? ten[0][1] + '定期保养' : xs.length + '台设备定期保养：' + ten.map((a) => a[1]).join('；');
+  const maCua = (x) => (x.loai === 'n' ? x.m.ma || x.m.ten : mh(x.m.ma));
+  const gc = mot ? han[0][0] : xs.map((x, i) => maCua(x) + ': ' + han[i][0]).join('; ');
+  const gcZh = mot ? han[0][1] : xs.map((x, i) => maCua(x) + '：' + han[i][1]).join('；');
+  let ng = nguoi.slice();
+  if (!ng.length) xs.forEach((x) => pcBDPhuTrach(x.m).forEach((k) => { if (ng.indexOf(k) < 0) ng.push(k); }));
+  return Object.assign(pcDongMoi(f.ngay), { nd, ndZh, ndTu: !!ndZh, nguoi: ng, gc, gcZh, gcTu: true, bd: xs.map((x) => x.k) });
+}
+function pcBDDsHtml() {
+  const f = topV().p.f, c = S.pcBD, q = norm(c.q || '');
+  const ds = pcBDLoc(pcBDUngVien(f), c.loc).filter((x) => !q || norm(x.loai === 'n' ? [x.m.ma, x.m.ten, x.m.tenZh, 'may nen khi'].join(' ') : [x.m.ma, x.m.maHT, x.m.ten, x.m.tenPhu, x.m.nhom, x.m.viTri, x.m.chuyen, x.m.chuyen ? mh(x.m.chuyen) : ''].join(' ')).indexOf(q) >= 0);
+  if (!ds.length) return `<div class="empty">${t('pcBDKhong')}</div>`;
+  const gon = (v) => String(v || '').replace(/[\s()（）·]/g, '');
+  return ds.map((x) => { const co = pcBDTrongBang(f, x.k), m = x.m, [vi, zh] = pcBDTen(x);
+    const sub = x.loai === 'n' ? [tv('xlMNKTen'), pcBDHan(x)[0]] : [m.nhom || '', m.chuyen ? mh(m.chuyen) : '', m.phuTrach ? tv('phuTrach') + ': ' + m.phuTrach : '', tv('pcBDHanL') + ' ' + fmtD(m.hanKeTiep)];
+    return `<label class="row pcchon${co ? ' co' : ''}"><input type="checkbox" data-pcb="${esc(x.k)}"${c.sel[x.k] || co ? ' checked' : ''}${co ? ' disabled' : ''}>
+    <div class="main"><div class="nm">${svH(vi, gon(vi) === gon(zh) ? '' : zh)}</div><div class="sub">${sub.filter(Boolean).map(esc).join(' · ')}</div></div>
+    ${co ? `<span class="pill p-ok">${esc(tv('pcDaCo'))}</span>` : pcBDPill(x)}</label>`; }).join('');
+}
+function pcBDVe() {
+  const b = $('#pcBDDs'); if (b) b.innerHTML = pcBDDsHtml();
+  const n = Object.keys(S.pcBD.sel).length, k = $('#pcBDThemBtn');
+  if (k) { k.disabled = !n; k.innerHTML = IC.check + ' ' + t('pcBDThemN', { n }); }
+  $$('[data-act="pcBDLoc"]').forEach((el) => el.classList.toggle('on', el.dataset.v === S.pcBD.loc));
+  $$('[data-act="pcBDNguoi"]').forEach((el) => el.classList.toggle('on', S.pcBD.nguoi.indexOf(el.dataset.k) >= 0));
 }
 function pcChonDsHtml() {
   const f = topV().p.f, c = S.pcChon, q = norm(c.q || '');
@@ -19682,7 +19771,7 @@ function pcChonVe() {
 VIEWS.cvPC = {
   html(p) {
     if (!p.f) p.f = pcMo(S.f.pcNgay || TODAY());
-    const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo();
+    const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo(), bdDS = pcBDUngVien(f);
     const nghi = (n) => { if (!n.id) return ''; const m = ddMa(f.ngay, n.id); return DD_NGHI.indexOf(m) >= 0 ? m : ''; };
     let o = `<div class="card pad"><div class="help">${t('pcHelp')}</div>
       <div class="row2f" style="margin-top:10px"><label class="fld"><span>${t('pcNgay')}</span><input class="inp" type="date" id="pcNgay" value="${esc(f.ngay)}"></label>
@@ -19693,17 +19782,18 @@ VIEWS.cvPC = {
     o += `<div class="sec"><h2>${tv('pcViec')} <span class="zi">${tz('pcViec')}</span><span class="cnt">${f.rows.length}</span></h2></div>
       <div class="help" style="margin:-2px 0 8px">${t('pcNguoiHelp')}</div>`;
     o += f.rows.length ? f.rows.map((r, i) => `<div class="card pad pcrow" data-i="${i}">
-      <div class="pch"><b class="mono">${i + 1}</b><span style="flex:1"></span><button type="button" class="btn ghost sm" data-act="pcBo" data-i="${i}" aria-label="${esc(tp('pcBo'))}">✕</button></div>
+      <div class="pch"><b class="mono">${i + 1}</b>${(r.bd || []).length ? `<span class="tag p-sap pcbdtag">${IC.wrench} ${esc(tv('pcBDTag'))} ${esc(tz('pcBDTag'))}${r.bd.length > 1 ? ' · ' + r.bd.length : ''}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn ghost sm" data-act="pcBo" data-i="${i}" aria-label="${esc(tp('pcBo'))}">✕</button></div>
       <div class="row2f"><label class="fld"><span>${t('pcND')}</span><textarea class="inp" rows="2" data-pr="${i}" data-k="nd" maxlength="300">${esc(r.nd)}</textarea></label>
         <label class="fld"><span>${t('pcNDZh')}</span><textarea class="inp" rows="2" lang="zh-CN" data-pr="${i}" data-k="ndZh" maxlength="300">${esc(r.ndZh)}</textarea></label></div>
       <div class="fld"><span>${t('pcNguoi')}</span><div class="chips">${ds.map((n) => { const ng = nghi(n), on = r.nguoi.indexOf(n.k) >= 0; return `<button type="button" class="chip${on ? ' on' : ''}${ng ? ' pcnghi' : ''}" data-act="pcNguoi" data-i="${i}" data-k="${esc(n.k)}"${ng ? ` title="${esc(tp('dd_' + ng))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${ng ? ` <small>· ${esc(tv('dd_' + ng))}</small>` : ''}</button>`; }).join('')}
         ${r.nguoi.filter((k) => !ds.some((n) => n.k === k)).map((k) => { const n = pcTen(k); return n.ten ? `<button type="button" class="chip on" data-act="pcNguoi" data-i="${i}" data-k="${esc(k)}">${esc(n.ten)}</button>` : ''; }).join('')}</div></div>
       <div class="row2f"><label class="fld"><span>${t('pcTG')}</span><input class="inp" data-pr="${i}" data-k="tg" maxlength="60" value="${esc(r.tg)}"></label>
         <label class="fld"><span>${t('pcGC')}</span><input class="inp" data-pr="${i}" data-k="gc" maxlength="200" value="${esc(r.gc)}"></label></div>
-      ${r.gcZh ? `<label class="fld"><span>${t('pcGC')} · 中文</span><input class="inp" lang="zh-CN" data-pr="${i}" data-k="gcZh" maxlength="200" value="${esc(r.gcZh)}"></label>` : ''}</div>`).join('')
+      ${r.gcZh ? `<label class="fld"><span>${t('pcGCZh')}</span><input class="inp" lang="zh-CN" data-pr="${i}" data-k="gcZh" maxlength="200" value="${esc(r.gcZh)}"></label>` : ''}</div>`).join('')
       : `<div class="card empty">${t('pcTrong')}</div>`;
     o += `<div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-act="pcThem">${IC.plus} ${t('pcThem')}</button>
-        ${mo.length ? `<button type="button" class="btn ghost" data-act="pcLay">${IC.list || IC.plus} ${t('pcLay', { n: mo.length })}</button>` : ''}</div>
+        ${mo.length ? `<button type="button" class="btn ghost" data-act="pcLay">${IC.list || IC.plus} ${t('pcLay', { n: mo.length })}</button>` : ''}
+        ${bdDS.length ? `<button type="button" class="btn ghost" data-act="pcBD">${IC.wrench} ${t('pcBDBtn', { n: pcBDLoc(bdDS, 'han').length })}</button>` : ''}</div>
       <div class="err" id="pcErr" hidden></div>
       <div class="btns" style="margin-top:14px"><button type="button" class="btn g" data-act="pcXuat">${IC.dl} ${t('pcXuat')}</button>
         <button type="button" class="btn ghost" data-act="pcDichBtn">${t('pcDich')}</button>
@@ -19800,6 +19890,39 @@ Object.assign(ACT, {
     if (f.rows.length === 1 && !String(f.rows[0].nd).trim() && !f.rows[0].nguoi.length) f.rows = [];
     ds.forEach((x) => f.rows.push(pcDongTuViec(f, x)));
     pcLuu(f); S.pcChon = null; closeSheet(); toast(t('pcLayXong', { n: ds.length })); render();
+  },
+  // Chọn máy bảo dưỡng (v2.82): tích máy trong danh sách Bảo dưỡng, chọn người bảo dưỡng, thêm vào bảng
+  pcBD: () => {
+    const f = topV().p.f, ds = pcNguoiDS();
+    if (!pcBDUngVien(f).length) return;
+    const nghi = (n) => { if (!n.id) return ''; const m = ddMa(f.ngay, n.id); return DD_NGHI.indexOf(m) >= 0 ? m : ''; };
+    S.pcBD = { loc: pcBDLoc(pcBDUngVien(f), 'han').length ? 'han' : 'sap', q: '', sel: {}, nguoi: [] };
+    openSheet(`<div class="grab"></div><h3>${tv('pcBDTD')}<span class="zi">${tz('pcBDTD')}</span></h3><p class="help">${t('pcBDHelp')}</p>
+      <div class="hscroll stchips">${['han', 'sap', 'all'].map((k) => `<button type="button" class="chip" data-act="pcBDLoc" data-v="${k}">${t('pcBDLoc_' + k, { n: pcBDSap() })}</button>`).join('')}</div>
+      <div class="searchbox" style="margin:8px 0">${IC.search}<input class="inp" id="pcBDQ" type="search" placeholder="${esc(tp('search'))}" autocomplete="off"></div>
+      <div class="btns" style="margin:0 0 6px"><button type="button" class="btn ghost sm" data-act="pcBDHet">${t('pcChonHet')}</button><button type="button" class="btn ghost sm" data-act="pcBDBo">${t('pcBoChon')}</button></div>
+      <div class="list pcchonds pcbdds" id="pcBDDs"></div>
+      <div class="fld" style="margin-top:10px"><span>${t('pcBDNguoi')}</span><div class="help" style="margin:0 0 6px">${t('pcBDNguoiHelp')}</div>
+        ${ds.length ? `<div class="chips">${ds.map((n) => { const ng = nghi(n); return `<button type="button" class="chip${ng ? ' pcnghi' : ''}" data-act="pcBDNguoi" data-k="${esc(n.k)}"${ng ? ` title="${esc(tp('dd_' + ng))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${ng ? ` <small>· ${esc(tv('dd_' + ng))}</small>` : ''}</button>`; }).join('')}</div>` : `<div class="note warn">${t('pcChuaNguoi')}</div>`}</div>
+      <label class="checkrow" style="margin-top:8px"><input type="checkbox" id="pcBDGop"><span>${t('pcBDGop')}</span></label>
+      <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button><button class="btn g" id="pcBDThemBtn" data-act="pcBDThem" disabled></button></div>`, () => {
+      const q = $('#pcBDQ'); if (q) q.addEventListener('input', () => { S.pcBD.q = q.value; pcBDVe(); });
+      const b = $('#pcBDDs'); if (b) b.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.pcb) return; if (el.checked) S.pcBD.sel[el.dataset.pcb] = 1; else delete S.pcBD.sel[el.dataset.pcb]; pcBDVe(); });
+    });
+    pcBDVe();
+  },
+  pcBDLoc: (el) => { S.pcBD.loc = el.dataset.v; pcBDVe(); },
+  pcBDHet: () => { const f = topV().p.f; $$('#pcBDDs [data-pcb]').forEach((el) => { if (!pcBDTrongBang(f, el.dataset.pcb)) S.pcBD.sel[el.dataset.pcb] = 1; }); pcBDVe(); },
+  pcBDBo: () => { S.pcBD.sel = {}; pcBDVe(); },
+  pcBDNguoi: (el) => { const a = S.pcBD.nguoi, k = el.dataset.k, j = a.indexOf(k); if (j >= 0) a.splice(j, 1); else a.push(k); pcBDVe(); },
+  pcBDThem: () => {
+    const f = topV().p.f, c = S.pcBD, gop = $('#pcBDGop') && $('#pcBDGop').checked;
+    const xs = pcBDUngVien(f).filter((x) => c.sel[x.k] && !pcBDTrongBang(f, x.k));
+    if (!xs.length) return;
+    if (f.rows.length === 1 && !String(f.rows[0].nd).trim() && !f.rows[0].nguoi.length) f.rows = [];
+    if (gop && xs.length > 1) f.rows.push(pcBDDong(f, xs, c.nguoi));
+    else xs.forEach((x) => f.rows.push(pcBDDong(f, [x], c.nguoi)));
+    pcLuu(f); S.pcBD = null; closeSheet(); toast(t('pcBDXong', { n: xs.length })); render();
   },
   pcDichBtn: async (el) => {
     const f = topV().p.f; el.disabled = true;
