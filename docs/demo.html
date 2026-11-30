@@ -1791,7 +1791,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.82.0";
+const APP_VER = "2.83.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2190,7 +2190,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.82.0';
+var PHIEN_BAN = '2.83.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -19629,7 +19629,11 @@ Object.assign(TX, {
   pcBDKhong: ['Không có máy nào trong mục này', '此类中没有设备'], pcBDTag: ['Bảo dưỡng', '保养'],
   pcBDQua: ['Quá {n} ngày', '逾期{n}天'], pcBDNay: ['Đến hạn ngày làm', '工作日到期'], pcBDCon: ['Còn {n} ngày', '还有{n}天'],
   pcBDGioQua: ['Quá {n} giờ', '超{n}小时'], pcBDGioCon: ['Còn {n} giờ', '剩{n}小时'], pcBDHanL: ['Hạn', '期限'],
-  pcGCZh: ['Ghi chú (tiếng Trung)', '备注（中文）']
+  pcGCZh: ['Ghi chú (tiếng Trung)', '备注（中文）'],
+  pcvIn: ['In / Lưu PDF', '打印 / 存PDF'],
+  pcvInHelp: ['In / Lưu PDF: tự dịch phần còn thiếu tiếng Trung rồi mở hộp thoại in — chọn "Lưu dưới dạng PDF" (iPhone: nút Chia sẻ → Lưu vào Tệp). Khổ A4 ngang, có logo, giống bản Excel.',
+    '打印 / 存PDF：先自动翻译缺少的中文，再打开打印窗口——选择“存储为PDF”（iPhone：分享 → 存储到文件）。A4横向，带Logo，与Excel版相同。'],
+  pcvRong: ['Bảng chưa có việc nào để in', '表中还没有可打印的工作']
 });
 Object.assign(TITLES, { cvPC: 't_cvPC' });
 HAN_CHE.add('cvPC');
@@ -19796,7 +19800,9 @@ VIEWS.cvPC = {
         ${bdDS.length ? `<button type="button" class="btn ghost" data-act="pcBD">${IC.wrench} ${t('pcBDBtn', { n: pcBDLoc(bdDS, 'han').length })}</button>` : ''}</div>
       <div class="err" id="pcErr" hidden></div>
       <div class="btns" style="margin-top:14px"><button type="button" class="btn g" data-act="pcXuat">${IC.dl} ${t('pcXuat')}</button>
-        <button type="button" class="btn ghost" data-act="pcDichBtn">${t('pcDich')}</button>
+        <button type="button" class="btn pri" data-act="pcvIn">${IC.print} ${t('pcvIn')}</button></div>
+      <div class="help" style="margin-top:6px">${t('pcvInHelp')}</div>
+      <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-act="pcDichBtn">${t('pcDich')}</button>
         <button type="button" class="btn ghost" data-act="pcXoa">${t('pcXoa')}</button></div>`;
     return o;
   },
@@ -19835,6 +19841,15 @@ async function pcDichCon(f) {
   pcLuu(f);
   return n;
 }
+// Các dòng để xuất (Excel / PDF): bỏ dòng chưa có nội dung; người làm, thời gian, ghi chú đều hai thứ tiếng
+const pcTgZh = (v) => { const m = /^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(String(v || '').trim()); return m ? (+m[2]) + '月' + (+m[1]) + '日' : ''; };
+function pcDongXuat(f) {
+  return f.rows.filter((x) => String(x.nd).trim()).map((x) => {
+    const ng = x.nguoi.map(pcTen).filter((n) => n.ten);
+    return { nd: x.nd, ndZh: String(x.ndZh || '').trim(), vi: ng.map((n) => n.ten).join(', '), zh: ng.some((n) => n.zh) ? ng.map((n) => n.zh || n.ten).join('，') : '',
+      tg: x.tg, tgZh: pcTgZh(x.tg), gc: x.gc, gcZh: String(x.gcZh || '').trim() };
+  });
+}
 // Excel: logo, tiêu đề Việt / Trung, STT | Nội dung | Nhân viên | Thời gian | Hoàn thành | Ghi chú — mỗi ô hai thứ tiếng
 function pcXlsx(f) {
   const B = { border: '#000000', valign: 'center', wrap: 1 }, H = Object.assign({ b: 1, fill: '#D9E1F2', align: 'center', sz: 11 }, B);
@@ -19846,18 +19861,47 @@ function pcXlsx(f) {
   r = dong([tx('Ngày · 日期: ' + fmtD(f.ngay) + ' (' + WD_VI_F[wday(f.ngay)] + ' · ' + WD_ZH_F[wday(f.ngay)] + ')', { i: 1, align: 'center' })]); tron(r, 'A', 'F');
   dong([]);
   dong([c('STT\n序号', H), c('Nội dung công việc\n工作内容', H), c('Nhân viên\n人员', H), c('Thời gian\n时间', H), c('Hoàn thành\n是否完成', H), c('Ghi chú\n备注', H)], 34);
-  const tgZh = (v) => { const m = /^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(String(v || '').trim()); return m ? (+m[2]) + '月' + (+m[1]) + '日' : ''; };
-  f.rows.filter((x) => String(x.nd).trim()).forEach((x, i) => {
-    const ng = x.nguoi.map(pcTen).filter((n) => n.ten);
-    const vi = ng.map((n) => n.ten).join(', '), zh = ng.some((n) => n.zh) ? ng.map((n) => n.zh || n.ten).join('，') : '';
+  pcDongXuat(f).forEach((x, i) => {
     // Chiều cao dòng theo số dòng chữ ước tính của ô dài nhất (cột rộng 46 / 30 / 32 ký tự)
     const soDong = (v, w) => String(v || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / w)), 0);
-    const h = Math.max(40, 15 * Math.max(soDong(hai(x.nd, x.ndZh), 44), soDong(hai(vi, zh), 28), soDong(hai(x.gc, x.gcZh), 30)) + 8);
-    dong([c(i + 1, { align: 'center' }), c(hai(x.nd, x.ndZh)), c(hai(vi, zh), { align: 'center' }), c(hai(x.tg, tgZh(x.tg)), { align: 'center' }), c('☐', { align: 'center', sz: 14 }), c(hai(x.gc, x.gcZh))], h);
+    const h = Math.max(40, 15 * Math.max(soDong(hai(x.nd, x.ndZh), 44), soDong(hai(x.vi, x.zh), 28), soDong(hai(x.gc, x.gcZh), 30)) + 8);
+    dong([c(i + 1, { align: 'center' }), c(hai(x.nd, x.ndZh)), c(hai(x.vi, x.zh), { align: 'center' }), c(hai(x.tg, x.tgZh), { align: 'center' }), c('☐', { align: 'center', sz: 14 }), c(hai(x.gc, x.gcZh))], h);
   });
   dong([]);
   r = dong([tx('Người lập · 制表人: ______________________', { b: 1 }), '', '', tx('Trưởng bộ phận · 部门主管: ______________________', { b: 1 })], 26); tron(r, 'A', 'C'); tron(r, 'D', 'F');
   return XW.build([{ name: 'Phan cong', rows, cols: [6, 46, 30, 16, 12, 32], merges, heights, landscape: true }]);
+}
+// Tờ in A4 ngang để lưu PDF: logo, tiêu đề Trung + Việt, bảng 6 cột song ngữ (đầu bảng lặp lại khi sang trang), ô vuông hoàn thành, chỗ ký
+function pcvInHtml(f) {
+  const hai2 = (vi, zh) => esc(vi || '') + (zh ? `<div style="font-size:9.5pt;color:#222;margin-top:1px" lang="zh-CN">${esc(zh)}</div>` : '');
+  const B = 'border:1px solid #000;padding:4px 6px;vertical-align:middle;font-size:10.5pt;line-height:1.3;word-wrap:break-word';
+  const H = 'border:1px solid #000;padding:4px 6px;font-size:10.5pt;font-weight:700;text-align:center;background:#D9E1F2;line-height:1.25';
+  const cot = [['STT', '序号', 5], ['Nội dung công việc', '工作内容', 34], ['Nhân viên', '人员', 18], ['Thời gian', '时间', 11], ['Hoàn thành', '是否完成', 9], ['Ghi chú', '备注', 23]];
+  const w = wday(f.ngay);
+  return `<div class="pcvsheet" style="font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:#000;background:#fff;padding:10mm 12mm">
+    <style>@media print{@page{size:A4 landscape;margin:0}.pcvsheet tr{break-inside:avoid;page-break-inside:avoid}.pcvsheet,.pcvsheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+    <div><img src="${LOGO_FULL}" alt="Credible 可悦" style="height:12mm;width:auto"></div>
+    <div style="text-align:center;font-size:17pt;font-weight:700;margin-top:2mm" lang="zh-CN">${esc(f.tdZh || '')}</div>
+    <div style="text-align:center;font-size:12.5pt;font-weight:700;margin-top:1mm">${esc(f.td || '')}</div>
+    <div style="text-align:center;font-size:10pt;font-style:italic;margin-top:1mm">Ngày · 日期: ${esc(fmtD(f.ngay))} (${WD_VI_F[w]} · ${WD_ZH_F[w]})</div>
+    <table style="border-collapse:collapse;width:100%;margin-top:4mm;table-layout:fixed">
+      <colgroup>${cot.map((x) => `<col style="width:${x[2]}%">`).join('')}</colgroup>
+      <thead style="display:table-header-group"><tr>${cot.map((x) => `<th style="${H}">${x[0]}<br><span lang="zh-CN">${x[1]}</span></th>`).join('')}</tr></thead>
+      <tbody>${pcDongXuat(f).map((x, i) => `<tr>
+        <td style="${B};text-align:center">${i + 1}</td><td style="${B}">${hai2(x.nd, x.ndZh)}</td>
+        <td style="${B};text-align:center">${hai2(x.vi, x.zh)}</td><td style="${B};text-align:center">${hai2(x.tg, x.tgZh)}</td>
+        <td style="${B};text-align:center"><span style="display:inline-block;width:4.5mm;height:4.5mm;border:1.2px solid #000"></span></td>
+        <td style="${B}">${hai2(x.gc, x.gcZh)}</td></tr>`).join('')}</tbody></table>
+    <div style="display:flex;justify-content:space-between;margin-top:9mm;font-size:11pt;font-weight:700">
+      <div>Người lập · 制表人: ______________________</div><div>Trưởng bộ phận · 部门主管: ______________________</div></div></div>`;
+}
+// Dòng có người / ghi chú mà chưa có nội dung thì báo, không xuất
+function pcKiemTra(f) {
+  const fe = $('#pcErr'); if (fe) fe.hidden = true;
+  const thieu = f.rows.findIndex((r) => !String(r.nd).trim() && (r.nguoi.length || String(r.gc).trim()));
+  if (thieu < 0) return true;
+  if (fe) { fe.innerHTML = t('pcThieuND', { n: thieu + 1 }); fe.hidden = false; }
+  return false;
 }
 Object.assign(ACT, {
   pcNgayChon: (el) => pcDoiNgay(topV().p, el.dataset.v),
@@ -19930,9 +19974,8 @@ Object.assign(ACT, {
     toast(n < 0 ? t('pcDichLoi') : t('pcDichXong', { n }), n < 0); render();
   },
   pcXuat: async (el) => {
-    const f = topV().p.f, fe = $('#pcErr'); fe.hidden = true;
-    const thieu = f.rows.findIndex((r) => !String(r.nd).trim() && (r.nguoi.length || String(r.gc).trim()));
-    if (thieu >= 0) { fe.innerHTML = t('pcThieuND', { n: thieu + 1 }); fe.hidden = false; return; }
+    const f = topV().p.f;
+    if (!pcKiemTra(f)) return;
     el.disabled = true;
     const n = await pcDichCon(f);
     if (n < 0) toast(t('pcDichLoi'), true);
@@ -19940,7 +19983,19 @@ Object.assign(ACT, {
     el.disabled = false; render();
     await saveFile(blob, 'Phan-cong-cong-viec_' + f.ngay + '.xlsx');
   },
-  pcXoa: () => { const f = topV().p.f; if (!confirm(tp('pcXoaHoi'))) return; f.rows = []; pcLuu(f); render(); }
+  pcXoa: () => { const f = topV().p.f; if (!confirm(tp('pcXoaHoi'))) return; f.rows = []; pcLuu(f); render(); },
+  // In / Lưu PDF (v2.83): dịch phần thiếu tiếng Trung (mất mạng vẫn in bản tiếng Việt) rồi mở hộp thoại in
+  pcvIn: async (el) => {
+    const f = topV().p.f;
+    if (!pcKiemTra(f)) return;
+    if (!pcDongXuat(f).length) { toast(t('pcvRong'), true); return; }
+    el.disabled = true;
+    const n = await pcDichCon(f);
+    if (n < 0) toast(t('pcDichLoi'), true);
+    el.disabled = false; render();
+    $('#printArea').innerHTML = pcvInHtml(f);
+    setTimeout(() => window.print(), 300);
+  }
 });
 function giaoWorkbook() {
   const today = TODAY(), B = { border: true }, H = { b: 1, fill: '#1E3A6E', color: '#FFFFFF', align: 'center', valign: 'center', wrap: 1, border: '#5B6B8A' };

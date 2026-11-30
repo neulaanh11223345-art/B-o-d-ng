@@ -4129,6 +4129,46 @@ assert.match(x74, /3\|Bảo dưỡng định kỳ 2 máy: /, 'Excel: dòng gộp
 await page.evaluate(() => { saveFile = window.__saveFile0; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.82: bảng phân công — chọn máy bảo dưỡng đến hạn theo ngày làm, chọn người bảo dưỡng, gộp dòng, Excel ghi hạn song ngữ');
 
+// 75. Bảng phân công: In / Lưu PDF (v2.83) — tờ A4 ngang có logo, tiêu đề Trung + Việt, bảng 6 cột song ngữ giống bản Excel,
+//     tự dịch phần thiếu tiếng Trung trước khi in; dòng có người mà chưa có nội dung thì báo; bảng trống thì không in
+await page.evaluate(() => { while (S.stack.length > 1) back(); S.f.pcNgay = ''; store.del('bd_pc'); tab('cv'); }); await wait(700);
+await page.click('#main [data-act="go"][data-v="cvPC"]'); await wait(700);
+await page.evaluate(() => { window.__in = 0; window.__print0 = window.__print0 || window.print; window.print = () => { window.__in++; }; });
+await page.click('[data-act="pcvIn"]'); await wait(500);
+assert.equal(await page.evaluate(() => window.__in), 0, 'bảng trống thì không in');
+const ds75 = await page.evaluate(() => pcNguoiDS().map((n) => n.k));
+await page.click(`[data-act="pcNguoi"][data-i="0"][data-k="${ds75[0]}"]`); await wait(300);
+await page.click('[data-act="pcvIn"]'); await wait(500);
+assert.equal(await page.isVisible('#pcErr'), true, 'dòng có người mà chưa có nội dung thì báo');
+assert.match(await text('#pcErr'), /Dòng 1 chưa có nội dung/);
+assert.equal(await page.evaluate(() => window.__in), 0, 'chưa in khi còn lỗi');
+await page.fill('[data-pr="0"][data-k="nd"]', 'TEST Kiểm tra đường ống khí nén');
+await page.fill('[data-pr="0"][data-k="gc"]', 'TEST Mang theo thang');
+await page.evaluate(() => { const f = topV().p.f, uv = pcBDLoc(pcBDUngVien(f), 'all').filter((x) => x.loai === 'm'); f.rows.push(pcBDDong(f, [uv[0]], [pcNguoiDS()[1].k])); pcLuu(f); render(); }); await wait(500);
+assert.match(await text('[data-act="pcvIn"]'), /In \/ Lưu PDF/, 'nút In / Lưu PDF cạnh nút Xuất Excel');
+await page.click('[data-act="pcvIn"]'); await wait(1800);
+assert.equal(await page.evaluate(() => window.__in), 1, 'mở hộp thoại in');
+await page.evaluate(() => window.scrollTo(0, document.querySelector('[data-act="pcvIn"]').getBoundingClientRect().top + window.scrollY - 500)); await wait(300);
+await shot('114-bang-phan-cong-in-pdf');
+const p75 = await page.evaluate(() => { const a = document.querySelector('#printArea'), f = topV().p.f;
+  return { t: a.innerText, logo: !!a.querySelector('img[src^="data:image/png"]'), dong: a.querySelectorAll('tbody tr').length, n: pcDongXuat(f).length, zh: f.rows[0].ndZh,
+    ten: pcTen(f.rows[0].nguoi[0]), ngang: /size:A4 landscape/.test(a.innerHTML), lap: a.querySelectorAll('thead').length, td: [f.td, f.tdZh] }; });
+assert.equal(p75.logo, true, 'tờ in có logo Credible');
+assert.equal(p75.ngang, true, 'khổ A4 ngang');
+assert.equal(p75.lap, 1, 'đầu bảng lặp lại khi sang trang');
+assert.equal(p75.dong, 2, 'mỗi việc một dòng');
+assert.equal(p75.dong, p75.n);
+assert.ok(p75.zh, 'tự dịch nội dung sang tiếng Trung trước khi in');
+assert.ok(p75.t.indexOf(p75.td[1]) >= 0 && p75.t.indexOf(p75.td[0]) >= 0, 'tiêu đề Trung + Việt');
+assert.match(p75.t, /Nội dung công việc\s*工作内容/, 'cột song ngữ như bản Excel');
+assert.match(p75.t, /Hoàn thành\s*是否完成/);
+assert.ok(p75.t.indexOf('TEST Kiểm tra đường ống khí nén') >= 0 && p75.t.indexOf(p75.zh) >= 0, 'nội dung Việt + Trung');
+assert.ok(p75.t.indexOf(p75.ten.ten) >= 0 && (!p75.ten.zh || p75.t.indexOf(p75.ten.zh) >= 0), 'người làm Việt + Trung');
+assert.match(p75.t, /Bảo dưỡng định kỳ[\s\S]*保养期限/, 'dòng bảo dưỡng có hạn song ngữ');
+assert.match(p75.t, /Người lập · 制表人[\s\S]*Trưởng bộ phận · 部门主管/, 'chỗ ký');
+await page.evaluate(() => { window.print = window.__print0; document.querySelector('#printArea').innerHTML = ''; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
+ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ như Excel, tự dịch trước khi in)');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);
