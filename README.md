@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.81.1
+# Credible Việt Nam CMMS · 设备管理 — v2.82.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.81.1.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.82.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.81.1.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.81.1.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.82.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.82.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -24,7 +24,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.81.1.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.82.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.81.1.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.82.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -59,7 +59,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.81.1.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.82.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -96,6 +96,21 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Việc chờ gửi chỉ được gửi khi app đang mở và có mạng. iOS không có gửi ngầm.
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
+
+## Điểm mới của v2.82.0: chọn máy bảo dưỡng đưa vào bảng phân công
+
+Ở **Công việc → Bảng phân công**, nút mới **Chọn máy bảo dưỡng (n đến hạn)**:
+- Danh sách lấy từ mục **Bảo dưỡng** (máy đang dùng có chu kỳ) và **Máy nén khí** (theo giờ chạy). Hạn tính theo **ngày làm của bảng**, không theo hôm nay: lập bảng cho Chủ nhật thì máy tới hạn trước hoặc đúng Chủ nhật đó tính là đến hạn.
+- Lọc: **Đến hạn / quá hạn** · **Sắp đến hạn** (7 ngày sau ngày làm, hoặc số ngày nhắc trước nếu lớn hơn) · **Tất cả máy**; ô tìm theo tên, mã, nhóm, chuyền; *Chọn hết* / *Bỏ chọn*. Mỗi máy ghi tên, nhóm, chuyền, người phụ trách, hạn, số ngày quá / còn lại (máy nén khí: số giờ quá / còn lại).
+- Tích máy muốn giao, chọn **người bảo dưỡng** ngay trong danh sách (theo danh sách nhân viên, người nghỉ ngày đó có ghi chú), bấm *Thêm n máy vào bảng*. Không chọn người thì lấy **người phụ trách** ghi ở máy (nếu trùng tên trong danh sách nhân viên).
+- Mỗi máy một dòng, hoặc tích **Gộp các máy đã chọn thành một dòng** (vd một người bảo dưỡng nhiều máy cùng chuyền).
+- Dòng thêm vào có nhãn **Bảo dưỡng 保养**: nội dung "Bảo dưỡng định kỳ <tên máy> (<mã> · <chuyền>)" kèm bản tiếng Trung khi máy có tên tiếng Trung (không có thì tự dịch khi xuất), ghi chú hạn song ngữ ("Hạn 24/09/2026 — quá 73 ngày / 保养期限 24/09/2026，逾期73天"). Vẫn sửa người, nội dung, thời gian từng dòng được.
+- Máy đã có trong bảng bị khoá (không thêm trùng). Xuất Excel như cũ: logo, song ngữ, ô ☐ hoàn thành.
+- Ô ghi chú tiếng Trung trong bảng có nhãn rõ "Ghi chú (tiếng Trung)".
+
+Nâng cấp: chỉ cần đăng lại app; Code.gs chỉ đổi số phiên bản.
+
+---
 
 ## Điểm mới của v2.81.1: tự chọn việc đưa vào bảng phân công
 

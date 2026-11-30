@@ -762,9 +762,10 @@ ok('Bản 2.11.2: Quản lý xác nhận tiêu thụ bất thường, cảnh bá
 
 // 16. Bản 2.12 + 2.31: lịch trực tháng điểm màu theo người và phân công ca trực
 await logout(); await login('NV002', '222222');
-// Dữ liệu mẫu lịch trực nằm ở tuần chứa hôm nay; tuần đó có thể vắt sang tháng trước
-// (Chủ nhật 01/11 thì thứ Hai là 26/10), nên mở đúng tháng chứa thứ Hai của tuần.
-const ymMau = await page.evaluate(() => tcThuHai(TODAY()).slice(0, 7));
+// Dữ liệu mẫu lịch trực nằm ở tuần chứa hôm nay (thứ Hai, Ba, Tư, Sáu, Bảy, CN); tuần đó có thể vắt sang tháng trước
+// (Chủ nhật 01/11 thì thứ Hai là 26/10) hoặc tháng sau (thứ Hai 30/11 thì các ngày còn lại sang tháng 12).
+// Mở tháng chứa thứ Năm: tháng đó có ít nhất 4 ngày của tuần nên luôn có ít nhất 3 ngày mẫu.
+const ymMau = await page.evaluate(() => addD(tcThuHai(TODAY()), 3).slice(0, 7));
 await page.evaluate((m) => { S.f.trucThang = m; tab('truc'); }, ymMau); await wait(600);
 assert.match(await text('#barTitle'), /Lịch trực tháng/);
 const lich16 = await page.evaluate((ym) => {
@@ -3658,9 +3659,10 @@ ok('Bản 2.76: ảnh sản phẩm nhanh — ảnh nhỏ cho danh sách, tải g
 // 68. Điểm danh: Nghỉ lễ (từng người, hoặc cả bộ phận một lần — trừ người trực / có tăng ca); cảnh báo khi điểm danh
 //     ghi nghỉ mà phần Tăng ca có ghi, hoặc Chủ nhật ghi đi làm mà Tăng ca không có; Tăng ca cũng báo ngược lại
 const o68 = await page.evaluate(() => {
-  let d = '';
-  for (let i = 0; i < 7 && !d; i++) { const x = addD(TODAY(), -i); if (wday(x) !== 0 && tcNgayOk(x)) d = x; }
+  // Ngày thường còn mở tăng ca mà người đầu danh sách chưa có tăng ca (dữ liệu mẫu có tăng ca đầu tuần, vd thứ Hai)
   const tk = ddNguoi().filter((n) => n.uid);
+  let d = '';
+  for (let i = 0; i < 7 && !d; i++) { const x = addD(TODAY(), -i); if (wday(x) !== 0 && tcNgayOk(x) && !tcCuaNgay(tk[0].uid, x).length) d = x; }
   let cn = TODAY(); while (wday(cn) !== 0) cn = addD(cn, -1);
   const b = tk.find((n) => !tcCuaNgay(n.uid, cn).length);
   return { d, cn, a: tk[0].id, au: tk[0].uid, ten: tk[0].ten, b: b && b.id };
@@ -4055,6 +4057,77 @@ const g73 = await page.evaluate(async () => {
 if (g73) assert.equal(g73[1], true, 'Excel việc đang giao ghi người làm kèm tên tiếng Trung: ' + g73[0]);
 await page.evaluate(async (o) => { saveFile = window.__saveFile0; mergeResult(await api('attendanceSet', { ngay: o.d, tt: {} })); store.del('bd_pc'); while (S.stack.length > 1) back(); }, { d: cn73 }); await wait(300);
 ok('Bản 2.81: bảng phân công công việc — chọn người theo danh sách nhân viên, lấy việc đang giao, Excel song ngữ có logo');
+
+// 74. Bảng phân công: chọn máy bảo dưỡng (v2.82) — danh sách lấy từ mục Bảo dưỡng, hạn tính theo ngày làm của bảng; lọc đến hạn /
+//     sắp đến hạn / tất cả; tích máy, chọn người bảo dưỡng, thêm vào bảng (mỗi máy một dòng hoặc gộp một dòng); không có người
+//     thì lấy người phụ trách của máy; máy đã có thì không chọn lại; Excel ghi nội dung + hạn song ngữ
+await page.evaluate(() => { while (S.stack.length > 1) back(); S.f.pcNgay = ''; store.del('bd_pc'); tab('cv'); }); await wait(700);
+await page.click('#main [data-act="go"][data-v="cvPC"]'); await wait(700);
+const cn74 = await page.evaluate(() => { const d = TODAY(); return addD(d, (7 - wday(d)) % 7 || 7); });
+await page.evaluate((d) => pcDoiNgay(topV().p, d), cn74); await wait(500);
+const u74 = await page.evaluate(() => { const f = topV().p.f, ds = pcBDUngVien(f);
+  return { n: ds.length, han: pcBDLoc(ds, 'han').length, sap: pcBDLoc(ds, 'sap').length, mnk: ds.filter((x) => x.loai === 'n').length, soMnk: mnkHD().length,
+    soMay: activeMay().filter((m) => m.hanKeTiep).length,
+    dung: ds.filter((x) => x.loai === 'm').every((x) => (x.st === 'qua') === (x.m.hanKeTiep < f.ngay) && (x.st === 'nay') === (x.m.hanKeTiep === f.ngay)) }; });
+assert.ok(u74.n > 0, 'có máy trong danh sách bảo dưỡng');
+assert.equal(u74.n, u74.soMay + u74.soMnk, 'đủ máy có chu kỳ trong mục Bảo dưỡng + máy nén khí');
+assert.equal(u74.dung, true, 'hạn tính theo ngày làm của bảng, không theo hôm nay');
+assert.match(await text('[data-act="pcBD"]'), new RegExp('Chọn máy bảo dưỡng \\(' + u74.han + ' đến hạn\\)'), 'nút ghi số máy đến hạn ngày làm');
+await page.click('[data-act="pcBD"]'); await wait(500);
+assert.match(await text('#sheetBg'), /Chọn máy bảo dưỡng đưa vào bảng/, 'mở danh sách máy bảo dưỡng');
+assert.equal(await page.locator('#pcBDDs [data-pcb]').count(), u74.han || u74.sap, 'mặc định: máy đến hạn / quá hạn ngày làm');
+await page.click('[data-act="pcBDLoc"][data-v="all"]'); await wait(300);
+assert.equal(await page.locator('#pcBDDs [data-pcb]').count(), u74.n, 'lọc tất cả máy');
+if (u74.soMnk) assert.ok(await page.locator('#pcBDDs [data-pcb^="n:"]').count() > 0, 'có cả máy nén khí (tính theo giờ chạy)');
+await page.fill('#pcBDQ', 'zzz-khong-co'); await wait(300);
+assert.match(await text('#pcBDDs'), /Không có máy nào/, 'tìm không thấy');
+await page.fill('#pcBDQ', ''); await wait(300);
+assert.equal(await page.locator('#pcBDThemBtn').isDisabled(), true, 'chưa chọn máy thì chưa thêm được');
+const k74 = await page.evaluate(() => [...document.querySelectorAll('#pcBDDs [data-pcb^="m:"]')].slice(0, 4).map((x) => x.dataset.pcb));
+assert.equal(k74.length, 4, 'demo có ít nhất 4 máy');
+for (const k of k74.slice(0, 2)) { await page.click(`#pcBDDs [data-pcb="${k}"]`); await wait(200); }
+const ng74 = await page.evaluate(() => pcNguoiDS().map((n) => n.k));
+await page.click(`[data-act="pcBDNguoi"][data-k="${ng74[0]}"]`); await wait(200);
+assert.equal(await page.locator(`[data-act="pcBDNguoi"][data-k="${ng74[0]}"].on`).count(), 1, 'chọn người bảo dưỡng');
+assert.match(await text('#pcBDThemBtn'), /Thêm 2 máy vào bảng/, 'nút ghi số máy đã chọn');
+await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('#sheetBg, #sheetBg > *').forEach((el) => { el.scrollTop = 0; }); }); await wait(200);
+await shot('112-chon-may-bao-duong');
+await page.click('#pcBDThemBtn'); await wait(600);
+const r74 = await page.evaluate(() => topV().p.f.rows.map((r) => ({ nd: r.nd, ndZh: r.ndZh, nguoi: r.nguoi, bd: r.bd, gc: r.gc, gcZh: r.gcZh, tg: r.tg })));
+assert.equal(r74.length, 2, 'dòng trống thay bằng hai máy, mỗi máy một dòng');
+assert.deepEqual(r74.map((r) => r.bd), [[k74[0]], [k74[1]]], 'dòng gắn đúng máy');
+assert.ok(r74.every((r) => /^Bảo dưỡng định kỳ /.test(r.nd) && r.nguoi.join() === ng74[0]), 'nội dung bảo dưỡng + người bảo dưỡng đã chọn');
+assert.ok(r74.every((r) => /^Hạn \d\d\/\d\d\/\d{4}/.test(r.gc) && /^保养期限 /.test(r.gcZh)), 'ghi chú hạn bảo dưỡng song ngữ: ' + r74[0].gc);
+const ma74 = await page.evaluate((k) => mh(k.slice(2)), k74[0]);
+assert.ok(r74[0].nd.indexOf(ma74) >= 0, 'nội dung có mã máy ' + ma74);
+assert.equal(await page.locator('.pcrow .pcbdtag').count(), 2, 'dòng bảo dưỡng có nhãn Bảo dưỡng');
+// Mở lại: máy đã có bị khoá; gộp hai máy thành một dòng, không chọn người thì lấy người phụ trách của máy
+const pt74 = await page.evaluate((o) => { const m = S.V.byMa[o.k.slice(2)], cu = m.phuTrach; m.phuTrach = pcTen(o.ng).ten; return cu || ''; }, { k: k74[2], ng: ng74[1] });
+await page.click('[data-act="pcBD"]'); await wait(400);
+await page.click('[data-act="pcBDLoc"][data-v="all"]'); await wait(300);
+assert.equal(await page.locator(`#pcBDDs [data-pcb="${k74[0]}"]`).isDisabled(), true, 'máy đã có trong bảng không chọn lại được');
+for (const k of k74.slice(2, 4)) { await page.click(`#pcBDDs [data-pcb="${k}"]`); await wait(200); }
+await page.check('#pcBDGop');
+await page.click('#pcBDThemBtn'); await wait(600);
+const g74 = await page.evaluate(() => topV().p.f.rows[2]);
+assert.equal(await page.evaluate(() => topV().p.f.rows.length), 3, 'gộp hai máy thành một dòng');
+assert.deepEqual(g74.bd, k74.slice(2, 4));
+assert.match(g74.nd, /^Bảo dưỡng định kỳ 2 máy: .+; .+/, 'nội dung liệt kê các máy: ' + g74.nd);
+assert.deepEqual(g74.nguoi, [ng74[1]], 'không chọn người thì lấy người phụ trách ghi ở máy');
+await page.evaluate((o) => { S.V.byMa[o.k.slice(2)].phuTrach = o.cu; }, { k: k74[2], cu: pt74 });
+assert.match(await text('.pcrow[data-i="2"] .pch'), /Bảo dưỡng 保养 · 2/);
+await page.evaluate(() => window.scrollTo(0, document.querySelector('.pcrow').getBoundingClientRect().top + window.scrollY - 200)); await wait(300);
+await shot('113-bang-phan-cong-bao-duong');
+// Excel: nội dung bảo dưỡng + hạn song ngữ
+await page.evaluate(() => { window.__saveFile0 = window.__saveFile0 || saveFile; saveFile = async (b, n) => { window.__xuat = { b, n }; }; });
+await page.click('[data-act="pcXuat"]'); await wait(1800);
+const x74 = await page.evaluate(async () => { const r = await (await readXlsx(await window.__xuat.b.arrayBuffer()))[0].rows(); return r.map((y) => (y || []).join('|')).join('\n'); });
+assert.ok(x74.split('\n').some((l) => l.indexOf('1|' + r74[0].nd) === 0), 'Excel: dòng 1 là máy bảo dưỡng');
+assert.ok(r74.some((r) => r.ndZh) ? /定期保养/.test(x74) : true, 'tên máy tiếng Trung có sẵn thì ghi luôn 定期保养');
+assert.ok(x74.indexOf(r74[0].gc + '\n' + r74[0].gcZh) >= 0, 'Excel: hạn bảo dưỡng song ngữ ở cột ghi chú');
+assert.match(x74, /3\|Bảo dưỡng định kỳ 2 máy: /, 'Excel: dòng gộp');
+await page.evaluate(() => { saveFile = window.__saveFile0; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
+ok('Bản 2.82: bảng phân công — chọn máy bảo dưỡng đến hạn theo ngày làm, chọn người bảo dưỡng, gộp dòng, Excel ghi hạn song ngữ');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
