@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.83.0
+# Credible Việt Nam CMMS · 设备管理 — v2.84.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.83.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.84.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.83.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.83.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.84.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.84.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -24,7 +24,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.83.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.84.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.83.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.84.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -59,7 +59,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.83.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.84.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -96,6 +96,52 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Việc chờ gửi chỉ được gửi khi app đang mở và có mạng. iOS không có gửi ngầm.
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
+
+## Điểm mới của v2.84.0: chọn ca sản xuất → chuyền chạy / dừng, đổi mã, cần mở bao nhiêu máy nén khí
+
+Màn chính có thêm mục **Sản xuất 生产**:
+- **Chọn ca**: ca hiện tại (vd *Đêm nay · Ca đêm 02/12*), số chuyền *x chạy · y dừng*, và 3 nút nhỏ cho ca hiện tại, ca kế tiếp, ca sau nữa.
+- **Chuyền sản xuất**: chuyền nào chạy, chuyền nào dừng trong ca đang chạy.
+- **Thay đổi mã**: số lần đổi mã theo 3 ca.
+- **Khí nén**: *Cần mở N máy · Q m³/phút*. Ô chuyển đỏ khi không đủ máy.
+- Nút **Nhập kế hoạch**.
+
+**Nhập kế hoạch** (cần quyền *Xem sản phẩm*, vì biểu có tên sản phẩm). Chọn file kế hoạch hằng ngày (.xlsx):
+- App chỉ giải nén sheet **当天** (không có thì lấy sheet đang mở khi lưu file), nên file nặng hàng trăm sheet vẫn đọc nhanh trên điện thoại.
+- App tự tìm:
+  - mỗi cột *Mã sản phẩm / 产品* là một ca;
+  - tên ca và ngày ở các dòng phía trên (đọc được số ngày Excel, 2026/12/02, 26/12/03, 03/12/26, 02/12/2026);
+  - cột mã chuyền (VKY01…);
+  - cột *kế hoạch / 计划* (vạn) và cột *Hướng dẫn / 说明*.
+- Ô mã **tô vàng** là đổi mã trong ca.
+- Mã chuyền không có trong app (vd VKYC4) được đọc nhưng không tính.
+- Mỗi ca lưu theo ngày ghi trên file. Nhập lại file thì ca trùng được **cập nhật**, vẫn giữ trạng thái đã xác nhận; ca chỉ có trong file trước thì được **giữ**. Giữ 7 ngày.
+- Kế hoạch lưu trong bảng **KeHoachCa** của Google Sheet, cùng cột với app Ghi chú & Tài liệu.
+
+**Chọn ca sản xuất**:
+- 3 nút: *Hôm qua / Hôm nay / Ngày mai*, *Đêm qua / Đêm nay / Đêm mai*, kèm ngày và giờ. Có thêm dòng *↶ Ca trước* để xem lại.
+- **Chuyền hoạt động** là chuyền có sản phẩm trên biểu của ca đó; chuyền trong app không có trên biểu là **chuyền dừng**.
+- Từng chuyền hiện *giữ / đổi* sản phẩm. Sản phẩm của chuyền đầu ca là mã đầu tiên không tô vàng.
+- Tên trên biểu tự khớp với danh mục sản phẩm. Không khớp thì chọn tay một lần; app nhớ mã đó (bảng **KhMa**, lưu theo tên sản phẩm) cho mọi máy.
+- **Xác nhận đổi sang …**: các chuyền đổi sang sản phẩm theo kế hoạch, và ca này thành ca đang chạy (chỉ một ca).
+
+**Thay đổi mã**: các lần đổi mã chia theo 3 ca.
+- Thẻ vàng **từ → sang**, có nút **Đã đổi xong**.
+- Đổi lúc chuyển ca có nhãn *lúc chuyển ca* và tính vào ca sau.
+- Cùng tên sản phẩm mà khác mã là **chỉ đổi đóng gói**: thẻ xanh, xếp cuối, không có nút.
+
+**Khí nén**: dùng số liệu sẵn có ở mục Máy nén khí (lượng khí từng chuyền, lượng khí một máy cấp, máy đang dùng được):
+- **Số máy cần mở** = tổng lượng khí các chuyền chạy trong ca ÷ lượng khí một máy, làm tròn lên.
+- Không đủ máy thì báo đỏ, thiếu bao nhiêu m³/phút.
+- Chuyền chưa khai lượng khí được liệt kê riêng.
+
+**Giờ ca**: mặc định ca ngày 07:30–19:30, ca đêm 19:30–07:30 hôm sau. Quản lý sửa ở màn Nhập kế hoạch.
+
+Tài khoản không có quyền *Xem sản phẩm* vẫn thấy số chuyền chạy / dừng và số máy nén khí cần mở; máy chủ không gửi mã, tên sản phẩm cho tài khoản đó.
+
+Nâng cấp: dán **Code.gs mới** rồi triển khai lại, và đăng lại app. Hai bảng KeHoachCa, KhMa tự tạo khi nhập kế hoạch lần đầu.
+
+---
 
 ## Điểm mới của v2.83.0: bảng phân công xuất PDF
 

@@ -4169,6 +4169,120 @@ assert.match(p75.t, /Người lập · 制表人[\s\S]*Trưởng bộ phận · 
 await page.evaluate(() => { window.print = window.__print0; document.querySelector('#printArea').innerHTML = ''; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ như Excel, tự dịch trước khi in)');
 
+// 76. Kế hoạch sản xuất theo ca (v2.84) — tiêu chí nghiệm thu với file mẫu tests/fixtures/TEST-ke-hoach.xlsx, giờ máy 20:00 ngày 02/12/2026
+//     (trình duyệt riêng, giờ Việt Nam). File mẫu: sheet 当天 không phải sheet đang mở; ca đêm 02/12 ghi ngày dạng số Excel, ca ngày ghi 26/12/03;
+//     VKY06 hai mã (mã sau tô vàng); VKY09 chỉ đổi đóng gói; VKY23 đổi mã lúc chuyển ca; VKYC4 không phải chuyền trong app.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'Asia/Ho_Chi_Minh' });
+  await ctx.clock.setFixedTime(new Date('2026-12-02T13:00:00Z'));
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror76: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console76: ' + m.text()); });
+  const w = (ms) => pg.waitForTimeout(ms || 350);
+  const vao = async (nv, pin) => {
+    await pg.waitForSelector('#lNV'); await pg.fill('#lNV', nv);
+    for (const k of pin) await pg.click(`.keypad button[data-k="${k}"]`);
+    await pg.waitForSelector('#main', { timeout: 20000 }); await w(600);
+  };
+  const FX = join(ROOT, 'tests/fixtures/TEST-ke-hoach.xlsx');
+  const sh76 = async (n) => { if (SHOTS) { await w(250); await pg.screenshot({ path: join(SHOTS, n + '.png'), fullPage: true }); } };
+  await pg.goto(URL_DEMO); await w(600);
+  await vao('NV002', '222222');
+  // Sản phẩm TEST cho các mã trên file mẫu (mã sau của VKY23 có tên lạ: phải chọn tay)
+  await pg.evaluate(async () => {
+    for (const x of [['TEST SIZE A', 'VKY06,VKY09'], ['TEST-SIZE B', 'VKY06'], ['TEST SP chung 06/23', 'VKY23'], ['TEST-KHAC-777', 'VKY23']]) mergeResult(await api('saveProduct', { ma: x[0], chuyen: x[1] }));
+  });
+  // Nhập file
+  await pg.evaluate(() => go('khNhap')); await w(600);
+  await pg.setInputFiles('#khFile', FX);
+  await pg.waitForSelector('#khBao', { timeout: 20000 });
+  assert.match(await pg.textContent('#khBao'), /Sheet 当天 · 2 ca/, 'đọc sheet 当天 dù sheet đang mở là sheet khác');
+  assert.match(await pg.textContent('#khBao'), /VKYC4/, 'báo mã chuyền không có trong app (đọc nhưng không tính)');
+  const k1 = await pg.evaluate(() => { const g = (id) => S.base.keHoach.find((o) => o.id === id); return { d: g('2026-12-02|dem'), n: g('2026-12-03|ngay') }; });
+  assert.ok(k1.d && k1.n, 'ca đêm 02/12 (ngày dạng số Excel), ca ngày 03/12 (26/12/03 đọc gần hôm nay)');
+  assert.deepEqual(Object.keys(k1.d.theo).sort(), ['VKY06', 'VKY23', 'VKYC4']);
+  assert.deepEqual(k1.n.theo.VKY06.map((x) => [x.ma, x.vang]), [['T001', false], ['T002', true]], 'VKY06 hai mã, mã sau tô vàng');
+  assert.deepEqual(k1.n.theo.VKY06.map((x) => x.sl), [30, 12.3], 'sản lượng kế hoạch (vạn)');
+  assert.ok(k1.n.theo.VKY09 && !k1.d.theo.VKY09, 'ô trống ở cột chuyền: dòng thuộc chuyền phía trên');
+  assert.match(k1.n.ghiChu.VKY06, /TEST đổi sang SIZE B/, 'cột Hướng dẫn / 说明');
+  await sh76('76a-nhap-ke-hoach');
+  // Chọn ca: 3 nút từ ca đang làm (20:00 → ca đêm 02/12)
+  await pg.click('#khBao [data-v="sxCa"]'); await w(700);
+  const ca = await pg.evaluate(() => [...document.querySelectorAll('#khCaBtns button')].map((b) => b.innerText.replace(/\s+/g, ' ')));
+  assert.match(ca[0], /Đêm nay .*Ca đêm 02\/12.*2 chạy/, 'Đêm nay · Ca đêm 02/12 (2 chạy)');
+  assert.match(ca[1], /Ngày mai .*Ca ngày 03\/12.*3 chạy/, 'Ngày mai · Ca ngày 03/12 (3 chạy)');
+  assert.match(ca[2], /Đêm mai .*Ca đêm 03\/12.*Chưa có kế hoạch/, 'Đêm mai · Chưa có kế hoạch');
+  const tong = await pg.evaluate(() => chDangDung().length);
+  assert.equal(await pg.textContent('#khDem .on b'), '2');
+  assert.equal(await pg.textContent('#khDem .off b'), String(tong - 2), 'dừng = tổng chuyền trong app − chuyền chạy (VKYC4 không tính)');
+  assert.doesNotMatch(await pg.textContent('#khDungDS'), /VKY06|VKY23|VKYC4/);
+  assert.equal(await pg.evaluate(() => document.querySelectorAll('#khDong .khr.chon').length), 0, 'ca đêm: tự khớp tên sản phẩm');
+  // Xác nhận → chỉ một ca đang chạy, chuyền đổi sang sản phẩm theo kế hoạch
+  await pg.click('#khXacNhanBtn'); await w(1000);
+  const x1 = await pg.evaluate(() => ({ dang: S.base.keHoach.filter((o) => o.dangChay).map((o) => o.id), sp: ['VKY06', 'VKY23'].map((m) => (chSpDang(S.V.chByMa[m]) || {}).ma), k: topV().p.k }));
+  assert.deepEqual(x1.dang, ['2026-12-02|dem'], 'xác nhận → chỉ một ca đang chạy');
+  assert.deepEqual(x1.sp, ['TEST SIZE A', 'TEST SP chung 06/23'], 'chuyền chạy sản phẩm theo kế hoạch');
+  assert.equal(x1.k, 1, 'xác nhận xong thì chọn sẵn ca kế tiếp');
+  // Ca ngày 03/12: VKY23 mã lạ → chọn tay, nhớ trên máy chủ
+  assert.equal(await pg.evaluate(() => document.querySelectorAll('#khDong .khr.chon').length), 1);
+  const sel = '#khDong select[data-khsp="VKY23"]';
+  await pg.selectOption(sel, await pg.evaluate((q) => [...document.querySelector(q).options].find((o) => o.textContent === 'TEST-KHAC-777').value, sel)); await w(800);
+  assert.equal(await pg.evaluate(() => (S.base.khMa || {}).T009), 'TEST-KHAC-777', 'nhớ mã T009 → sản phẩm đã chọn tay');
+  assert.equal(await pg.evaluate(() => document.querySelectorAll('#khDong .khr.chon').length), 0);
+  // Khí nén: 3 chuyền × 2 m³/phút, mỗi máy 5 m³/phút → cần 2 máy; chỉ 1 máy dùng được → báo đỏ thiếu
+  const k76 = await pg.evaluate(() => {
+    ['VKY06', 'VKY09', 'VKY23'].forEach((m) => { S.V.chByMa[m].khiNen = 2; });
+    const hd = mnkHD(); hd.forEach((m) => { m.congSuat = 5; }); render();
+    const a = { t: document.querySelector('#khKhiCan').innerText, k: khKhi(khBaCa()[1]), thieu0: !!document.querySelector('#khKhiThieu') };
+    hd.slice(1).forEach((m) => { m.hoatDong = false; }); render();
+    return Object.assign(a, { thieu: (document.querySelector('#khKhiThieu') || {}).innerText || '' });
+  });
+  assert.match(k76.t, /Cần mở 2 máy nén khí/, 'tổng 6 m³/phút ÷ 5 m³/phút một máy → mở 2 máy');
+  assert.deepEqual([k76.k.tongKhi, k76.k.can, k76.thieu0], [6, 2, false]);
+  assert.match(k76.thieu, /thiếu 1 m³\/phút/, 'không đủ máy dùng được → báo đỏ, thiếu bao nhiêu m³/phút');
+  await sh76('76b-chon-ca');
+  // Thay đổi mã: chia theo 3 ca; ca ngày 03/12 có 3 chuyền, VKY09 chỉ đổi đóng gói (xanh, cuối, không có nút)
+  await pg.evaluate(() => { rebuild(); go('sxDoi'); }); await w(700);
+  const d76 = await pg.evaluate(() => ({ tab: [...document.querySelectorAll('#khDoiTabs button b')].map((b) => b.textContent), on: topV().p.k,
+    the: [...document.querySelectorAll('#main .card.khd')].map((c) => ({ m: c.dataset.m, dg: c.classList.contains('dg'), nut: !!c.querySelector('[data-act="khDoiXong"]'), cc: !!c.querySelector('.khcc') })) }));
+  assert.deepEqual(d76.tab, ['0', '3', '0'], 'đổi mã theo 3 ca; đổi lúc chuyển ca tính vào ca sau');
+  assert.equal(d76.on, 1);
+  assert.deepEqual(d76.the, [{ m: 'VKY06', dg: false, nut: true, cc: false }, { m: 'VKY23', dg: false, nut: true, cc: true }, { m: 'VKY09', dg: true, nut: false, cc: false }],
+    'VKY06 đổi trong ca, VKY23 lúc chuyển ca, VKY09 chỉ đóng gói xếp cuối không có nút');
+  await sh76('76c-thay-doi-ma');
+  await pg.click('#main .card.khd[data-m="VKY06"] [data-act="khDoiXong"]'); await w(1000);
+  assert.equal(await pg.evaluate(() => chSpDang(S.V.chByMa.VKY06).ma), 'TEST-SIZE B', 'Đã đổi xong → chuyền chạy mã mới');
+  assert.match(await pg.textContent('#main .card.khd[data-m="VKY06"]'), /Đã chạy mã mới/);
+  // Màn chính: mục Sản xuất
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(600);
+  const h76 = await pg.evaluate(() => ({ ca: document.querySelector('#khTileCa').innerText.replace(/\s+/g, ' '), khi: document.querySelector('#khTileKhi').innerText.replace(/\s+/g, ' '), doi: !!document.querySelector('.khtiles [data-v="sxDoi"]') }));
+  assert.match(h76.ca, /Đêm nay · Ca đêm 02\/12.*2 chạy · \d+ dừng.*Đang chạy/, 'ô Chọn ca: ca hiện tại, x chạy · y dừng');
+  assert.match(h76.khi, /Cần mở \d+ máy · [\d,.]+ m³\/phút/, 'ô Khí nén');
+  assert.equal(h76.doi, true);
+  // Nhập lại file: báo "cập nhật", giữ trạng thái đã xác nhận + ca đang chạy
+  await pg.evaluate(() => go('khNhap')); await w(600);
+  await pg.setInputFiles('#khFile', FX);
+  await pg.waitForSelector('#khBao', { timeout: 20000 });
+  const b2 = await pg.evaluate(() => [...document.querySelectorAll('#khBao .khbr')].map((r) => ({ id: r.dataset.id, tt: r.querySelector('[data-tt]').dataset.tt, t: r.innerText.replace(/\s+/g, ' ') })));
+  const dem2 = b2.find((x) => x.id === '2026-12-02|dem'), ngay2 = b2.find((x) => x.id === '2026-12-03|ngay');
+  assert.deepEqual([dem2.tt, ngay2.tt], ['cn', 'cn'], 'nhập lại cùng ca → cập nhật');
+  assert.match(dem2.t, /đã xác nhận/, 'giữ trạng thái đã xác nhận');
+  assert.ok(b2.some((x) => x.tt === 'giu'), 'ca từ file trước vẫn giữ');
+  assert.deepEqual(await pg.evaluate(() => S.base.keHoach.filter((o) => o.dangChay).map((o) => o.id)), ['2026-12-02|dem'], 'giữ ca đang chạy');
+  // Người không xem được sản phẩm: chỉ thấy chuyền chạy / dừng và số máy nén khí, không nhận mã / tên sản phẩm
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); }); await w(300);
+  await pg.click('#meBtn'); await w(); await pg.click('[data-act="logout"]'); await w();
+  await vao('NV003', '333333');
+  const n76 = await pg.evaluate(() => { const j = JSON.stringify(S.base.keHoach); return { lo: /T00\d|TEST SIZE|TEST-SIZE/.test(j), ca: !!document.querySelector('#khTileCa'), doi: !!document.querySelector('.khtiles [data-v="sxDoi"]') }; });
+  assert.deepEqual(n76, { lo: false, ca: true, doi: false }, 'không gửi mã / tên sản phẩm cho tài khoản không có quyền');
+  await pg.click('#khTileCa'); await w(600);
+  assert.equal(await pg.textContent('#khDem .on b'), '3', 'vẫn thấy số chuyền chạy của ca ngày 03/12');
+  assert.equal(await pg.evaluate(() => !!document.querySelector('#khDong') || !!document.querySelector('#khXacNhanBtn')), false, 'không có danh sách sản phẩm, không xác nhận');
+  assert.ok(await pg.isVisible('#khKhiCan'), 'vẫn thấy số máy nén khí cần mở');
+  await ctx.close();
+}
+ok('Bản 2.84: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);
