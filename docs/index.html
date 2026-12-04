@@ -892,7 +892,7 @@ table.mtab .nmc{min-width:156px;max-width:172px}
 .mtile .warnx .zi{color:var(--red)}
 .mt-blue{background:linear-gradient(135deg,#2F6FED,#1E5EEA)} .mt-teal{background:linear-gradient(135deg,#14A39A,#0B8A8A)}
 .mt-sky{background:linear-gradient(135deg,#3B9BF5,#1C7FE0)} .mt-cyan{background:linear-gradient(135deg,#22B3D6,#0F93B8)}
-.mt-purple{background:linear-gradient(135deg,#8467F0,#6E4BE0)} .mt-orange{background:linear-gradient(135deg,#F59A3A,#E8710A)}
+.mt-purple{background:linear-gradient(135deg,#8467F0,#6E4BE0)} .mt-indigo{background:linear-gradient(135deg,#4F5FE8,#3442C9)} .mt-orange{background:linear-gradient(135deg,#F59A3A,#E8710A)}
 /* ===================== v2: cá nhân, đồng bộ ===================== */
 .mecard{display:flex;gap:14px;align-items:flex-start}
 .mecard .mn{font-size:18px}
@@ -1048,12 +1048,6 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 /* ===================== v2.1: sửa chữa, bảo dưỡng ===================== */
 .mt-red{background:linear-gradient(135deg,#F0645C,#D63B33)}
 /* Kế hoạch sản xuất theo ca (v2.84) */
-.khtiles .khtile{grid-column:1/-1;min-height:0}
-.khtile b{font-size:19px}.khtile b small{display:block;font-family:var(--f-zh);font-size:13px;font-weight:500;opacity:.9}
-.khchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.khchips i{font-style:normal;font-size:12px;font-weight:600;background:rgba(255,255,255,.2);border-radius:8px;padding:3px 8px;line-height:1.25}
-.khchips i small{display:block;font-family:var(--f-zh);font-weight:500;font-size:11px;opacity:.9}
-.khchips i.trong{opacity:.65}.khchips i.dg{background:rgba(255,255,255,.95);color:var(--brand)}
 .khca{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .khca button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-width:0}
 .khca button b{font-size:14px}.khca button b .zi,.khca button span .zi{display:block;margin:0;font-size:11.5px}
@@ -1838,7 +1832,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.84.0";
+const APP_VER = "2.85.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -2192,12 +2186,13 @@ const ROLE_OK = { confirm: ['admin', 'quanly', 'kythuat'], may: ['admin', 'quanl
 // Khoá quyền lạ thì coi như không có quyền, không để vỡ cả màn hình
 // Tám quyền xem dữ liệu thiết bị: máy chủ tính sẵn theo vai trò + phần đặt riêng cho tài khoản,
 // gửi về trong S.quyen. Máy chủ cũ chưa gửi thì quay về mặc định của vai trò.
-const QUYEN_RIENG = ['xemsx', 'xemhcd', 'tsmay', 'xuattb', 'suatb', 'xemkho', 'baocao', 'kiemdinh', 'xemsp', 'suasp'];
+const QUYEN_RIENG = ['xemsx', 'xemhcd', 'tsmay', 'xuattb', 'suatb', 'xemkho', 'baocao', 'kiemdinh', 'xemsp', 'suasp', 'xemkh', 'dieukh'];
 const ROLE_RIENG = {
   xemsx: ['admin', 'quanly', 'kythuat'], xemhcd: ['admin', 'quanly', 'kythuat'],
   tsmay: ['admin', 'quanly', 'kythuat'], xuattb: ['admin', 'quanly'], suatb: ['admin', 'quanly'],
   xemkho: ['admin', 'quanly', 'kythuat'], baocao: ['admin', 'quanly'], kiemdinh: ['admin', 'quanly'],
-  xemsp: ['admin', 'quanly'], suasp: ['admin', 'quanly']
+  xemsp: ['admin', 'quanly'], suasp: ['admin', 'quanly'],
+  xemkh: ['admin', 'quanly', 'kythuat'], dieukh: ['admin', 'quanly']   // Sản xuất (v2.85): xem / điều hành
 };
 const can = (q) => {
   if (QUYEN_RIENG.indexOf(q) >= 0) {
@@ -2882,6 +2877,7 @@ function modTiles() {
   let plan = 0; act.forEach((m) => planFor(m, +today.slice(0, 4), today).forEach((k, d) => { if (d.slice(0, 7) === ym) plan++; }));
   const tile = (cls, ic, k, v, big, sub, a) => `<button class="mtile ${cls}" ${a}><span class="mic">${IC[ic]}</span><span class="mtx"><span>${tv(k, v)}<small>${tz(k, v)}</small></span><b>${big}</b>${sub ? `<em>${sub}</em>` : ''}</span></button>`;
   let h = xemTB() ? tile('mt-blue', 'gear', 'mThietBi', null, act.length, t('mDangTD'), 'data-act="tab" data-v="list"') : '';
+  h += sxTileHtml();
   const cvm = S.V.cv.filter(cvMo), cvq = cvm.filter(cvQua).length, cvc = cvm.filter((x) => x.trangThai === 'CHO_GIAO').length;
   if (xemHet() && (S.V.ch || []).length) {
     const nd = ndCacChuyen(30).filter((r) => r.muc === 'do').length;
@@ -2941,7 +2937,7 @@ VIEWS.home = {
     left += `<div class="hcapnhat"><button class="btn ghost" data-act="doRefresh">${IC.refresh} ${t('capNhat')}</button>
       <div class="sub">${esc(tp('capNhatLuc'))} ${esc(lucTxt(S.lastSync).replace(' · ', ' '))}</div></div>`;
     // iPhone: Tổng quan ngay dưới lời chào; Việc của tôi gọn thành một ô, bấm mới mở. Quét QR đã có nút giữa thanh dưới
-    const tq = `<div class="sec"><h2>${t('tongQuan')}</h2></div><div class="mtiles">${modTiles()}</div>` + homeSXHtml();
+    const tq = `<div class="sec"><h2>${t('tongQuan')}</h2></div><div class="mtiles">${modTiles()}</div>`;
     if (!isWide()) left += tq;
     left += viecToiO();
     if (can('confirm')) {
@@ -5244,12 +5240,10 @@ function openUser(id) {
     <div class="err" id="fErr" hidden></div>
     <div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button><button class="btn" data-act="saveUser" data-id="${esc(id || '')}">${t('save')}</button></div>`);
 }
-// Tám công tắc quyền xem; để trống thì theo mặc định của vai trò
-const QUYEN_MD = {
-  admin: { xemsx: 1, xemhcd: 1, tsmay: 1, xuattb: 1, suatb: 1, xemkho: 1, baocao: 1, kiemdinh: 1 },
-  quanly: { xemsx: 1, xemhcd: 1, tsmay: 1, xuattb: 1, suatb: 1, xemkho: 1, baocao: 1, kiemdinh: 1 },
-  kythuat: { xemsx: 1, xemhcd: 1, tsmay: 1, xuattb: 0, suatb: 0, xemkho: 1, baocao: 0, kiemdinh: 0 }
-};
+// Công tắc quyền của từng tài khoản; để trống thì theo mặc định của vai trò.
+// Mặc định lấy thẳng từ ROLE_RIENG (trước đây bảng riêng thiếu Xem / Sửa sản phẩm nên công tắc hiện sai với Quản lý)
+const QUYEN_MD = {};
+['admin', 'quanly', 'kythuat'].forEach((v) => { QUYEN_MD[v] = {}; QUYEN_RIENG.forEach((k) => { QUYEN_MD[v][k] = (ROLE_RIENG[k] || []).indexOf(v) >= 0 ? 1 : 0; }); });
 function qRow(k, vai, rieng) {
   const md = !!(QUYEN_MD[vai] || {})[k], co = typeof rieng[k] === 'boolean', on = co ? rieng[k] : md;
   return `<div class="qrow"><span class="qnm"><b>${esc(tv('q_' + k))}</b><span class="zi">${esc(tz('q_' + k))}</span>
@@ -14162,12 +14156,18 @@ Object.assign(ACT, {
 // Lưu theo ca trên máy chủ (bảng KeHoachCa — cùng cột với app Ghi chú & Tài liệu). Chọn ca → chuyền chạy / dừng, đổi sản phẩm,
 // số máy nén khí cần mở (tính như mục Máy nén khí: tổng lượng khí các chuyền chạy ÷ lượng khí một máy cấp, làm tròn lên).
 SRV_PHAN.push(['kehoach', '2.84.0', 'srvMissKH']);
-Object.assign(TITLES, { sxCa: 't_sxCa', sxDoi: 't_sxDoi', khNhap: 't_khNhap', sxChuyen: 't_sxChuyen' });
+Object.assign(TITLES, { sx: 't_sx', sxCa: 't_sxCa', sxDoi: 't_sxDoi', khNhap: 't_khNhap', sxChuyen: 't_sxChuyen' });
 Object.assign(TX, {
   srvMissKH: ['Kế hoạch sản xuất theo ca cần máy chủ bản 2.84.0 — dán Code.gs mới rồi triển khai lại.', '班次生产计划需要服务器2.84.0版——请更新Code.gs并重新部署。'],
   t_sxCa: ['Chọn ca sản xuất', '选择生产班次'], t_sxDoi: ['Thay đổi mã sản phẩm', '更换产品料号'],
   t_khNhap: ['Nhập kế hoạch sản xuất', '导入生产计划'], t_sxChuyen: ['Chuyền sản xuất', '生产线'],
-  sxSec: ['Sản xuất', '生产'],
+  t_sx: ['Sản xuất', '生产'], mSxChay: ['chạy', '开'], mSxCa: ['ca', '班'],
+  mSxThieuKhi: ['Thiếu khí nén {q} m³/phút', '压缩空气缺 {q} m³/分钟'],
+  khChiXem: ['Bạn được xem. Nhập kế hoạch, xác nhận ca, đổi mã cần quyền Điều hành sản xuất.', '仅可查看。导入计划、确认班次、换料需“生产调度”权限。'],
+  khKhongXem: ['Cần quyền Xem sản xuất.', '需要“查看生产”权限。'],
+  khKhongDieu: ['Nhập kế hoạch cần quyền Điều hành sản xuất.', '导入计划需“生产调度”权限。'],
+  q_xemkh: ['Xem sản xuất', '查看生产'], qm_xemkh: ['Ô Sản xuất: ca đang chạy, chuyền chạy / dừng, số máy nén khí cần mở', '生产：当前班次、产线开/停、需开空压机台数'],
+  q_dieukh: ['Điều hành sản xuất', '生产调度'], qm_dieukh: ['Nhập kế hoạch, xác nhận ca, đổi mã, giờ ca (cần thêm Xem sản phẩm)', '导入计划、确认班次、换料、班次时间（另需“查看产品”）'],
   khHomQua: ['Hôm qua', '昨天'], khHomNay: ['Hôm nay', '今天'], khNgayMai: ['Ngày mai', '明天'],
   khDemQua: ['Đêm qua', '昨晚'], khDemNay: ['Đêm nay', '今晚'], khDemMai: ['Đêm mai', '明晚'],
   khCaNgay: ['Ca ngày {d}', '白班 {d}'], khCaDem: ['Ca đêm {d}', '夜班 {d}'],
@@ -14466,41 +14466,51 @@ function khSelBind() {
     render();
   }));
 }
-// ---- Màn chính: mục Sản xuất ----
-function homeSXHtml() {
-  if (srvOld('kehoach') || !khChApp().length) return '';
-  const xsp = can('xemsp'), kh = khNap();
-  if (!kh.ca.length && !xsp) return '';
-  const ba = khBaCa(), o = khCaHT(), tt = khTrangThai(o), dang = khCaDang();
-  const tile = (cls, ic, lb, big, sub, a) => `<button class="mtile ${cls}" ${a}><span class="mic">${IC[ic]}</span><span class="mtx"><span>${tv(lb)}<small>${tz(lb)}</small></span><b>${big}</b>${sub ? `<em>${sub}</em>` : ''}</span></button>`;
-  const chip = (x) => { const n = khNhan(x), t3 = khTrangThai(x), lb = n.tk ? [tv(n.tk), tz(n.tk)] : [tv(n.goc, { d: n.d }), tz(n.goc, { d: n.d })];
-    return `<i class="${x.kh ? '' : 'trong'}${dang && khKhoa(dang) === khKhoa(x) ? ' dg' : ''}">${esc(lb[0])} · ${t3 ? esc(tv('khNChay', { n: t3.chay.length })) : esc(tv('khChuaKH'))}<small lang="zh-CN">${esc(lb[1])} · ${t3 ? esc(tz('khNChay', { n: t3.chay.length })) : esc(tz('khChuaKH'))}</small></i>`; };
-  let h = `<div class="sec"><h2>${t('sxSec')}</h2></div><div class="mtiles khtiles">
-    <button class="mtile mt-blue khtile" data-act="go" data-v="sxCa" id="khTileCa"><span class="mic">${IC.cal}</span><span class="mtx"><span>${tv('mKhChonCa')}<small>${tz('mKhChonCa')}</small></span>
-      <b>${esc(khNhanVi(o))}<small lang="zh-CN">${esc(khNhanZh(o))}</small></b>
-      <em>${tt ? t('khChayDung', { a: tt.chay.length, b: tt.dung.length }) : t('khChuaKH')}${dang && khKhoa(dang) === khKhoa(o) ? ' · ' + t('khDangChay') : ''}</em>
-      <span class="khchips">${ba.map(chip).join('')}</span></span></button>`;
-  h += tile('mt-teal', 'gear', 'mKhChuyen', tt ? `${tt.chay.length}<small>/${tt.chay.length + tt.dung.length}</small>` : '—',
-    tt ? t('mKhDungN', { n: tt.dung.length }) : t('khChuaKH'), 'data-act="go" data-v="sxChuyen"');
-  if (xsp) { const nh = khDoiNhom(), n = nh.reduce((a, g) => a + g.ds.length, 0);
-    h += tile(n ? 'mt-orange' : 'mt-purple', 'refresh', 'mKhDoi', n, t('mKhDoiSub', { a: nh.map((g) => g.ds.length).join(' · ') }), 'data-act="go" data-v="sxDoi"'); }
-  const k = srvOld('khinen') ? null : khKhi(o);
-  if (k) h += tile(k.du ? 'mt-sky' : 'mt-red', 'bolt', 'mKhKhi', `${k.can}<small> ${esc(tv('khMay'))}</small>`,
-    k.du ? t('mKhKhiSub', { n: k.can, q: fmtNum(k.tongKhi, 1) }) : `<span class="warnx">${t('mKhKhiThieu', { q: fmtNum(k.thieuQ, 1) })}</span>`, 'data-act="go" data-v="sxCa" id="khTileKhi"');
-  h += '</div>';
-  if (xsp) h += `<div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>`;
-  return h;
+// ---- Sản xuất (v2.85): màn chính chỉ một ô; bấm vào ra màn Sản xuất với các ô chức năng ----
+// Xem sản xuất: thấy ô Sản xuất. Điều hành sản xuất (+ Xem sản phẩm): nhập kế hoạch, xác nhận ca, chọn mã, Đã đổi xong, giờ ca.
+const khXem = () => can('xemkh') && !srvOld('kehoach') && khChApp().length > 0;
+const khSua = () => can('dieukh') && can('xemsp');
+const sxTile = (cls, ic, lb, big, sub, a) => `<button class="mtile ${cls}" ${a}><span class="mic">${IC[ic]}</span><span class="mtx"><span>${tv(lb)}<small>${tz(lb)}</small></span><b>${big}</b>${sub ? `<em>${sub}</em>` : ''}</span></button>`;
+function sxTileHtml() {
+  if (!khXem()) return '';
+  const o = khCaHT(), tt = khTrangThai(o), k = srvOld('khinen') || !tt ? null : khKhi(o);
+  const sub = !tt ? t('khChuaKH') : k && !k.du ? `<span class="warnx">${t('mSxThieuKhi', { q: fmtNum(k.thieuQ, 1) })}</span>`
+    : `${esc(khNhanVi(o))}<span class="zi" lang="zh-CN">${esc(khNhanZh(o))}</span>`;
+  return sxTile(k && !k.du ? 'mt-red' : 'mt-indigo', 'cal', 't_sx', tt ? `${tt.chay.length}<small>/${tt.chay.length + tt.dung.length} ${esc(tv('mSxChay'))}</small>` : '—', sub, 'data-act="go" data-v="sx" id="sxTile"');
 }
+VIEWS.sx = {
+  html() {
+    if (srvOld('kehoach')) return `<div class="card empty">${t('srvMissKH')}</div>`;
+    if (!can('xemkh')) return `<div class="card empty">${t('khKhongXem')}</div>`;
+    const xsp = can('xemsp'), sua = khSua(), kh = khNap(), o = khCaHT(), tt = khTrangThai(o), dang = khCaDang(), n = khNhan(o);
+    const laDang = dang && khKhoa(dang) === khKhoa(o);
+    let h = '<div class="mtiles" id="sxHub">';
+    h += sxTile('mt-blue', 'cal', 'mKhChonCa', n.tk ? esc(tv(n.tk)) : esc(tv(n.goc, { d: n.d })),
+      `${n.tk ? t(n.goc, { d: n.d }) : esc(n.gio)}${laDang ? ' · ' + t('khDangChay') : ''}`, 'data-act="go" data-v="sxCa" id="khTileCa"');
+    h += sxTile('mt-teal', 'gear', 'mKhChuyen', tt ? `${tt.chay.length}<small>/${tt.chay.length + tt.dung.length}</small>` : '—',
+      tt ? t('mKhDungN', { n: tt.dung.length }) : t('khChuaKH'), 'data-act="go" data-v="sxChuyen" id="khTileChuyen"');
+    if (xsp) { const nh = khDoiNhom(), nd = nh.reduce((a, g) => a + g.ds.length, 0);
+      h += sxTile(nd ? 'mt-orange' : 'mt-purple', 'refresh', 'mKhDoi', nd, t('mKhDoiSub', { a: nh.map((g) => g.ds.length).join(' · ') }), 'data-act="go" data-v="sxDoi" id="khTileDoi"'); }
+    const k = srvOld('khinen') || !tt ? null : khKhi(o);
+    h += sxTile(!k || k.du ? 'mt-sky' : 'mt-red', 'bolt', 'mKhKhi', k ? `${k.can}<small> ${esc(tv('khMay'))}</small>` : '—',
+      !k ? t('khChuaKH') : k.du ? t('mKhKhiSub', { n: k.can, q: fmtNum(k.tongKhi, 1) }) : `<span class="warnx">${t('mKhKhiThieu', { q: fmtNum(k.thieuQ, 1) })}</span>`, 'data-act="go" data-v="sxCa" id="khTileKhi"');
+    if (sua) { const moi = kh.ca.slice().sort((a, b) => String(b.capNhat || '').localeCompare(String(a.capNhat || '')))[0];
+      h += sxTile('mt-cyan', 'dl', 'khNhapBtn', `${kh.ca.length}<small> ${esc(tv('mSxCa'))}</small>`, moi && moi.tep ? t('khFileTen', { f: moi.tep }) : t('khChuaNhap'), 'data-act="go" data-v="khNhap" id="khTileNhap"'); }
+    h += '</div>';
+    if (!sua) h += `<p class="help" id="sxChiXem" style="margin:10px 2px 0">${t('khChiXem')}</p>`;
+    return h;
+  }
+};
 // ---- Chọn ca sản xuất ----
 const khDongHtml = (d) => `<div class="khr ${d.h.sp ? (d.doi ? 'doi' : 'giu') : 'chon'}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
   <span class="pill ${d.h.sp ? (d.doi ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : 'khGiu') : 'khChon')}</span></div>
   <span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${d.x.sl !== '' && d.x.sl !== undefined ? ' · ' + esc(d.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>
   ${d.h.sp && khChuan(d.h.sp.ma) !== khChuan(d.x.ten) ? `<small>▶ ${esc(d.h.sp.ma)}</small>` : ''}
-  ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSelHtml(d.m, d.x.ma, d.h.cua)}</div>`;
+  ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSua() ? khSelHtml(d.m, d.x.ma, d.h.cua) : ''}</div>`;
 function khCaHtml(o) {
-  const xsp = can('xemsp');
+  const xsp = can('xemsp'), sua = khSua();
   if (!o || !o.kh) return `<div class="card empty" style="margin-top:12px">${t('khCaChuaKH')}</div>`
-    + (xsp ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>` : '');
+    + (sua ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>` : '');
   const tt = khTrangThai(o), dong = xsp ? khDongCa(o) : [], doi = dong.filter((d) => d.doi), chon = dong.filter((d) => !d.h.sp), la = khLa(o.kh.theo);
   let h = `<div class="khtt" id="khDem"><div class="on"><b>${tt.chay.length}</b><span>${t('khSoChay')}</span></div><div class="off"><b>${tt.dung.length}</b><span>${t('khSoDung')}</span></div>
     <div class="${doi.length ? 'doi' : ''}"><b>${xsp ? doi.length : '—'}</b><span>${t('khSoDoi')}</span></div></div>`;
@@ -14508,8 +14518,9 @@ function khCaHtml(o) {
   if (la.length && xsp) h += `<div class="help" style="margin:0 2px 8px">${t('khChuyenLa', { ds: la.join(', ') })}</div>`;
   h += khKhiHtml(o);
   if (!xsp) return h;
-  if (chon.length) h += `<div class="help" style="color:var(--red);font-weight:700;margin:10px 2px 0">${t('khCanChon', { n: chon.length })}</div>`;
+  if (chon.length && sua) h += `<div class="help" style="color:var(--red);font-weight:700;margin:10px 2px 0">${t('khCanChon', { n: chon.length })}</div>`;
   h += `<div class="khg2" id="khDong">${dong.map(khDongHtml).join('')}</div>`;
+  if (!sua) return h;
   return h + `<div class="btns"><button type="button" class="btn" id="khXacNhanBtn" data-act="khXacNhan" style="flex:1">${t2('khXacNhan', { c: khNhanVi(o) }, { c: khNhanZh(o) })}</button></div>`;
 }
 function khTruocHtml(tr) {
@@ -14524,6 +14535,7 @@ function khTruocHtml(tr) {
 VIEWS.sxCa = {
   html(p) {
     if (srvOld('kehoach')) return `<div class="card empty">${t('srvMissKH')}</div>`;
+    if (!can('xemkh')) return `<div class="card empty">${t('khKhongXem')}</div>`;
     const ba = khBaCa(), dang = khCaDang(), tr = khCaTruoc();
     if (p.k === undefined) { const j = ba.findIndex((o) => dang && khKhoa(o) === khKhoa(dang)); p.k = j >= 0 ? (ba[j + 1] && ba[j + 1].kh ? j + 1 : j) : 0; }
     if (p.k === -1 && !tr) p.k = 0;
@@ -14540,6 +14552,7 @@ VIEWS.sxCa = {
 // ---- Chuyền sản xuất của ca đang chạy ----
 VIEWS.sxChuyen = {
   html() {
+    if (!can('xemkh')) return `<div class="card empty">${t('khKhongXem')}</div>`;
     const o = khCaHT(), tt = khTrangThai(o), xsp = can('xemsp');
     let h = `<div class="card pad"><b>${esc(khNhanVi(o))}</b><span class="zi" lang="zh-CN">${esc(khNhanZh(o))}</span><div class="sub mono">${esc(khNhan(o).gio)}</div>
       ${khCaDang() && khKhoa(khCaDang()) === khKhoa(o) ? `<span class="pill p-xong" style="margin-top:6px">${t('khDangChay')}</span>` : ''}</div>`;
@@ -14559,7 +14572,7 @@ function khDoiThe(x) {
   const o1 = (y, lb, cls) => `<div class="khx ${cls}"><small>${t(lb)}</small><b class="mono">${esc(y.ma || '—')}</b><span>${esc(y.ten)}</span>${y.sl !== '' && y.sl !== undefined ? `<em>${esc(y.sl)} ${esc(tv('khVan'))}</em>` : ''}</div>`;
   const tu = x.tu ? o1(x.tu, 'khTuL', 'tu') : `<div class="khx tu"><small>${t('khDangL')}</small><span>${dang ? esc(dang.ma) : '—'}</span></div>`;
   const tt = dg ? `<span class="pill p-xong">${t('khChiDongGoi')}</span>` : !c ? '' : xong ? `<span class="pill p-xong">✓ ${t('khDaChayMoi')}</span>`
-    : h.sp ? `<button type="button" class="btn sm" data-act="khDoiXong" data-k="${x.k}">${t('khDaDoiXong')}</button>` : khSelHtml(x.m, x.den.ma, h.cua);
+    : !khSua() ? '' : h.sp ? `<button type="button" class="btn sm" data-act="khDoiXong" data-k="${x.k}">${t('khDaDoiXong')}</button>` : khSelHtml(x.m, x.den.ma, h.cua);
   const gc = (x.ca.ghiChu || {})[x.m];
   return `<div class="card khd${dg ? ' dg' : ''}${xong ? ' xong' : ''}" data-m="${esc(x.m)}"><div class="khdh"><b class="mono">${esc(c ? mh(c.ma) : x.m)}</b>${x.giuaCa ? `<span class="khcc">${t('khLucChuyenCa')}</span>` : ''}<span style="flex:1"></span>${tt}</div>
     <div class="khft">${tu}<span class="khar">→</span>${o1(x.den, 'khSangL', dg ? 'den dg' : 'den')}</div>
@@ -14569,7 +14582,7 @@ VIEWS.sxDoi = {
   html(p) {
     if (srvOld('kehoach')) return `<div class="card empty">${t('srvMissKH')}</div>`;
     if (!can('xemsp')) return `<div class="card empty">${t('khKhongQuyen')}</div>`;
-    if (!khNap().ca.length) return `<div class="card empty">${t('khChuaNhap')}</div><div class="btns" style="margin-top:10px"><button class="btn" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>`;
+    if (!khNap().ca.length) return `<div class="card empty">${t('khChuaNhap')}</div>` + (khSua() ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>` : '');
     const nhom = khDoiNhom();
     if (p.k === undefined || !nhom[p.k]) { const j = nhom.findIndex((g) => g.ds.length); p.k = j >= 0 ? j : 0; }
     const g = nhom[p.k], nDg = g.ds.filter(khDongGoi).length, n = khNhan(g.o), tt = khTrangThai(g.o);
@@ -14600,12 +14613,13 @@ function khBaoHtml(p) {
 VIEWS.khNhap = {
   html(p) {
     if (srvOld('kehoach')) return `<div class="card empty">${t('srvMissKH')}</div>`;
+    if (!can('dieukh')) return `<div class="card empty">${t('khKhongDieu')}</div>`;
     if (!can('xemsp')) return `<div class="card empty">${t('khKhongQuyen')}</div>`;
     const gc = khGC();
     return `<div class="card pad"><label class="fld"><span>${t('khFile')}</span><input class="inp" type="file" id="khFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <p class="help" style="margin:8px 0 0">${t('khNhapHelp')}</p></div>
       <div id="khXem">${p.loi ? `<div class="err" style="margin-top:12px">${esc(p.loi)}</div>` : p.bao ? khBaoHtml(p) : ''}</div>
-      ${can('may') ? `<div class="sec"><h2>${t('khGioCaTD')}</h2></div><div class="card pad"><div class="tsgrid">
+      ${can('dieukh') ? `<div class="sec"><h2>${t('khGioCaTD')}</h2></div><div class="card pad"><div class="tsgrid">
         <label class="fld"><span>${t('khGioNgay')}</span><input class="inp mono" type="time" id="khGioNgay" value="${esc(gc.ngay)}"></label>
         <label class="fld"><span>${t('khGioDem')}</span><input class="inp mono" type="time" id="khGioDem" value="${esc(gc.dem)}"></label></div>
         <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="khGioLuu">${t('khGioLuu')}</button></div></div>` : ''}`;

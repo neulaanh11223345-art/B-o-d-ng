@@ -1957,7 +1957,7 @@ const q25 = await page.evaluate(() => ({
   sw: document.querySelectorAll('.qsw').length,
   md: [...document.querySelectorAll('.qmd')].map((e) => e.textContent.trim())
 }));
-assert.equal(q25.sw, 10, 'có đủ mười công tắc quyền (thêm xem / sửa sản phẩm)');
+assert.equal(q25.sw, 12, 'có đủ mười hai công tắc quyền (thêm xem / sửa sản phẩm, xem / điều hành sản xuất)');
 assert.ok(q25.md.every((x) => /Theo vai trò/.test(x)), 'chưa đặt riêng thì tất cả theo vai trò');
 await shot('55-phan-quyen');
 // Mở riêng quyền xuất, khoá riêng quyền xem thiết bị phụ trợ
@@ -4253,12 +4253,19 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await pg.click('#main .card.khd[data-m="VKY06"] [data-act="khDoiXong"]'); await w(1000);
   assert.equal(await pg.evaluate(() => chSpDang(S.V.chByMa.VKY06).ma), 'TEST-SIZE B', 'Đã đổi xong → chuyền chạy mã mới');
   assert.match(await pg.textContent('#main .card.khd[data-m="VKY06"]'), /Đã chạy mã mới/);
-  // Màn chính: mục Sản xuất
+  // v2.85 Màn chính: chỉ một ô Sản xuất; bấm vào ra màn Sản xuất với các ô chức năng
   await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(600);
-  const h76 = await pg.evaluate(() => ({ ca: document.querySelector('#khTileCa').innerText.replace(/\s+/g, ' '), khi: document.querySelector('#khTileKhi').innerText.replace(/\s+/g, ' '), doi: !!document.querySelector('.khtiles [data-v="sxDoi"]') }));
-  assert.match(h76.ca, /Đêm nay · Ca đêm 02\/12.*2 chạy · \d+ dừng.*Đang chạy/, 'ô Chọn ca: ca hiện tại, x chạy · y dừng');
+  assert.equal(await pg.locator('#khTileCa').count(), 0, 'màn chính không còn mục Sản xuất dài');
+  assert.match((await pg.textContent('#sxTile')).replace(/\s+/g, ' '), /Sản xuất.*2\/\d+ chạy.*Đêm nay · Ca đêm 02\/12/, 'ô Sản xuất: chuyền chạy / tổng, ca đang chạy');
+  await sh76('76d-man-chinh');
+  await pg.click('#sxTile'); await w(600);
+  const h76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), ca: document.querySelector('#khTileCa').innerText.replace(/\s+/g, ' '),
+    khi: document.querySelector('#khTileKhi').innerText.replace(/\s+/g, ' '), chiXem: !!document.querySelector('#sxChiXem') }));
+  assert.deepEqual(h76.o, ['khTileCa', 'khTileChuyen', 'khTileDoi', 'khTileKhi', 'khTileNhap'], 'màn Sản xuất: 5 ô chức năng');
+  assert.match(h76.ca, /Chọn ca.*Đêm nay.*Ca đêm 02\/12.*Đang chạy/, 'ô Chọn ca: ca hiện tại');
   assert.match(h76.khi, /Cần mở \d+ máy · [\d,.]+ m³\/phút/, 'ô Khí nén');
-  assert.equal(h76.doi, true);
+  assert.equal(h76.chiXem, false);
+  await sh76('76e-man-san-xuat');
   // Nhập lại file: báo "cập nhật", giữ trạng thái đã xác nhận + ca đang chạy
   await pg.evaluate(() => go('khNhap')); await w(600);
   await pg.setInputFiles('#khFile', FX);
@@ -4273,15 +4280,19 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await pg.evaluate(() => { while (S.stack.length > 1) back(); }); await w(300);
   await pg.click('#meBtn'); await w(); await pg.click('[data-act="logout"]'); await w();
   await vao('NV003', '333333');
-  const n76 = await pg.evaluate(() => { const j = JSON.stringify(S.base.keHoach); return { lo: /T00\d|TEST SIZE|TEST-SIZE/.test(j), ca: !!document.querySelector('#khTileCa'), doi: !!document.querySelector('.khtiles [data-v="sxDoi"]') }; });
-  assert.deepEqual(n76, { lo: false, ca: true, doi: false }, 'không gửi mã / tên sản phẩm cho tài khoản không có quyền');
+  const n76 = await pg.evaluate(() => { const j = JSON.stringify(S.base.keHoach); return { lo: /T00\d|TEST SIZE|TEST-SIZE/.test(j), sx: !!document.querySelector('#sxTile') }; });
+  assert.deepEqual(n76, { lo: false, sx: true }, 'không gửi mã / tên sản phẩm cho tài khoản không có quyền');
+  await pg.click('#sxTile'); await w(600);
+  const o76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), chiXem: !!document.querySelector('#sxChiXem') }));
+  assert.deepEqual(o76, { o: ['khTileCa', 'khTileChuyen', 'khTileKhi'], chiXem: true }, 'Kỹ thuật: chỉ xem — không có ô Thay đổi mã, Nhập kế hoạch');
+  await sh76('76f-ky-thuat-chi-xem');
   await pg.click('#khTileCa'); await w(600);
   assert.equal(await pg.textContent('#khDem .on b'), '3', 'vẫn thấy số chuyền chạy của ca ngày 03/12');
   assert.equal(await pg.evaluate(() => !!document.querySelector('#khDong') || !!document.querySelector('#khXacNhanBtn')), false, 'không có danh sách sản phẩm, không xác nhận');
   assert.ok(await pg.isVisible('#khKhiCan'), 'vẫn thấy số máy nén khí cần mở');
   await ctx.close();
 }
-ok('Bản 2.84: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận');
+ok('Bản 2.84 + 2.85: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận; màn chính một ô Sản xuất, ô chức năng theo quyền');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();

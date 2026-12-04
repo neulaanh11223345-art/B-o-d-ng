@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.84.0';
+var PHIEN_BAN = '2.85.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -200,10 +200,14 @@ var QUYEN = {
   kiemdinh: ['admin', 'quanly'],
   // Sản phẩm (thông tin bảo mật): mặc định Quản lý, Quản trị; mở riêng cho từng tài khoản được
   xemsp: ['admin', 'quanly'],
-  suasp: ['admin', 'quanly']
+  suasp: ['admin', 'quanly'],
+  // Sản xuất (v2.85): xem = ô Sản xuất (ca đang chạy, chuyền chạy / dừng, số máy nén khí cần mở);
+  // điều hành = nhập kế hoạch, xác nhận ca, chọn sản phẩm cho mã lạ, giờ ca (biểu có tên sản phẩm: cần thêm quyền xem sản phẩm)
+  xemkh: ['admin', 'quanly', 'kythuat'],
+  dieukh: ['admin', 'quanly']
 };
 // Chỉ các quyền này mới đặt riêng cho từng người; các quyền khác luôn theo vai trò
-var QUYEN_RIENG = ['xemsx', 'xemhcd', 'tsmay', 'xuattb', 'suatb', 'xemkho', 'baocao', 'kiemdinh', 'xemsp', 'suasp'];
+var QUYEN_RIENG = ['xemsx', 'xemhcd', 'tsmay', 'xuattb', 'suatb', 'xemkho', 'baocao', 'kiemdinh', 'xemsp', 'suasp', 'xemkh', 'dieukh'];
 function quyenSach(v) {
   var o = {}, n = v && typeof v === 'object' ? v : {};
   QUYEN_RIENG.forEach(function (k) { if (n[k] === true || n[k] === false) o[k] = n[k]; });
@@ -382,11 +386,11 @@ function dieuHuong(a, p, req) {
     case 'saveSpot': canQuyen(u, 'xacnhan'); return luuViTriMay(u, p);
     case 'saveLine': canQuyen(u, 'may'); return luuChuyen(u, p);
     case 'setLineProduct': canQuyen(u, 'xemsp'); return chonSpChuyen(u, p);
-    // Kế hoạch sản xuất theo ca: biểu có tên sản phẩm nên chỉ người xem được sản phẩm mới nhập / xác nhận
-    case 'khImport': canQuyen(u, 'xemsp'); return nhapKeHoach(u, p, s(req.opId));
-    case 'khConfirm': canQuyen(u, 'xemsp'); return xacNhanCa(u, p);
-    case 'khMap': canQuyen(u, 'xemsp'); return luuKhMa(u, p);
-    case 'khGioCa': canQuyen(u, 'may'); return luuGioCa(u, p);
+    // Kế hoạch sản xuất theo ca: quyền điều hành sản xuất; biểu có tên sản phẩm nên cần thêm quyền xem sản phẩm
+    case 'khImport': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return nhapKeHoach(u, p, s(req.opId));
+    case 'khConfirm': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return xacNhanCa(u, p);
+    case 'khMap': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return luuKhMa(u, p);
+    case 'khGioCa': canQuyen(u, 'dieukh'); return luuGioCa(u, p);
     case 'saveLists': canQuyen(u, 'may'); return luuDanhSach(u, p);
     case 'catalogFind': canQuyen(u, 'xemkho'); return khoTim(p);
     case 'addPart': canQuyen(u, 'xacnhan'); return themLKMot(u, p);
@@ -1184,8 +1188,9 @@ function layDuLieu(u) {
     gioChay: docGioChay().filter(function (x) { return x.ngayGhi >= tu; }).map(sachGC),
     doTu: docDoTu().filter(function (x) { return x.ngayGhi >= tu; }).map(sachDT),
     lichMNK: docLichMNK().filter(function (x) { return x.tuNgay >= tu; }).map(sachLMNK),
-    // Kế hoạch theo ca: ai cũng biết chuyền nào chạy / dừng (để tính máy nén khí); mã, tên sản phẩm chỉ gửi người xem được sản phẩm
-    keHoach: dsKeHoach(coQuyen(u, 'xemsp')),
+    // Kế hoạch theo ca: người có quyền xem sản xuất biết chuyền nào chạy / dừng (để tính máy nén khí);
+    // mã, tên sản phẩm chỉ gửi người xem được sản phẩm
+    keHoach: coQuyen(u, 'xemkh') ? dsKeHoach(coQuyen(u, 'xemsp')) : [],
     khMa: coQuyen(u, 'xemsp') ? mapKhMa() : {},
     me: congKhai(u),
     quyen: quyenCua(u),
