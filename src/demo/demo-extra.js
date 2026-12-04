@@ -483,6 +483,7 @@ function mauKeHoach() {
   var sp = {};
   docSanPham().forEach(function (x) { sp[x.ma] = x.id; });
   var A = function (ma, ten, sl, vang) { return { ma: ma, ten: ten, sl: sl, vang: !!vang }; };
+  mauLichSuCa(A);
   nhapKeHoach(ql, { tep: 'TEST-ke-hoach-mau.xlsx', ghiChu: { VKY01: 'TEST Đổi sang TEST-A120 sau 4 giờ' }, ca: [
     { ngay: qua, dem: true, nhan: 'CA ĐÊM 夜班', theo: { VKY01: [A('TM101', 'TEST-A100', 20)], VKY02: [A('TM101', 'TEST-A100', 22)], VKY03: [A('TM301', 'TEST-B-M', 18)] } },
     { ngay: hom, dem: false, nhan: 'CA NGÀY 白班', theo: { VKY01: [A('TM101', 'TEST-A100', 30)], VKY02: [A('TM101', 'TEST-A100', 25)], VKY03: [A('TM301', 'TEST-B-M', 20)], VKY08: [A('TM301', 'TEST-B-M', 15)] } },
@@ -493,6 +494,26 @@ function mauKeHoach() {
   xacNhanCa(ql, { id: qua + '|dem', ds: [{ m: 'VKY01', ten: 'TEST-A100' }, { m: 'VKY02', ten: 'TEST-A100' }, { m: 'VKY03', ten: 'TEST-B-M' }] });
   xacNhanCa(ql, { id: hom + '|ngay', nhan: 'Ca ngày', doi: [{ m: 'VKY01', spId: sp['TEST-A100'] }, { m: 'VKY02', spId: sp['TEST-A100'] }, { m: 'VKY03', spId: sp['TEST-B-M'] }, { m: 'VKY08', spId: sp['TEST-B-M'] }],
     ds: [{ m: 'VKY01', ten: 'TEST-A100' }, { m: 'VKY02', ten: 'TEST-A100' }, { m: 'VKY03', ten: 'TEST-B-M' }, { m: 'VKY08', ten: 'TEST-B-M' }] });
+}
+// Lịch sử ca mẫu (v2.86): 4 tuần trước đêm qua — chuyền VKY01…VKY08 chạy / dừng xen kẽ, đổi mã TEST theo chu kỳ, đa số ca đã xác nhận
+function mauLichSuCa(A) {
+  var sp = [['TM101', 'TEST-A100'], ['TM102', 'TEST-A120'], ['TM301', 'TEST-B-M']], rows = [];
+  for (var k = 28; k >= 2; k--) {
+    var ngay = Utilities.formatDate(new Date(bayGio().getTime() - k * 86400000), TZ, 'yyyy-MM-dd');
+    [0, 1].forEach(function (dem) {
+      var theo = {}, xn = [];
+      for (var j = 1; j <= 8; j++) {
+        if ((k * 3 + j * 5 + dem) % 7 >= 5) continue;
+        var m = 'VKY0' + j, p = sp[Math.floor((k + j * 2) / 6) % 3];
+        theo[m] = [A(p[0], p[1], 10 + ((k + j) % 4) * 5)];
+        xn.push({ m: m, ten: p[1] });
+      }
+      var id = ngay + (dem ? '|dem' : '|ngay');
+      rows.push(khcThanhDong({ id: id, ngay: ngay, dem: dem, nhan: dem ? 'CA ĐÊM 夜班' : 'CA NGÀY 白班', theo: JSON.stringify(theo), ghiChu: '', tep: 'TEST-ke-hoach-cu.xlsx',
+        xacNhan: k % 5 ? JSON.stringify({ luc: ngay + (dem ? ' 19:40' : ' 07:40'), nguoi: 'Quản lý', ds: xn }) : '', dangChay: 0, capNhat: ngay + ' 06:00:00', opId: '' }));
+    });
+  }
+  themNhieu('KeHoachCa', rows);
 }
 // Danh sách người điểm danh mẫu (bản demo): theo tên người, ba người có tài khoản, một người không có tài khoản
 function mauDiemDanh() {

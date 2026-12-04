@@ -3285,3 +3285,106 @@ test('phân quyền sản xuất (v2.85): Xem sản xuất / Điều hành sản
   err(b.call('khGioCa', gio, ql2), 'KHONG_QUYEN');
   assert.ok(ok(b.call('data', {}, ql2)).keHoach.length > 0, 'vẫn xem được');
 });
+
+// ===== v2.86: sản xuất nối với các phần khác =====
+test('lịch sử ca (v2.86): xem lại ca cũ theo khoảng ngày, mới trước; chuyền đổi mã; tên sản phẩm chỉ cho người xem được sản phẩm; tối đa 400 ngày', () => {
+  const b = loadBackend({ seed: 'demo' });
+  const ad = b.login('NV001', '111111'), ql = b.login('NV002', '222222');
+  let kt = b.login('NV003', '333333');
+  ok(b.call('khImport', { tep: 'TEST.xlsx', ca: [
+    { ngay: '2026-10-10', dem: false, theo: { VKY01: [{ ma: 'T1', ten: 'TEST-DOI-A', sl: 1.5 }], VKY02: [{ ma: 'T2', ten: 'TEST-DOI-B', sl: 2 }] } },
+    { ngay: '2026-10-10', dem: true, theo: { VKY01: [{ ma: 'T3', ten: 'TEST-DOI-C', sl: 1 }], VKY02: [{ ma: 'T2', ten: 'TEST-DOI-B' }] } }
+  ] }, ql));
+  let ls = ok(b.call('shiftHistory', { tu: '2026-10-10', den: '2026-10-10' }, ql)).lichSuCa;
+  assert.deepEqual(ls.map((x) => x.id), ['2026-10-10|dem', '2026-10-10|ngay'], 'ca mới trước');
+  assert.deepEqual([ls[0].chay, ls[0].doi, ls[0].sl], [['VKY01', 'VKY02'], ['VKY01'], 1], 'chỉ chuyền đổi sản phẩm so với ca trước');
+  assert.equal(ls[1].sl, 3.5);
+  assert.deepEqual(ls[0].sp.VKY01, ['TEST-DOI-C']);
+  // Kỹ thuật (không xem sản phẩm): chỉ số chuyền, sản lượng — không có tên sản phẩm
+  const lk = ok(b.call('shiftHistory', { tu: '2026-10-10', den: '2026-10-10' }, kt)).lichSuCa;
+  assert.equal(lk.length, 2);
+  assert.ok(lk.every((x) => x.sp === undefined), 'không lộ sản phẩm');
+  assert.doesNotMatch(JSON.stringify(lk), /TEST-DOI/);
+  // Mặc định 30 ngày gần nhất: có cả ca mẫu cũ của demo
+  ls = ok(b.call('shiftHistory', {}, ql)).lichSuCa;
+  assert.ok(ls.length > 20 && ls[0].ngay >= ls[ls.length - 1].ngay);
+  assert.ok(ls.every((x) => x.ngay >= '2026-09-20' && x.ngay <= '2026-10-20'));
+  // Ca rất cũ (dòng thêm sau cùng bảng): hỏi ngược ngày vẫn ra; quá 400 ngày thì cắt
+  ok(b.call('khImport', { tep: 'TEST-cu.xlsx', ca: [{ ngay: '2025-06-01', dem: false, theo: { VKY01: [{ ma: 'T1', ten: 'TEST-DOI-A' }] } }] }, ql));
+  assert.deepEqual(ok(b.call('shiftHistory', { tu: '2025-06-02', den: '2025-05-31' }, ql)).lichSuCa.map((x) => x.id), ['2025-06-01|ngay']);
+  assert.ok(!ok(b.call('shiftHistory', { tu: '2024-01-01', den: '2026-10-20' }, ql)).lichSuCa.some((x) => x.ngay < '2025-09-15'), 'tối đa 400 ngày');
+  // Tải dữ liệu vẫn chỉ gửi 7 ngày gần nhất dù ca cũ nằm cuối bảng và bảng dài
+  const H = b.ctx.BANG.KeHoachCa, rows = [];
+  for (let k = 0; k < 150; k++) {
+    const ngay = b.ctx.congNgay('2025-01-01', k), r = H.map(() => '');
+    r[H.indexOf('ID')] = ngay + '|ngay'; r[H.indexOf('Ngay')] = ngay; r[H.indexOf('Dem')] = 0;
+    r[H.indexOf('Theo')] = '{"VKY01":[{"ma":"T1","ten":"TEST-CU"}]}'; r[H.indexOf('DangChay')] = 0;
+    rows.push(r);
+  }
+  b.ctx.themNhieu('KeHoachCa', rows);
+  const kh = ok(b.call('data', {}, ql)).keHoach;
+  assert.ok(kh.some((x) => x.id === '2026-10-20|ngay') && kh.every((x) => x.ngay >= '2026-10-13'), 'đúng 7 ngày gần nhất');
+  assert.ok(kh.some((x) => x.dangChay), 'vẫn biết ca đang chạy');
+  assert.deepEqual(ok(b.call('shiftHistory', { tu: '2025-02-01', den: '2025-02-01' }, kt)).lichSuCa.map((x) => x.chay), [['VKY01']]);
+  // Tắt Xem sản xuất thì không xem lịch sử ca
+  const u = ok(b.call('users', {}, ad)).users.find((x) => x.maNV === 'NV003');
+  ok(b.call('saveUser', { id: u.id, ten: u.ten, vaiTro: 'kythuat', maNV: 'NV003', quyen: { xemkh: false } }, ad));
+  kt = b.login('NV003', '333333');
+  err(b.call('shiftHistory', {}, kt), 'KHONG_QUYEN');
+});
+
+test('việc đổi mã (v2.86): giao một lần cho mỗi lần đổi; bấm Đã đổi xong thì việc tự đóng, ghi giờ xong và số phút', () => {
+  const b = loadBackend({ seed: 'demo' });
+  const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
+  const d = ok(b.call('data', {}, ql)), tho = d.nhanVien.find((n) => n.maNV === 'NV003');
+  const nguon = 'DM|2026-10-20|dem|VKY01|k3x9';
+  const v = ok(b.call('saveTask', { tieuDe: 'Đổi mã chuyền VKY01', loai: 'DM', ma: 'VKY01', nguon, uidLam: tho.id }, ql, 'op-dm-1')).congViec;
+  assert.deepEqual([v.loai, v.nguon, v.trangThai, v.canKiemTra], ['DM', nguon, 'DA_GIAO', false]);
+  // Giao lại (máy khác, bấm hai lần): trả việc đã có, không tạo việc mới
+  const v2 = ok(b.call('saveTask', { tieuDe: 'Đổi mã chuyền VKY01', loai: 'DM', ma: 'VKY01', nguon }, ql, 'op-dm-2'));
+  assert.deepEqual([v2.dup, v2.congViec.id], [true, v.id]);
+  // Nguồn không đúng mẫu thì không ghi (không chặn việc)
+  for (const n of ['DM|<b>x</b>', 'BD|M001', 'DM']) {
+    const x = ok(b.call('saveTask', { tieuDe: 'Việc thử', loai: 'KHAC', nguon: n }, ql)).congViec;
+    assert.ok(!x.nguon, n);
+  }
+  // Kỹ thuật không đổi sản phẩm đang chạy được (cần Xem sản phẩm)
+  const sp = d.sanPham[0];
+  err(b.call('setLineProduct', { ma: 'VKY01', spId: sp.id, dm: nguon }, kt), 'KHONG_QUYEN');
+  b.setNow('2026-10-20T03:25:00Z');
+  const r = ok(b.call('setLineProduct', { ma: 'VKY01', spId: sp.id, dm: nguon }, ql));
+  assert.equal(r.dsCongViec.length, 1);
+  const x = r.dsCongViec[0];
+  assert.deepEqual([x.id, x.trangThai], [v.id, 'DONG']);
+  assert.match(x.ketQua, /^Đã đổi xong chuyền VKY01 lúc 10:25 — .+ · mất 25 phút$/);
+  assert.match(x.ketQuaDich, /用时25分钟/);
+  assert.doesNotMatch(x.ketQua + x.tieuDe, new RegExp(sp.ma.replace(/[^\w-]/g, '.')), 'không ghi tên sản phẩm vào việc');
+  assert.equal(ok(b.call('data', {}, kt)).congViec.find((c) => c.id === v.id).trangThai, 'DONG');
+  // Bấm lại: không còn việc mở để đóng; đổi chuyền khác không đụng việc này
+  assert.deepEqual(ok(b.call('setLineProduct', { ma: 'VKY01', spId: sp.id, dm: nguon }, ql)).dsCongViec, []);
+  assert.deepEqual(ok(b.call('setLineProduct', { ma: 'VKY02', spId: sp.id }, ql)).dsCongViec, []);
+});
+
+test('tin nhắc hằng ngày (v2.86): có phần Sản xuất hôm nay chỉ bằng số đếm — không có mã, tên sản phẩm; tắt được', () => {
+  const b = loadBackend({ seed: 'demo' });
+  const ad = b.login('NV001', '111111');
+  ok(b.call('notifySave', { tgToken: '123:abc', tgChat: '-100123', tgBat: true }, ad));
+  const tin = () => {
+    b.ctx.__net.log.length = 0;
+    b.ctx.nhacHangNgay();
+    return b.ctx.__net.log.filter((l) => /sendMessage/.test(l.url)).map((l) => String(l.opt.payload)).join('\n');
+  };
+  let t = tin();
+  assert.match(t, /Sản xuất hôm nay/);
+  assert.match(t, /Ca ngày · 白班: \d+\/\d+ chuyền chạy/);
+  assert.match(t, /máy nén khí/);
+  assert.doesNotMatch(t, /TEST-|TM\d{3}/, 'tin vào nhóm chat không có sản phẩm');
+  const sx = JSON.parse(JSON.stringify(b.ctx.tomTatSX('2026-10-20')));
+  assert.deepEqual(sx.ca.map((x) => x.co), [true, true]);
+  assert.ok(sx.ca[0].chay > 0 && sx.ca[0].chay <= sx.ca[0].tong);
+  assert.doesNotMatch(JSON.stringify(sx), /TEST-|TM\d{3}/);
+  ok(b.call('notifySave', { baoSX: false }, ad));
+  assert.equal(ok(b.call('notifyGet', {}, ad)).baoSX, false);
+  t = tin();
+  assert.doesNotMatch(t, /Sản xuất hôm nay/, 'tắt phần Sản xuất');
+});

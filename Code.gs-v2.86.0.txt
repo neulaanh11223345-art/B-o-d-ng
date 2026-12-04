@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.85.0';
+var PHIEN_BAN = '2.86.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -90,7 +90,7 @@ var BANG = {
   // Nhom: SX (sản xuất) · KHO (kho ngũ kim) · ThuTu: thứ tự luân phiên · HoatDong = 0: đã nghỉ, không xếp nữa
   // Cap: số hiệu cặp trực (hai người cùng số là một cặp, trực chung 2 tuần rồi đổi ca cho nhau); 0 = chưa ghép cặp
   NguoiTruc: ['ID', 'Ten', 'TenZh', 'DienThoai', 'Nhom', 'ThuTu', 'HoatDong', 'CapNhat', 'Cap'],
-  // Bảng phân công ca trực từng tuần: TuNgay = thứ Hai của tuần · Ca: NGAY (7h30–19h30) · DEM (19h30–7h30)
+  // Bảng phân công ca trực từng tuần: TuNgay = thứ Hai của tuần · Ca: NGAY · DEM (giờ theo giờ ca Sản xuất, mặc định 7h30–19h30 / 19h30–7h30)
   // Tên và số điện thoại lưu luôn theo người đã chọn, để bảng tuần cũ không đổi khi danh sách đổi
   PhanCa: ['TuNgay', 'Nhom', 'Ca', 'NguoiID', 'Ten', 'TenZh', 'DienThoai', 'Nguoi', 'CapNhat'],
   // Điểm danh hằng ngày (v2.75): mỗi ngày một dòng. TrangThai (JSON) {uid: mã} chỉ ghi người KHÁC mặc định —
@@ -228,6 +228,7 @@ var CAI_DAT_MAC_DINH = {
   wwBat: false, wwUrl: '', wwTen: '',               // robot nhóm WeChat Work · 企业微信群机器人
   mailBat: false, baoXong: false, linkApp: '',
   baoViec: true,                     // báo lên Telegram khi giao việc
+  baoSX: true,                       // tin nhắc hằng ngày có phần Sản xuất (v2.86)
   trucTu: '17:00', trucDen: '19:30',       // giờ trực mặc định ngày thường
   trucCnTu: '07:30', trucCnDen: '17:00',   // giờ trực mặc định Chủ nhật
   // Danh sách người điểm danh của bộ phận (v2.75.1): ghi theo TÊN người, không theo tài khoản (tài khoản có thể đặt
@@ -391,6 +392,7 @@ function dieuHuong(a, p, req) {
     case 'khConfirm': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return xacNhanCa(u, p);
     case 'khMap': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return luuKhMa(u, p);
     case 'khGioCa': canQuyen(u, 'dieukh'); return luuGioCa(u, p);
+    case 'shiftHistory': canQuyen(u, 'xemkh'); return { lichSuCa: lichSuCa(p, coQuyen(u, 'xemsp')) };
     case 'saveLists': canQuyen(u, 'may'); return luuDanhSach(u, p);
     case 'catalogFind': canQuyen(u, 'xemkho'); return khoTim(p);
     case 'addPart': canQuyen(u, 'xacnhan'); return themLKMot(u, p);
@@ -720,12 +722,33 @@ function chonSpChuyen(u, p) {
   }
   capNhatTieuDe('Chuyen');
   var cu = x.spDang || '';
-  if (cu === id) return { chuyen: sachCh(x) };
+  // Đổi mã xong (v2.86): đóng luôn việc đổi mã đã giao cho đúng lần đổi này
+  var dong = /^DM\|/.test(s(p.dm)) ? dongViecDoiMa(s(p.dm).slice(0, 120), ma, u).map(sachCV) : [];
+  if (cu === id) return { chuyen: sachCh(x), dsCongViec: dong };
   x.spDang = id; x.spTu = id ? thoiGianStr() + (u.ten ? ' · ' + catChu(u.ten, 60) : '') : '';
   x.capNhat = thoiGianStr();
   suaDong('Chuyen', x._r, chThanhDong(x));
   ghiNhatKy(u, 'DOI_SP_CHUYEN', 'Chuyen', ma, cu, id, 'Đổi sản phẩm đang sản xuất · 更换在产产品');
-  return { chuyen: sachCh(x) };
+  return { chuyen: sachCh(x), dsCongViec: dong };
+}
+// "Đã đổi xong" ở Thay đổi mã (v2.86): đóng việc đổi mã đang mở của lần đổi đó (giống xác nhận bảo dưỡng đóng việc bảo dưỡng).
+// Ghi người bấm, giờ xong và thời gian đổi tính từ lúc giao việc (quá 12 giờ thì không ghi — giao từ trước ca).
+function dongViecDoiMa(nguon, ma, u) {
+  var out = [], bay = thoiGianStr();
+  docCongViec().forEach(function (v) {
+    if (v.nguon !== nguon || CV_MO.indexOf(v.trangThai) < 0) return;
+    capNhatTieuDe('CongViec');
+    var bd = v.lucBatDau || v.lucGiao || '', phut = bd ? phutGiua(bd, bay) : -1, gio = bay.slice(11, 16);
+    var mat = phut > 0 && phut <= 12 * 60 ? phut : -1;
+    v.trangThai = 'DONG'; v.lucXong = bay; v.capNhat = bay;
+    if (!v.lucBatDau) v.lucBatDau = bay;
+    v.ketQua = 'Đã đổi xong chuyền ' + ma + ' lúc ' + gio + ' — ' + u.ten + (mat > 0 ? ' · mất ' + mat + ' phút' : '');
+    v.ketQuaDich = ma + ' 产线已换料 ' + gio + ' — ' + u.ten + (mat > 0 ? ' · 用时' + mat + '分钟' : '');
+    v.nhatKy.push({ b: 'xong', luc: bay, uid: u.id, nguoi: u.ten, gc: v.ketQua, op: '' });
+    suaDong('CongViec', v._r, cvThanhDong(v));
+    out.push(v);
+  });
+  return out;
 }
 // ===================== Kế hoạch sản xuất theo ca (v2.84) =====================
 // File kế hoạch hằng ngày được đọc ngay trên điện thoại (chỉ giải nén sheet 当天); máy chủ chỉ lưu kết quả theo ca.
@@ -754,10 +777,55 @@ function sachKHC(x, xemSp) {
   o.ghiChu = {}; o.xacNhan = xn ? { luc: xn.luc, nguoi: xn.nguoi, ds: [] } : null;
   return o;
 }
+// Ca gần đây (v2.86): bảng giữ mọi ca (xem Lịch sử ca) nên khi tải dữ liệu không đọc hết cột Theo (nặng) của mọi dòng:
+// đọc cột Ngày cả bảng, rồi chỉ đọc đoạn dòng từ ca đầu tiên đến ca cuối cùng trong 7 ngày. Dòng không theo thứ ngày
+// (vd app Ghi chú gộp ca cũ vào cuối bảng) vẫn đúng, chỉ đọc nhiều hơn.
+function docKeHoachCaGan() {
+  var sh = trang('KeHoachCa'), n = sh.getLastRow();
+  if (n < 2) return [];
+  var han = hanKeHoach(), dau = -1, cuoi = -1;
+  sh.getRange(2, 2, n - 1, 1).getValues().forEach(function (r, i) { if (ngayStr(r[0]) >= han) { if (dau < 0) dau = i; cuoi = i; } });
+  if (dau < 0) return [];
+  return sh.getRange(dau + 2, 1, cuoi - dau + 1, BANG.KeHoachCa.length).getValues()
+    .map(function (r, i) { return khcTuDong(r, dau + i); }).filter(function (x) { return x.id && x.ngay >= han; });
+}
 function dsKeHoach(xemSp) {
   var han = hanKeHoach();
-  return docKeHoachCa().filter(function (x) { return x.ngay >= han; }).map(function (x) { return sachKHC(x, xemSp); })
+  return docKeHoachCaGan().filter(function (x) { return x.ngay >= han; }).map(function (x) { return sachKHC(x, xemSp); })
     .sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.dem ? 1 : 0) - (b.dem ? 1 : 0); });
+}
+// ===== Lịch sử ca (v2.86) =====
+// KeHoachCa không xoá dòng nào (app chỉ nhận 7 ngày gần nhất) nên tra lại được mọi ca đã nhập. Màn Lịch sử ca hỏi theo tháng:
+// mỗi ca → chuyền chạy theo kế hoạch, tổng sản lượng (vạn), đã xác nhận chưa, chuyền có đổi mã.
+// Tên sản phẩm chỉ gửi cho tài khoản có quyền xem sản phẩm. Tối đa 400 ngày mỗi lần hỏi.
+var LSC_TOI_DA = 400;
+function lichSuCa(p, xemSp) {
+  var den = hopLeNgay(ngayStr(p.den)) ? ngayStr(p.den) : homNayStr();
+  var tu = hopLeNgay(ngayStr(p.tu)) ? ngayStr(p.tu) : congNgay(den, -30);
+  if (tu > den) { var t0 = tu; tu = den; den = t0; }
+  if (soNgay(den, tu) > LSC_TOI_DA) tu = congNgay(den, -LSC_TOI_DA);
+  var truoc = congNgay(tu, -2);   // thêm 2 ngày trước để biết ca đầu khoảng có đổi mã không
+  var ds = docKeHoachCa().filter(function (x) { return x.ngay >= truoc && x.ngay <= den; }).map(function (x) {
+    return { id: x.id, ngay: x.ngay, dem: !!Number(x.dem), theo: docJson(x.theo, {}), xn: docJson(x.xacNhan, null) };
+  }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.dem ? 1 : 0) - (b.dem ? 1 : 0); });
+  var doi = khDoiMaS(ds), out = [];
+  ds.forEach(function (o, i) {
+    if (o.ngay < tu) return;
+    var r = { id: o.id, ngay: o.ngay, dem: o.dem, chay: [], sl: 0, xn: !!o.xn, doi: [] };
+    if (o.xn) { r.xnLuc = s(o.xn.luc); r.xnChay = (Array.isArray(o.xn.ds) ? o.xn.ds : []).length; }
+    Object.keys(o.theo || {}).forEach(function (m) {
+      var a = Array.isArray(o.theo[m]) ? o.theo[m] : [];
+      if (!a.length) return;
+      r.chay.push(m);
+      a.forEach(function (y) { var v = Number(y && y.sl); if (v > 0) r.sl += v; });
+      if (xemSp) (r.sp = r.sp || {})[m] = a.map(function (y) { return catChu(s(y && y.ten) || s(y && y.ma), 80); });
+    });
+    r.sl = Math.round(r.sl * 10) / 10;
+    doi.forEach(function (d) { if (d.i === i && !d.dongGoi && r.doi.indexOf(d.m) < 0) r.doi.push(d.m); });
+    r.chay.sort();
+    out.push(r);
+  });
+  return out.reverse();
 }
 function mapKhMa() {
   var o = {};
@@ -2290,7 +2358,8 @@ function thuDich() { return LanguageApp.translate('Thay bóng đèn xưởng 2',
 function dichLaiTatCa() { PropertiesService.getScriptProperties().setProperty('DICH_THIEU', thoiGianStr()); return dichBu(400, true); }
 
 // ===================== Công việc (giao việc) =====================
-var CV_LOAI = { SUA: 1, VS: 0, LAP: 1, CT: 1, HT: 0, BD: 0, KHAC: 1 };   // 1 = mặc định cần Quản lý kiểm tra khi xong
+var CV_LOAI = { SUA: 1, VS: 0, LAP: 1, CT: 1, HT: 0, BD: 0, KHAC: 1, DM: 0 };   // 1 = mặc định cần Quản lý kiểm tra khi xong
+// DM (v2.86) = việc đổi mã sản phẩm giao từ màn Thay đổi mã; Nguon = 'DM|ngày|ca|chuyền|mã băm' — không chứa mã, tên sản phẩm
 var CV_UU = ['GAP', 'CAO', 'TB'];
 var CV_MO = ['CHO_GIAO', 'DA_GIAO', 'DANG_LAM', 'TAM_HOAN'];
 var TEN_TT_CV = { CHO_GIAO: 'Chờ giao · 待派工', DA_GIAO: 'Đã giao · 已派工', DANG_LAM: 'Đang làm · 进行中', TAM_HOAN: 'Tạm hoãn · 暂停',
@@ -2387,6 +2456,12 @@ function luuCongViec(u, p, opId) {
   if (han && !hopLeNgay(han)) throw loi('NGAY_SAI', 'Ngày không hợp lệ · 日期无效');
   capNhatTieuDe('CongViec');
   if (!x) {
+    // Việc đổi mã (v2.86): mỗi lần đổi mã của một ca chỉ có một việc — giao lại thì trả việc đã có
+    var nguonDM = /^DM\|[0-9A-Za-z|\-]{1,100}$/.test(s(p.nguon)) ? s(p.nguon) : '';
+    if (nguonDM) {
+      var trungDM = ds.filter(function (r) { return r.nguon === nguonDM && r.trangThai !== 'HUY'; })[0];
+      if (trungDM) return { dup: true, congViec: sachCV(trungDM) };
+    }
     id = idCV(id, 'CV') || idMoi('CV', dsIdCo(ds));
     // Bản dịch gửi kèm (vd app điền sẵn khi giao bảo dưỡng máy có tên tiếng Trung) thì dùng luôn, không thì tự dịch
     var so = soLonNhat(ds) + 1, td = dichKhiSua(f.tieuDe, '', '', p.tieuDeDich), mt = dichKhiSua(f.moTa, '', '', p.moTaDich);
@@ -2396,6 +2471,7 @@ function luuCongViec(u, p, opId) {
       lucBatDau: '', lucXong: '', ketQua: '', linhKien: [], anhTao: anhSC(p.anh, 'cv' + so, 'TRUOC'), anhXong: [],
       canKiemTra: f.canKiemTra, nguoiKiemTra: '', lucKiemTra: '', lapLai: '', opId: opId, capNhat: bay, nguyenNhan: '', phutDung: '',
       nhatKy: [{ b: 'tao', luc: bay, uid: u.id, nguoi: u.ten, gc: '', op: opId }] };
+    if (nguonDM) x.nguon = nguonDM;
     // Kỹ thuật tự ghi việc mình làm (vd máy hỏng, sửa luôn): giao cho chính mình
     if (!quanLy && p.tuLam) { var minh = timNV(u.id, nvs); if (minh) { f.lam = minh; f.phu = []; quanLy = true; } }
     if (f.lam && quanLy) {
@@ -6230,7 +6306,7 @@ function layCaiDatBaoTin() {
   var lich = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'nhacHangNgay'; }).length > 0;
   return {
     nhacTruoc: c.nhacTruoc, gio: c.gio, tgBat: c.tgBat, tgCo: !!c.tgToken, tgDuoi: c.tgToken ? c.tgToken.slice(-4) : '',
-    tgChat: c.tgChat, tgTen: c.tgTen, mailBat: c.mailBat, baoXong: c.baoXong, baoViec: c.baoViec, linkApp: c.linkApp, lichBat: lich,
+    tgChat: c.tgChat, tgTen: c.tgTen, mailBat: c.mailBat, baoXong: c.baoXong, baoViec: c.baoViec, baoSX: c.baoSX, linkApp: c.linkApp, lichBat: lich,
     wwBat: c.wwBat, wwCo: !!c.wwUrl, wwTen: c.wwTen, wwDuoi: c.wwUrl ? c.wwUrl.slice(-4) : '',
     loi: docLoiBaoTin(),
     nhanMail: dsNguoiDung().filter(function (x) { return x.hoatDong && x.email; }).map(function (x) { return x.ten + ' <' + x.email + '>'; })
@@ -6248,7 +6324,7 @@ function luuCaiDatBaoTin(p) {
     if (!(g >= 0 && g <= 23)) throw loi('SO_SAI', 'Giờ 0–23');
     c.gio = g;
   }
-  ['tgBat', 'wwBat', 'mailBat', 'baoXong', 'baoViec'].forEach(function (k) { if (p[k] !== undefined) c[k] = !!p[k]; });
+  ['tgBat', 'wwBat', 'mailBat', 'baoXong', 'baoViec', 'baoSX'].forEach(function (k) { if (p[k] !== undefined) c[k] = !!p[k]; });
   if (p.xoaTg) { c.tgToken = ''; c.tgChat = ''; c.tgTen = ''; c.tgBat = false; }
   if (s(p.tgToken)) c.tgToken = s(p.tgToken);
   if (p.tgChat !== undefined) { c.tgChat = s(p.tgChat); c.tgTen = catChu(p.tgTen, 80); }
@@ -6367,7 +6443,66 @@ function tomTat(homNay, nhacTruoc) {
 }
 var KD_NHAC_TRUOC = 30;          // số ngày nhắc trước khi hết hạn kiểm định
 function coNhacKD(t) { return !!(t.kd && (t.kd.qua.length || t.kd.sap.length)); }
-function coNhac(t) { return !!(t.qua.length || t.nay.length || t.sap.length || t.dien || t.choDuyet || (t.cvQua && t.cvQua.length) || t.cvCho || coNhacKD(t)); }
+function coNhac(t) { return !!(t.qua.length || t.nay.length || t.sap.length || t.dien || t.choDuyet || (t.cvQua && t.cvQua.length) || t.cvCho || coNhacKD(t) || coNhacSX(t)); }
+// ===================== v2.86: phần Sản xuất trong tin nhắc hằng ngày =====================
+// Hai ca của hôm nay: số chuyền chạy / tổng, số lần đổi mã, số máy nén khí cần mở (đủ / thiếu); máy nén khí đến giờ bảo dưỡng.
+// Tin gửi vào nhóm chat nên KHÔNG có mã, tên sản phẩm — chỉ số đếm.
+var MNK_NHAC_GIO = 200;   // còn bao nhiêu giờ chạy thì nhắc (giống app)
+function khLineS(m) { m = s(m).toUpperCase(); return /^\d{1,3}$/.test(m) ? 'VKY' + ('00' + m).slice(-Math.max(2, m.length)) : m; }
+function khChuanS(x) { return s(x).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/NONWING/g, 'NOWING'); }
+// Các lần đổi mã (giống app): nối các ca theo giờ bắt đầu, mã khác mã trước là một lần đổi; mã tô vàng đứng đầu cũng tính.
+// ds: các ca đã xếp theo giờ bắt đầu (dsKeHoach). Trả [{ m, i: chỉ số ca, dongGoi: cùng tên sản phẩm, chỉ đổi đóng gói }]
+function khDoiMaS(ds) {
+  var thuTu = {}, out = [];
+  ds.forEach(function (o) { Object.keys(o.theo || {}).forEach(function (m) { thuTu[m] = 1; }); });
+  Object.keys(thuTu).forEach(function (m) {
+    var seq = [];
+    ds.forEach(function (o, i) { ((o.theo || {})[m] || []).forEach(function (x) { if (x.ma || x.ten) seq.push({ i: i, ma: x.ma, ten: x.ten, vang: x.vang }); }); });
+    seq.forEach(function (x, k) {
+      var tr = seq[k - 1];
+      if (tr ? tr.ma !== x.ma : x.vang) out.push({ m: m, i: x.i, tu: tr ? tr.ma : '', den: x.ma, dongGoi: !!(tr && khChuanS(tr.ten) && khChuanS(tr.ten) === khChuanS(x.ten)) });
+    });
+  });
+  return out;
+}
+// Máy nén khí: giờ chạy còn lại tới mốc bảo dưỡng (giống app: số ghi gần nhất − số lúc bảo dưỡng)
+function mnkConLaiS(mn, gc) {
+  return mn.filter(function (m) { return m.hoatDong; }).map(function (m) {
+    var cuoi = null;
+    gc.forEach(function (x) {
+      if (x.mnkID !== m.id) return;
+      if (!cuoi || x.ngayGhi > cuoi.ngayGhi || (x.ngayGhi === cuoi.ngayGhi && Number(x.gio) > Number(cuoi.gio))) cuoi = x;
+    });
+    var bd = Number(m.gioBD) || 0, gio = cuoi ? Number(cuoi.gio) || 0 : bd, ck = Number(m.chuKyGio) || MNK_CK_GIO;
+    return { id: m.id, ten: m.ten, con: Math.round((ck - Math.max(0, gio - bd)) * 10) / 10 };
+  });
+}
+function tomTatSX(homNay) {
+  var o = { ca: [], mnk: { qua: [], sap: [] } };
+  try {
+    var ds = dsKeHoach(true), chs = dsChuyen().filter(function (c) { return c.hoatDong; }), mn = docMayNen();
+    var hd = mn.filter(function (x) { return x.hoatDong; }), doi = khDoiMaS(ds);
+    [false, true].forEach(function (dem) {
+      var id = homNay + (dem ? '|dem' : '|ngay'), i = -1;
+      ds.forEach(function (x, k) { if (x.id === id) i = k; });
+      var r = { dem: dem, co: i >= 0 };
+      if (i >= 0) {
+        var theo = ds[i].theo || {};
+        var chay = chs.filter(function (c) { return (theo[khLineS(c.ma)] || []).length; }).map(function (c) { return c.ma; });
+        var tk = chay.length ? mnkTinhCan(mn, chay, chs) : { can: 0, tongKhi: 0, motMay: 0 };
+        r.chay = chay.length; r.tong = chs.length; r.dangChay = !!ds[i].dangChay;
+        r.doi = doi.filter(function (x) { return x.i === i && !x.dongGoi; }).length;
+        r.can = tk.can; r.coMay = hd.length; r.thieu = Math.max(0, Math.round((tk.tongKhi - hd.length * tk.motMay) * 10) / 10);
+      }
+      o.ca.push(r);
+    });
+    mnkConLaiS(mn, docGioChay()).forEach(function (m) {
+      if (m.con <= 0) o.mnk.qua.push(m); else if (m.con <= MNK_NHAC_GIO) o.mnk.sap.push(m);
+    });
+  } catch (e) { o.loi = String((e && e.message) || e); }
+  return o;
+}
+function coNhacSX(t) { return !!(t.sx && (t.sx.ca.some(function (x) { return x.co; }) || t.sx.mnk.qua.length || t.sx.mnk.sap.length)); }
 function noiDungNhac(t, homNay, c, thu) {
   var TOI_DA = 30;
   function dong(o, loai) {
@@ -6455,6 +6590,24 @@ function noiDungNhac(t, homNay, c, thu) {
     });
     html += '</ul>';
   }
+  if (coNhacSX(t)) {
+    coGi = true;
+    var sxTD = '🏭 Sản xuất hôm nay · 今日生产 ' + ngayVN(homNay).slice(0, 5), sxDs = [];
+    t.sx.ca.forEach(function (r) {
+      var tenCa = r.dem ? 'Ca đêm · 夜班' : 'Ca ngày · 白班';
+      if (!r.co) { sxDs.push(tenCa + ': chưa có kế hoạch · 暂无计划'); return; }
+      sxDs.push(tenCa + ': ' + r.chay + '/' + r.tong + ' chuyền chạy · 线开' +
+        (r.doi ? ' · đổi mã ' + r.doi + ' lần · 换料' + r.doi + '次' : '') +
+        ' · cần mở ' + r.can + ' máy nén khí · 需开空压机' + r.can + '台' +
+        (r.can > r.coMay ? ' ⚠ có ' + r.coMay + ' máy, thiếu ' + soGon(r.thieu) + ' m³/phút · 现有' + r.coMay + '台，缺' + soGon(r.thieu) + ' m³/分钟' : ''));
+    });
+    t.sx.mnk.qua.forEach(function (m) { sxDs.push('🔴 ' + m.ten + ' — quá giờ bảo dưỡng ' + soGon(-m.con) + ' h · 保养超时' + soGon(-m.con) + '小时'); });
+    t.sx.mnk.sap.forEach(function (m) { sxDs.push('🟠 ' + m.ten + ' — còn ' + soGon(m.con) + ' h tới bảo dưỡng · 距保养还有' + soGon(m.con) + '小时'); });
+    tg += '\n<b>' + escH(sxTD) + '</b>\n'; text += '\n' + sxTD + '\n';
+    html += '<h3 style="margin:14px 0 4px;color:#3442C9">' + escH(sxTD) + '</h3><ul style="margin:0;padding-left:18px">';
+    sxDs.forEach(function (d) { tg += '• ' + escH(d) + '\n'; text += '- ' + d + '\n'; html += '<li>' + escH(d) + '</li>'; });
+    html += '</ul>';
+  }
   if (!coGi) {
     var khong = 'Không có máy nào đến hạn · 没有到期的设备';
     tg += '\n' + khong + '\n'; text += '\n' + khong + '\n'; html += '<p>' + khong + '</p>';
@@ -6476,6 +6629,7 @@ function nhacHangNgay() {
   var c = docCaiDat();
   if (!c.tgBat && !c.wwBat && !c.mailBat) return;
   var homNay = homNayStr(), t = tomTat(homNay, c.nhacTruoc);
+  if (c.baoSX !== false) t.sx = tomTatSX(homNay);
   if (!coNhac(t)) return;
   var nd = noiDungNhac(t, homNay, c, false), loiDs = [];
   if (c.tgBat) { try { guiTelegram(c, nd.tg); } catch (e) { loiDs.push(String(e.message || e)); } }
@@ -6486,7 +6640,9 @@ function nhacHangNgay() {
 function guiThu() {
   var c = docCaiDat();
   if (!c.tgBat && !c.wwBat && !c.mailBat) throw loi('CHUA_BAT', 'Chưa bật kênh báo tin nào');
-  var homNay = homNayStr(), nd = noiDungNhac(tomTat(homNay, c.nhacTruoc), homNay, c, true);
+  var homNay = homNayStr(), t = tomTat(homNay, c.nhacTruoc);
+  if (c.baoSX !== false) t.sx = tomTatSX(homNay);
+  var nd = noiDungNhac(t, homNay, c, true);
   var kq = { tg: null, ww: null, mail: null }, loiDs = [];
   if (c.tgBat) { try { guiTelegram(c, nd.tg); kq.tg = 'ok'; } catch (e) { kq.tg = String(e.message || e); loiDs.push(kq.tg); } }
   if (c.wwBat) { try { guiWeCom(c, nd.tg); kq.ww = 'ok'; } catch (e) { kq.ww = String(e.message || e); loiDs.push(kq.ww); } }
