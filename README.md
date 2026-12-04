@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.84.0
+# Credible Việt Nam CMMS · 设备管理 — v2.85.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.84.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.85.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.84.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.84.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.85.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.85.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -24,7 +24,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.84.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.85.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.84.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.85.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -59,7 +59,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.84.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.85.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -96,6 +96,36 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Việc chờ gửi chỉ được gửi khi app đang mở và có mạng. iOS không có gửi ngầm.
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
+
+## Điểm mới của v2.85.0: mục Sản xuất gọn thành một ô, phân quyền riêng
+
+**Màn chính chỉ còn một ô Sản xuất 生产** (cạnh ô Thiết bị), thay cho cả mục dài ở bản 2.84:
+- Ô ghi số chuyền *chạy / tổng* và ca đang chạy (vd *2/12 chạy · Đêm nay · Ca đêm 02/12*).
+- Thiếu khí nén thì ô chuyển đỏ, ghi *Thiếu khí nén*.
+
+Bấm vào ô → **màn Sản xuất** với các ô chức năng:
+
+| Ô | Mở ra | Ai thấy |
+|---|---|---|
+| **Chọn ca** | Chọn ca, xem chuyền chạy / dừng, xác nhận ca | Người có quyền *Xem sản xuất* |
+| **Chuyền sản xuất** | Chuyền chạy / dừng trong ca đang chạy | *Xem sản xuất* |
+| **Thay đổi mã** | Đổi mã theo 3 ca | *Xem sản xuất* + *Xem sản phẩm* |
+| **Khí nén** | Cần mở bao nhiêu máy nén khí | *Xem sản xuất* |
+| **Nhập kế hoạch** | Nhập file kế hoạch, giờ ca | *Điều hành sản xuất* + *Xem sản phẩm* |
+
+**Hai quyền mới** (Cá nhân → Quản trị → Người dùng → Phân quyền, đặt riêng được cho từng tài khoản):
+- **Xem sản xuất 查看生产**: thấy ô Sản xuất, ca đang chạy, chuyền chạy / dừng, số máy nén khí cần mở. Mặc định: Quản trị, Quản lý, Kỹ thuật. Tắt thì máy chủ không gửi kế hoạch cho tài khoản đó.
+- **Điều hành sản xuất 生产调度**: nhập kế hoạch, xác nhận ca, chọn sản phẩm cho mã lạ, đổi xong mã, sửa giờ ca. Mặc định: Quản trị, Quản lý. Nhập kế hoạch, xác nhận ca, chọn sản phẩm còn cần thêm quyền *Xem sản phẩm*, vì biểu có tên sản phẩm. Sửa giờ ca chỉ cần quyền này.
+
+Người chỉ có quyền xem (mặc định là Kỹ thuật) thấy 3 ô *Chọn ca, Chuyền sản xuất, Khí nén*, không có nút xác nhận, nhập hay đổi; màn Sản xuất ghi rõ các việc đó cần quyền *Điều hành sản xuất*.
+
+Máy chủ kiểm lại quyền ở từng thao tác (`khImport`, `khConfirm`, `khMap`, `khGioCa`), không chỉ ẩn nút trên app.
+
+Sửa thêm: công tắc *Xem sản phẩm / Sửa sản phẩm* của vai trò Quản lý hiện sai mặc định (luôn tắt) và không tắt được cho riêng một người. Nay mặc định đọc đúng theo vai trò.
+
+Nâng cấp: dán **Code.gs mới** rồi triển khai lại, và đăng lại app. Không cần thêm cột hay bảng. Tài khoản đã đặt quyền riêng trước đây giữ nguyên; hai quyền mới theo mặc định của vai trò.
+
+---
 
 ## Điểm mới của v2.84.0: chọn ca sản xuất → chuyền chạy / dừng, đổi mã, cần mở bao nhiêu máy nén khí
 

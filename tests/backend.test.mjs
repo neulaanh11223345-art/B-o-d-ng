@@ -3246,3 +3246,42 @@ test('giờ bắt đầu ca (v2.84): mặc định 07:30 / 19:30, Quản lý s�
   assert.deepEqual(ok(b.call('khGioCa', { caNgayTu: '8:00', caDemTu: '20:00' }, ql)).caiDat, { caNgayTu: '08:00', caDemTu: '20:00' });
   assert.equal(ok(b.call('data', {}, kt)).caiDat.caNgayTu, '08:00');
 });
+
+// ===== v2.85: phân quyền mục Sản xuất =====
+test('phân quyền sản xuất (v2.85): Xem sản xuất / Điều hành sản xuất theo vai trò và đặt riêng từng tài khoản', () => {
+  const b = loadBackend({ seed: 'demo' });
+  const ad = b.login('NV001', '111111'), ql = b.login('NV002', '222222');
+  let kt = b.login('NV003', '333333');
+  const ca = [{ ngay: '2026-10-21', dem: false, nhan: 'CA NGÀY', theo: { VKY01: [{ ma: 'T001', ten: 'TEST-A100' }] } }];
+  const gio = { caNgayTu: '07:30', caDemTu: '19:30' };
+  // Mặc định: Quản trị, Quản lý điều hành; Kỹ thuật chỉ xem
+  for (const tk of [ad, ql]) { const q = ok(b.call('data', {}, tk)).quyen; assert.deepEqual([q.xemkh, q.dieukh], [true, true]); }
+  let d = ok(b.call('data', {}, kt));
+  assert.deepEqual([d.quyen.xemkh, d.quyen.dieukh], [true, false]);
+  assert.ok(d.keHoach.length > 0, 'Kỹ thuật thấy chuyền chạy / dừng');
+  for (const a of ['khImport', 'khConfirm', 'khMap']) err(b.call(a, { ca, id: d.keHoach[0].id, ma: 'T001', sanPham: 'TEST-A100' }, kt), 'KHONG_QUYEN');
+  err(b.call('khGioCa', gio, kt), 'KHONG_QUYEN');
+  ok(b.call('khGioCa', gio, ql));
+  const users = ok(b.call('users', {}, ad)).users, u = (m) => users.find((x) => x.maNV === m);
+  const dat = (m, vai, quyen) => ok(b.call('saveUser', { id: u(m).id, ten: u(m).ten, vaiTro: vai, maNV: m, quyen }, ad));
+  // Tắt Xem sản xuất của một kỹ thuật: không nhận kế hoạch
+  dat('NV003', 'kythuat', { xemkh: false });
+  kt = b.login('NV003', '333333');
+  d = ok(b.call('data', {}, kt));
+  assert.equal(d.quyen.xemkh, false); assert.deepEqual(d.keHoach, []);
+  // Mở Điều hành sản xuất cho kỹ thuật: giờ ca được; nhập kế hoạch còn cần Xem sản phẩm (biểu có tên sản phẩm)
+  dat('NV003', 'kythuat', { dieukh: true });
+  kt = b.login('NV003', '333333');
+  ok(b.call('khGioCa', gio, kt));
+  err(b.call('khImport', { ca }, kt), 'KHONG_QUYEN');
+  dat('NV003', 'kythuat', { dieukh: true, xemsp: true });
+  kt = b.login('NV003', '333333');
+  assert.deepEqual(ok(b.call('khImport', { ca, tep: 'TEST.xlsx' }, kt)).khBao.map((x) => x.id), ['2026-10-21|ngay']);
+  ok(b.call('khConfirm', { id: '2026-10-21|ngay', ds: [] }, kt));
+  // Tắt Điều hành sản xuất của một quản lý: vẫn xem được, không nhập / sửa giờ ca được
+  dat('NV002', 'quanly', { dieukh: false });
+  const ql2 = b.login('NV002', '222222');
+  err(b.call('khImport', { ca }, ql2), 'KHONG_QUYEN');
+  err(b.call('khGioCa', gio, ql2), 'KHONG_QUYEN');
+  assert.ok(ok(b.call('data', {}, ql2)).keHoach.length > 0, 'vẫn xem được');
+});
