@@ -473,7 +473,27 @@ mauTaiLieu();
 mauKiemDinh();
 mauMayNen();
 mauSanPham();
+mauKeHoach();
 mauDiemDanh();
+// Kế hoạch sản xuất theo ca mẫu (v2.84): đêm qua, hôm nay, đêm nay, ngày mai — mã TM…, tên sản phẩm TEST (không phải sản phẩm thật)
+function mauKeHoach() {
+  if (docKeHoachCa().length) return;
+  var ql = { id: 'U002', ten: 'Quản lý' }, hom = homNayStr(), qua = Utilities.formatDate(new Date(bayGio().getTime() - 86400000), TZ, 'yyyy-MM-dd');
+  var mai = Utilities.formatDate(new Date(bayGio().getTime() + 86400000), TZ, 'yyyy-MM-dd');
+  var sp = {};
+  docSanPham().forEach(function (x) { sp[x.ma] = x.id; });
+  var A = function (ma, ten, sl, vang) { return { ma: ma, ten: ten, sl: sl, vang: !!vang }; };
+  nhapKeHoach(ql, { tep: 'TEST-ke-hoach-mau.xlsx', ghiChu: { VKY01: 'TEST Đổi sang TEST-A120 sau 4 giờ' }, ca: [
+    { ngay: qua, dem: true, nhan: 'CA ĐÊM 夜班', theo: { VKY01: [A('TM101', 'TEST-A100', 20)], VKY02: [A('TM101', 'TEST-A100', 22)], VKY03: [A('TM301', 'TEST-B-M', 18)] } },
+    { ngay: hom, dem: false, nhan: 'CA NGÀY 白班', theo: { VKY01: [A('TM101', 'TEST-A100', 30)], VKY02: [A('TM101', 'TEST-A100', 25)], VKY03: [A('TM301', 'TEST-B-M', 20)], VKY08: [A('TM301', 'TEST-B-M', 15)] } },
+    { ngay: hom, dem: true, nhan: 'CA ĐÊM 夜班', theo: { VKY01: [A('TM101', 'TEST-A100', 20), A('TM102', 'TEST-A120', 10, true)], VKY02: [A('TM101', 'TEST-A100', 25)],
+      VKY03: [A('TM301', 'TEST-B-M', 18)], VKY08: [A('TM301', 'TEST-B-M', 15)], VKYC4: [A('TM900', 'TEST khác', 1)] } },
+    { ngay: mai, dem: false, nhan: 'CA NGÀY 白班', theo: { VKY01: [A('TM102', 'TEST-A120', 30)], VKY02: [A('TM103', 'TEST-A100', 25)], VKY03: [A('TM301', 'TEST-B-M', 20)], VKY04: [A('TM301', 'TEST-B-M', 10)] } }
+  ] }, '');
+  xacNhanCa(ql, { id: qua + '|dem', ds: [{ m: 'VKY01', ten: 'TEST-A100' }, { m: 'VKY02', ten: 'TEST-A100' }, { m: 'VKY03', ten: 'TEST-B-M' }] });
+  xacNhanCa(ql, { id: hom + '|ngay', nhan: 'Ca ngày', doi: [{ m: 'VKY01', spId: sp['TEST-A100'] }, { m: 'VKY02', spId: sp['TEST-A100'] }, { m: 'VKY03', spId: sp['TEST-B-M'] }, { m: 'VKY08', spId: sp['TEST-B-M'] }],
+    ds: [{ m: 'VKY01', ten: 'TEST-A100' }, { m: 'VKY02', ten: 'TEST-A100' }, { m: 'VKY03', ten: 'TEST-B-M' }, { m: 'VKY08', ten: 'TEST-B-M' }] });
+}
 // Danh sách người điểm danh mẫu (bản demo): theo tên người, ba người có tài khoản, một người không có tài khoản
 function mauDiemDanh() {
   var cd = docCaiDat();

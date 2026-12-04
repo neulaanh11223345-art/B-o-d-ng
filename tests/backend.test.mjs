@@ -3179,3 +3179,70 @@ test('biên bản (v2.80): tự dịch chữ tiếng Việt sang tiếng Trung k
   assert.equal(r.mayNen.find((m) => m.id === id1).gioBD, 2990, 'đề nghị nội bộ đã hoàn thành: giờ bảo dưỡng về 0');
   assert.match(r.gioChay[0].ghiChu, /DNBD2026\.10\.05\/2/);
 });
+
+test('kế hoạch sản xuất theo ca (v2.84): chỉ người xem được sản phẩm mới nhập / xác nhận; nhập lại giữ xác nhận; chỉ một ca đang chạy; người khác chỉ biết chuyền chạy / dừng', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-02T13:00:00Z' });
+  const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
+  const sp1 = ok(b.call('saveProduct', { ma: 'TEST-SP-A', chuyen: 'VKY01' }, ql)).sanPham;
+  const sp2 = ok(b.call('saveProduct', { ma: 'TEST-SP-B', chuyen: 'VKY01,VKY02' }, ql)).sanPham;
+  const ca = [
+    { ngay: '2026-12-04', dem: true, nhan: 'CA ĐÊM 夜班', theo: { VKY01: [{ ma: 'T001', ten: 'TEST-SP-A', sl: 1.25 }], vky02: [{ ma: 'T002', ten: 'TEST-SP-B', sl: '' }], VKYC4: [{ ma: 'T003', ten: 'TEST-X' }], 'Tổng': [{ ma: 'x' }] } },
+    { ngay: '2026-12-05', dem: false, nhan: 'CA NGÀY 白班', theo: { VKY01: [{ ma: 'T001', ten: 'TEST-SP-A' }, { ma: 'T002', ten: 'TEST-SP-B', vang: true }] } }
+  ];
+  err(b.call('khImport', { ca, tep: 'TEST-ke-hoach.xlsx' }, kt), 'KHONG_QUYEN');
+  err(b.call('khImport', { ca: [], tep: 'x' }, ql), 'THIEU');
+  err(b.call('khImport', { ca: [{ ngay: '03/12', theo: {} }] }, ql), 'THIEU');
+  let r = ok(b.call('khImport', { ca, tep: 'TEST-ke-hoach.xlsx', ghiChu: { VKY01: 'TEST ghi chú' } }, ql));
+  assert.deepEqual(r.khBao, [{ id: '2026-12-04|dem', moi: true }, { id: '2026-12-05|ngay', moi: true }]);
+  const ids = r.keHoach.map((x) => x.id);
+  assert.ok(ids.indexOf('2026-12-04|dem') >= 0 && ids.indexOf('2026-12-04|dem') < ids.indexOf('2026-12-05|ngay'), 'xếp theo ngày, ca ngày trước ca đêm');
+  const kh = (x, id) => x.keHoach.find((o) => o.id === id), dem = kh(r, '2026-12-04|dem');
+  assert.deepEqual(Object.keys(dem.theo), ['VKY01', 'VKY02', 'VKYC4'], 'mã chuyền viết hoa; bỏ dòng không phải mã chuyền');
+  assert.deepEqual(dem.theo.VKY01[0], { ma: 'T001', ten: 'TEST-SP-A', sl: 1.3, vang: false });
+  assert.equal(kh(r, '2026-12-05|ngay').theo.VKY01[1].vang, true, 'giữ ô tô vàng');
+  assert.equal(dem.ghiChu.VKY01, 'TEST ghi chú');
+  // Người không xem được sản phẩm: chỉ biết chuyền nào có kế hoạch
+  const dk = ok(b.call('data', {}, kt));
+  assert.deepEqual(kh(dk, '2026-12-04|dem').theo, { VKY01: [{}], VKY02: [{}], VKYC4: [{}] }, 'không lộ mã / tên sản phẩm');
+  assert.deepEqual(dk.khMa, {});
+  // Xác nhận ca đêm: đổi sản phẩm đang chạy của chuyền theo kế hoạch
+  err(b.call('khConfirm', { id: '2026-12-04|dem' }, kt), 'KHONG_QUYEN');
+  err(b.call('khConfirm', { id: '2026-12-09|dem' }, ql), 'KHONG_CO');
+  r = ok(b.call('khConfirm', { id: '2026-12-04|dem', nhan: 'Ca đêm 02/12', doi: [{ m: 'VKY01', spId: sp1.id }, { m: 'VKY02', spId: sp2.id }, { m: 'VKY99', spId: sp1.id }, { m: 'VKY03', spId: 'SP-KHONG-CO' }],
+    ds: [{ m: 'VKY01', ten: 'TEST-SP-A' }, { m: 'VKY02', ten: 'TEST-SP-B' }] }, ql));
+  assert.deepEqual(r.dsChuyen.map((c) => [c.ma, c.spDang]), [['VKY01', sp1.id], ['VKY02', sp2.id]], 'chỉ đổi chuyền có thật với sản phẩm có thật');
+  assert.equal(r.keHoach.filter((x) => x.dangChay).map((x) => x.id).join(), '2026-12-04|dem');
+  assert.deepEqual(kh(r, '2026-12-04|dem').xacNhan.ds, [{ m: 'VKY01', ten: 'TEST-SP-A' }, { m: 'VKY02', ten: 'TEST-SP-B' }]);
+  assert.match(kh(r, '2026-12-04|dem').xacNhan.luc, /^2026-12-02 20:00/);
+  // Xác nhận ca sau: chỉ một ca đang chạy; chuyền đã chạy đúng sản phẩm thì không đổi lại
+  r = ok(b.call('khConfirm', { id: '2026-12-05|ngay', doi: [{ m: 'VKY01', spId: sp1.id }] }, ql));
+  assert.deepEqual(r.keHoach.filter((x) => x.dangChay).map((x) => x.id), ['2026-12-05|ngay'], 'chỉ một ca đang chạy');
+  assert.equal(r.dsChuyen.length, 0, 'đã chạy đúng sản phẩm thì không ghi lại');
+  // Nhập lại file: báo cập nhật, giữ trạng thái đã xác nhận và ca đang chạy
+  r = ok(b.call('khImport', { ca: [ca[1]], tep: 'TEST-ke-hoach-2.xlsx' }, ql));
+  assert.deepEqual(r.khBao, [{ id: '2026-12-05|ngay', moi: false }]);
+  const ngay = r.keHoach.find((x) => x.id === '2026-12-05|ngay');
+  assert.ok(ngay.xacNhan && ngay.dangChay, 'giữ xác nhận + ca đang chạy');
+  assert.equal(ngay.tep, 'TEST-ke-hoach-2.xlsx');
+  assert.ok(kh(r, '2026-12-04|dem').xacNhan, 'ca đêm từ file trước vẫn giữ');
+  // Mã trên biểu → tên sản phẩm (dùng chung mọi máy)
+  err(b.call('khMap', { ma: 'T009', sanPham: 'TEST-SP-B' }, kt), 'KHONG_QUYEN');
+  assert.deepEqual(ok(b.call('khMap', { ma: 'T009', sanPham: 'TEST-SP-B' }, ql)).khMa, { T009: 'TEST-SP-B' });
+  ok(b.call('khMap', { ma: 'T009', sanPham: 'TEST-SP-A' }, ql));
+  assert.deepEqual(ok(b.call('data', {}, ql)).khMa, { T009: 'TEST-SP-A' }, 'chọn lại thì ghi đè');
+  // Giữ 7 ngày gần nhất
+  b.ctx.__clock.off = Date.parse('2026-12-12T03:00:00Z') - Date.now();
+  assert.deepEqual(ok(b.call('data', {}, ql)).keHoach.map((x) => x.id), ['2026-12-05|ngay'], 'ca cũ hơn 7 ngày không gửi về');
+});
+
+test('giờ bắt đầu ca (v2.84): mặc định 07:30 / 19:30, Quản lý sửa được, ca ngày phải trước ca đêm', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-02T03:00:00Z' });
+  const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
+  const d = ok(b.call('data', {}, kt)).caiDat;
+  assert.deepEqual([d.caNgayTu, d.caDemTu], ['07:30', '19:30']);
+  err(b.call('khGioCa', { caNgayTu: '08:00', caDemTu: '20:00' }, kt), 'KHONG_QUYEN');
+  err(b.call('khGioCa', { caNgayTu: '20:00', caDemTu: '08:00' }, ql), 'GIO_SAI');
+  err(b.call('khGioCa', { caNgayTu: '25:00', caDemTu: '20:00' }, ql), 'GIO_SAI');
+  assert.deepEqual(ok(b.call('khGioCa', { caNgayTu: '8:00', caDemTu: '20:00' }, ql)).caiDat, { caNgayTu: '08:00', caDemTu: '20:00' });
+  assert.equal(ok(b.call('data', {}, kt)).caiDat.caNgayTu, '08:00');
+});
