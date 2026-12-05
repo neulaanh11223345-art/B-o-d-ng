@@ -150,8 +150,8 @@ assert.match(await text('.tabs .tab[data-v="cv"]'), /Sửa chữa/);
 // Đo tủ điện thì có, vì chính kỹ thuật là người đi đo.
 await page.click('.tabs .tab[data-v="them"]'); await wait(600);
 const them7 = await page.locator('#main .row .nm').allTextContents();
-assert.deepEqual(them7, ['Công việc', 'Nghiệm thu sửa chữa', 'Máy nén khí', 'Bảo dưỡng', 'Thiết bị', 'Điện / Nước', 'Đo tủ điện', 'Tăng ca', 'Lịch trực', 'Cá nhân'],
-  'kỹ thuật thấy đúng mười mục (có Thiết bị để xem): ' + JSON.stringify(them7));
+assert.deepEqual(them7, ['Công việc', 'Nghiệm thu sửa chữa', 'Bảo dưỡng', 'Thiết bị', 'Sản xuất', 'Máy nén khí', 'Điện / Nước', 'Đo tủ điện', 'Tăng ca', 'Lịch trực', 'Cá nhân'],
+  'kỹ thuật thấy đúng mười một mục (có Thiết bị để xem; Sản xuất, Máy nén khí chung một nhóm): ' + JSON.stringify(them7));
 await page.click('.tabs .tab[data-v="home"]'); await wait();
 assert.match(await text('.mtiles'), /Sửa chữa/);
 assert.doesNotMatch(await text('.mtiles'), /Linh kiện|Công việc/, 'Tổng quan: không có Linh kiện, Công việc');
@@ -1554,6 +1554,15 @@ assert.equal(sauBD.con, 3000, 'đếm lại đủ 3000 h');
 assert.equal(sauBD.moc0, Math.round(qua21[0].gio + 40), 'mốc đã tích tính lại từ số giờ vừa ghi');
 assert.notEqual(sauBD.moc1, sauBD.moc0, 'mốc không tích thì giữ nguyên');
 await shot('41-may-nen-khi-bao-duong-xong');
+// v2.86: tuần có kế hoạch ca (demo có kế hoạch quanh hôm nay) → chuyền chạy, số máy cần lấy theo ca cần nhiều khí nhất, không tích tay
+await page.click('[data-act="mnkSeg"][data-m="tuan"]'); await wait(600);
+const kh21 = await page.evaluate(() => { const tu = tcThuHai(TODAY()), kh = mnkKhTuan(tu); return kh ? { chay: mnkChuyenTuan(tu), max: kh.max.chay, n: kh.ds.length } : null; });
+assert.ok(kh21 && kh21.n > 0, 'tuần này có kế hoạch ca');
+assert.deepEqual(kh21.chay, kh21.max, 'chuyền chạy tuần = chuyền của ca cần nhiều khí nhất');
+assert.ok(await page.isVisible('#mnkKhiKH'), 'ghi rõ lấy theo kế hoạch ca');
+assert.equal(await page.locator('[data-act="mnkChonCh"]').count(), 0, 'có kế hoạch thì không tích tay chuyền');
+// Phần dưới thử tuần chưa có kế hoạch ca (tích tay như trước): tạm cất kế hoạch trên máy này
+await page.evaluate(() => { window.__kh21 = S.base.keHoach; S.base.keHoach = []; rebuild(); render(); }); await wait(400);
 // Lịch tuần: 3 máy thường + 1 máy biến tần, chọn sai số lượng thì chặn
 await page.click('[data-act="mnkSeg"][data-m="tuan"]'); await wait(600);
 assert.match(await text('#main'), /Máy thường/);
@@ -1624,6 +1633,7 @@ assert.equal(itCh.soChuyen, 1, 'chỉ còn một chuyền chạy');
 assert.ok(itCh.can < khi21.can, 'ít chuyền thì cần ít máy hơn: ' + itCh.can + ' < ' + khi21.can);
 assert.match(await text('#main'), /chỉ cần|需/, 'lịch tuần đang xếp thừa máy thì báo để tắt bớt');
 await shot('42-may-nen-khi-lich-tuan');
+await page.evaluate(() => { S.base.keHoach = window.__kh21; rebuild(); render(); }); await wait(300);
 // Tổng hợp tháng + Excel hai sheet, máy quá hạn tô đỏ
 await page.click('[data-act="mnkSeg"][data-m="thang"]'); await wait(600);
 assert.match(await text('#main'), /Giờ chạy trong tháng/);
@@ -4243,9 +4253,13 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await sh76('76b-chon-ca');
   // Thay đổi mã: chia theo 3 ca; ca ngày 03/12 có 3 chuyền, VKY09 chỉ đổi đóng gói (xanh, cuối, không có nút)
   await pg.evaluate(() => { rebuild(); go('sxDoi'); }); await w(700);
+  // Demo có lịch sử ca mẫu: lần gần nhất VKY06 chạy (ca đêm 30/11) là mã khác → đêm nay VKY06 cũng đổi mã; màn mở ca đầu tiên có đổi mã
+  const d76a = await pg.evaluate(() => ({ tab: [...document.querySelectorAll('#khDoiTabs button b')].map((b) => b.textContent), on: topV().p.k,
+    dem: khDoiNhom()[0].ds.map((x) => x.m) }));
+  assert.deepEqual(d76a, { tab: ['1', '3', '0'], on: 0, dem: ['VKY06'] }, 'đổi mã theo 3 ca; so với lần chạy trước của chuyền; đổi lúc chuyển ca tính vào ca sau');
+  await pg.click('#khDoiTabs [data-k="1"]'); await w(500);
   const d76 = await pg.evaluate(() => ({ tab: [...document.querySelectorAll('#khDoiTabs button b')].map((b) => b.textContent), on: topV().p.k,
     the: [...document.querySelectorAll('#main .card.khd')].map((c) => ({ m: c.dataset.m, dg: c.classList.contains('dg'), nut: !!c.querySelector('[data-act="khDoiXong"]'), cc: !!c.querySelector('.khcc') })) }));
-  assert.deepEqual(d76.tab, ['0', '3', '0'], 'đổi mã theo 3 ca; đổi lúc chuyển ca tính vào ca sau');
   assert.equal(d76.on, 1);
   assert.deepEqual(d76.the, [{ m: 'VKY06', dg: false, nut: true, cc: false }, { m: 'VKY23', dg: false, nut: true, cc: true }, { m: 'VKY09', dg: true, nut: false, cc: false }],
     'VKY06 đổi trong ca, VKY23 lúc chuyển ca, VKY09 chỉ đóng gói xếp cuối không có nút');
@@ -4253,6 +4267,29 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await pg.click('#main .card.khd[data-m="VKY06"] [data-act="khDoiXong"]'); await w(1000);
   assert.equal(await pg.evaluate(() => chSpDang(S.V.chByMa.VKY06).ma), 'TEST-SIZE B', 'Đã đổi xong → chuyền chạy mã mới');
   assert.match(await pg.textContent('#main .card.khd[data-m="VKY06"]'), /Đã chạy mã mới/);
+  assert.match(await pg.textContent('#main .card.khd[data-m="VKY06"]'), /Đổi xong 02\/12 20:00 · /, 'ghi giờ đổi xong và người bấm');
+  // v2.86 Giao việc đổi mã: tiêu đề chỉ có chuyền + ca (không có sản phẩm); bấm Đã đổi xong thì việc tự đóng
+  await pg.click('#main .card.khd[data-m="VKY23"] [data-act="khDmGiao"]'); await w(600);
+  const td86 = await pg.inputValue('#cvTD');
+  assert.match(td86, /^Đổi mã chuyền VKY23 — Ca ngày 03\/12$/, 'tên việc: chuyền + ca: ' + td86);
+  assert.equal(await pg.evaluate(() => topV().p.loai), 'DM');
+  await pg.click('.nvc[data-act="nvLam"]:not([data-id=""]) >> nth=0'); await w();
+  await pg.click('#cvOk'); await w(900);
+  const v86 = await pg.evaluate(() => S.V.cv.filter((v) => /^DM\|2026-12-03\|ngay\|VKY23\|/.test(v.nguon || '')).map((v) => ({ id: v.id, tt: v.trangThai, loai: v.loai, uu: v.uuTien, han: v.han, nguon: v.nguon })));
+  assert.equal(v86.length, 1, 'một việc đổi mã cho VKY23 ca ngày 03/12');
+  assert.deepEqual([v86[0].tt, v86[0].loai, v86[0].uu, v86[0].han], ['DA_GIAO', 'DM', 'CAO', '2026-12-03']);
+  assert.doesNotMatch(v86[0].nguon, /TEST|T00\d/, 'khoá việc không chứa mã sản phẩm');
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); go('sxDoi', { k: 1 }); }); await w(700);
+  assert.ok(await pg.isVisible('#main .card.khd[data-m="VKY23"] .khviec'), 'thẻ đổi mã hiện việc đã giao');
+  await sh76('76c2-viec-doi-ma');
+  await pg.click('#main .card.khd[data-m="VKY23"] [data-act="khDoiXong"]'); await w(1000);
+  assert.equal(await pg.evaluate((id) => S.V.cv.find((v) => v.id === id).trangThai, v86[0].id), 'DONG', 'Đã đổi xong → việc đổi mã tự đóng');
+  assert.match(await pg.textContent('#main .card.khd[data-m="VKY23"]'), /Đổi xong 02\/12 20:00/);
+  // v2.86 Ghi sửa chữa chuyền đang chạy ca này: tự chọn mức Gấp, đổi được
+  await pg.evaluate(() => go('cvNew', { loai: 'SUA', ma: 'VKY06' })); await w(600);
+  assert.ok(await pg.isVisible('#cvChay'), 'báo chuyền đang chạy theo kế hoạch');
+  assert.equal(await pg.evaluate(() => topV().p.uu), 'GAP');
+  await pg.evaluate(() => back()); await w(300);
   // v2.85 Màn chính: chỉ một ô Sản xuất; bấm vào ra màn Sản xuất với các ô chức năng
   await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(600);
   assert.equal(await pg.locator('#khTileCa').count(), 0, 'màn chính không còn mục Sản xuất dài');
@@ -4261,11 +4298,23 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await pg.click('#sxTile'); await w(600);
   const h76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), ca: document.querySelector('#khTileCa').innerText.replace(/\s+/g, ' '),
     khi: document.querySelector('#khTileKhi').innerText.replace(/\s+/g, ' '), chiXem: !!document.querySelector('#sxChiXem') }));
-  assert.deepEqual(h76.o, ['khTileCa', 'khTileChuyen', 'khTileDoi', 'khTileKhi', 'khTileNhap'], 'màn Sản xuất: 5 ô chức năng');
+  assert.deepEqual(h76.o, ['khTileCa', 'khTileChuyen', 'khTileDoi', 'khTileKhi', 'khTileLs', 'khTileNhap'], 'màn Sản xuất: 6 ô chức năng');
   assert.match(h76.ca, /Chọn ca.*Đêm nay.*Ca đêm 02\/12.*Đang chạy/, 'ô Chọn ca: ca hiện tại');
   assert.match(h76.khi, /Cần mở \d+ máy · [\d,.]+ m³\/phút/, 'ô Khí nén');
   assert.equal(h76.chiXem, false);
   await sh76('76e-man-san-xuat');
+  // v2.86 Lịch sử ca: hỏi máy chủ theo tháng; tháng trước có các ca mẫu của demo
+  await pg.click('#khTileLs'); await w(300);
+  await pg.waitForSelector('#lscDS, #lscTrong', { timeout: 15000 });
+  const ls86 = await pg.evaluate(() => [...document.querySelectorAll('#lscDS details .nm')].map((x) => x.innerText.replace(/\s+/g, ' ')));
+  assert.match(ls86[0] || '', /Ca đêm 02\/12/, 'ca mới trước: ' + JSON.stringify(ls86.slice(0, 3)));
+  await pg.click('[data-act="lscThang"][data-d="-1"]'); await w(300);
+  await pg.waitForSelector('#lscDS details', { timeout: 15000 });
+  assert.match(await pg.textContent('#barTitle'), /Lịch sử ca/);
+  assert.ok(await pg.locator('#lscDS details').count() > 20, 'tháng 11: các ca mẫu');
+  assert.match(await pg.textContent('#lscTong'), /ca/);
+  await sh76('76e2-lich-su-ca');
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); }); await w(300);
   // Nhập lại file: báo "cập nhật", giữ trạng thái đã xác nhận + ca đang chạy
   await pg.evaluate(() => go('khNhap')); await w(600);
   await pg.setInputFiles('#khFile', FX);
@@ -4284,15 +4333,25 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   assert.deepEqual(n76, { lo: false, sx: true }, 'không gửi mã / tên sản phẩm cho tài khoản không có quyền');
   await pg.click('#sxTile'); await w(600);
   const o76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), chiXem: !!document.querySelector('#sxChiXem') }));
-  assert.deepEqual(o76, { o: ['khTileCa', 'khTileChuyen', 'khTileKhi'], chiXem: true }, 'Kỹ thuật: chỉ xem — không có ô Thay đổi mã, Nhập kế hoạch');
+  assert.deepEqual(o76, { o: ['khTileCa', 'khTileChuyen', 'khTileKhi', 'khTileLs'], chiXem: true }, 'Kỹ thuật: chỉ xem — không có ô Thay đổi mã, Nhập kế hoạch');
   await sh76('76f-ky-thuat-chi-xem');
   await pg.click('#khTileCa'); await w(600);
   assert.equal(await pg.textContent('#khDem .on b'), '3', 'vẫn thấy số chuyền chạy của ca ngày 03/12');
   assert.equal(await pg.evaluate(() => !!document.querySelector('#khDong') || !!document.querySelector('#khXacNhanBtn')), false, 'không có danh sách sản phẩm, không xác nhận');
   assert.ok(await pg.isVisible('#khKhiCan'), 'vẫn thấy số máy nén khí cần mở');
+  // v2.86 Hồ sơ chuyền: kế hoạch 3 ca (chạy / dừng, không có sản phẩm với kỹ thuật) + lịch sử ca của chuyền
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); go('chuyen', { ma: 'VKY06' }); }); await w(700);
+  assert.equal(await pg.locator('#chKH .khchr').count(), 3, 'hồ sơ chuyền: kế hoạch 3 ca');
+  const ch86 = (await pg.textContent('#chKH')).replace(/\s+/g, ' ');
+  assert.match(ch86, /Chạy/);
+  assert.doesNotMatch(ch86, /TEST|T00\d/, 'kỹ thuật không thấy sản phẩm');
+  await pg.click('#chKH [data-act="lscCh"]'); await w(300);
+  await pg.waitForSelector('#lscChip', { timeout: 15000 });
+  assert.match(await pg.textContent('#lscChip'), /VKY06/);
+  await sh76('76g-lich-su-ca-chuyen');
   await ctx.close();
 }
-ok('Bản 2.84 + 2.85: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận; màn chính một ô Sản xuất, ô chức năng theo quyền');
+ok('Bản 2.84 – 2.86: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận; màn chính một ô Sản xuất, ô chức năng theo quyền; việc đổi mã tự đóng, lịch sử ca, hồ sơ chuyền có kế hoạch, sửa chữa chuyền đang chạy chọn Gấp');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
