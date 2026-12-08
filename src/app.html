@@ -820,6 +820,9 @@ table.mtab .nmc{min-width:156px;max-width:172px}
 .klink .ktag{margin-right:0}
 .klink .kx{margin-left:auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-weight:700;flex:none}
 .ksug{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+/* Phiếu đặt mua: dòng vừa thêm từ linh kiện của chuyền, ô số lượng còn trống chờ ghi */
+.dmrow.dmmoi{box-shadow:0 0 0 2px var(--blue)}
+.inp.canghi{border-color:var(--orange);background:var(--orange-bg)}
 .kst{font-size:12px;color:var(--ink2);font-weight:600}
 .kst .zi{display:inline}
 .ksi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px}
@@ -8900,7 +8903,7 @@ function openLKHist(ma, id) {
   const s = thongKeLK(ma)[id], k = lkOf(m).find((x) => x.id === id) || s;
   if (!k) return;
   const nams = s ? Object.keys(s.nam).sort().reverse() : [];
-  const kx = khoGet(k.maKho);
+  const kx = khoGet(k.maKho), datMua = xemDuoc('datMua') && lkOf(m).some((x) => x.id === id);   // linh kiện đã tháo khỏi máy thì không đặt từ đây
   openSheet(`<div class="grab"></div>
     <h3>${lkTenH(k.ten)}</h3>
     ${k.anh ? anhImg(k.anh, 'class="lkimgbig"') : ''}
@@ -8916,7 +8919,8 @@ function openLKHist(ma, id) {
     ${s && s.ds.length ? `<div class="list">${s.ds.map(({ x, k: u }) => `<button class="hrow" data-act="hdetail" data-id="${esc(x.id)}">
       <div class="dd">${fmtDM(x.ngay)}<small>${x.ngay.slice(0, 4)}</small></div>
       <div class="main"><div class="nm"><span class="mono">×${esc(soG(u.sl))}</span> ${esc(u.dv || '')} · ${t(u.loai === 'BOSUNG' ? 'boSung' : 'thay')}</div><div class="sub">${esc(x.nguoi)}</div></div>${hTag(x)}</button>`).join('')}</div>` : `<div class="card empty">${t('lkNone')}</div>`}
-    <div class="btns" style="margin-top:16px">${kx ? `<button class="btn ghost" data-act="khoItem" data-ma="${esc(kx.ma)}">${IC.box} ${t('khoXem')}</button>` : ''}<button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`);
+    ${datMua ? `<div class="btns" style="margin-top:16px">${lkDatMuaNut(m.ma, k)}</div>${dmNhacHtml(dmDaDat(dmDongLK(m.ma, k)))}` : ''}
+    <div class="btns" style="margin-top:${datMua ? 8 : 16}px">${kx ? `<button class="btn ghost" data-act="khoItem" data-ma="${esc(kx.ma)}">${IC.box} ${t('khoXem')}</button>` : ''}<button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`);
 }
 
 // ---------- Dòng lịch sử: dấu nhỏ, chi tiết ----------
@@ -20112,6 +20116,7 @@ function lkSuaNhanh(ma, id) {
   const conLai = lsDanhSach(ma).filter((r) => lsChuaKhop(r.dc) && r.x.id !== id).length;
   openSheet(`<div class="grab"></div><h3>${tv('lsTieuDe')}<span class="zi">${tz('lsTieuDe')}</span></h3>
     <div class="who">${esc(S.V.chByMa[ma] ? tv('lkThanCh') + ' ' + mh(ma) : chu.ten + ' · ' + mh(ma))} · ${dcTag(dc)}</div>
+    ${xemDuoc('datMua') ? `<div class="btns" style="margin-top:10px">${lkDatMuaNut(ma, x)}</div>${dmNhacHtml(dmDaDat(dmDongLK(ma, x)))}` : ''}
     <label class="mini" style="margin-top:10px"><span>${tv('lkTen')}<span class="zi">${tz('lkTen')}</span></span><input class="inp" id="lsTen" maxlength="120" value="${esc(x.ten)}"></label>
     <div class="dsgrid" style="grid-template-columns:1fr 1fr;margin-top:8px">
       <label class="mini"><span>${tv('quyCach')}<span class="zi">${tz('quyCach')}</span></span><input class="inp mono" id="lsQc" maxlength="80" value="${esc(x.quyCach || '')}"></label>
@@ -20129,6 +20134,7 @@ function lkSuaNhanh(ma, id) {
     <div class="btns" style="margin-top:14px"><button class="btn ghost" data-act="lsCaDS">${t('lsCaDS')}</button><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button>
       <button class="btn" data-act="lsLuu">${IC.check} ${t('save')}</button></div>
     ${conLai ? `<div class="btns" style="margin-top:8px"><button class="btn g" data-act="lsLuu" data-tiep="1">${t('lsLuuTiep')} (${conLai})</button></div>` : ''}`, (bg) => {
+    S.f.ls.goc = lsGiaTri(bg);
     $('#lsMa', bg).addEventListener('input', (e) => { $('#lsInfo').innerHTML = lsErpInfo(e.target.value); });
     $('#lsTim', bg).addEventListener('input', (e) => {
       const q = e.target.value;
@@ -20709,7 +20715,7 @@ function dmDongHtml(r, i) {
         ${x ? ` · ${tv('tonKho')} <b class="mono">${tonOf(x) === null ? '—' : esc(soG(tonOf(x)))}</b>${x.tonMin !== undefined && x.tonMin !== '' ? ` · ${esc(tv('xlMinAT'))} <b class="mono">${esc(soG(x.tonMin))}</b>` : ''}` : ''}</div></div>
     <button type="button" class="btn ghost sm" data-act="dmBo" data-i="${i}">${t('dmBo')}</button></div>
     <div class="dsgrid" style="grid-template-columns:110px 1fr;margin-top:8px">
-      <label class="mini"><span>${tv('dmSL')}<span class="zi">${tz('dmSL')}</span></span><input class="inp mono" inputmode="decimal" data-dmsl="${i}" value="${esc(r.sl)}"></label>
+      <label class="mini"><span>${tv('dmSL')}<span class="zi">${tz('dmSL')}</span></span><input class="inp mono${dmSLTrong(r) ? ' canghi' : ''}" inputmode="decimal" data-dmsl="${i}" value="${esc(r.sl)}" placeholder="${esc(tv('dmGhiSLPh'))}"></label>
       <label class="mini"><span>${tv('dmGhiChu')}<span class="zi">${tz('dmGhiChu')}</span></span><input class="inp" maxlength="120" data-dmgc="${i}" value="${esc(r.gc || '')}"></label></div>
     ${x ? '' : `<label class="mini" style="margin-top:6px"><span>${tv('dmNgoaiTenZh')}${r.tuDich ? ` <span class="tag">${esc(tv('dmTuDich'))}</span>` : ''}<span class="zi">${tz('dmNgoaiTenZh')}</span></span><input class="inp" maxlength="120" lang="zh-CN" data-dmzh="${i}" value="${esc(r.tenZh || '')}"></label>`}
     <div class="mini" style="margin-top:6px"><span>${tv('dmMay')}<span class="zi">${tz('dmMay')}</span></span>${tbChon('dmMay' + i, r.may || '', 'dmKhongMay', false)}</div>
@@ -20803,7 +20809,13 @@ VIEWS.datMua = {
   after(p) {
     const v = () => dmLay();
     if (p.cuon) { p.cuon = 0; const e = $('#dmThemSec'); if (e && v().ds.length) setTimeout(() => e.scrollIntoView({ block: 'start' }), 30); }
-    $$('[data-dmsl]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmsl]; if (r) { r.sl = el.value.trim(); dmLuu(d); } }));
+    $$('[data-dmsl]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmsl]; if (r) { r.sl = el.value.trim(); dmLuu(d); } el.classList.toggle('canghi', dmSLTrong({ sl: el.value })); }));
+    // Từ linh kiện của chuyền / máy bấm Đặt mua: tô dòng vừa thêm, con trỏ đứng ở ô số lượng chờ ghi
+    if (p.ghiSL !== undefined) {
+      const el = $(`[data-dmsl="${p.ghiSL}"]`), card = el && el.closest('.dmrow');
+      delete p.ghiSL;
+      if (card) { card.classList.add('dmmoi'); setTimeout(() => { card.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }, 40); }
+    }
     $$('[data-dmgc]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmgc]; if (r) { r.gc = el.value; dmLuu(d); } }));
     $$('[data-dmzh]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmzh]; if (r) { r.tenZh = el.value.trim(); r.tuDich = false; dmLuu(d); } }));
     v().ds.forEach((r, i) => { const el = $('#dmMay' + i); if (el) el.addEventListener('change', () => { const d = v(); if (d.ds[i]) { d.ds[i].may = el.value; dmLuu(d); } }); });
@@ -20855,6 +20867,48 @@ Object.assign(ACT, {
     try { blob = dmXlsx(dmLay()); } catch (e) { toast(t('LOI', { m: e.message }), true); return; }
     const tt = $('.toast'); if (tt) tt.remove();
     await saveFile(blob, 'De-nghi-mua-hang_' + TODAY() + '.xlsx');
+  }
+});
+// ===================== Đặt mua từ linh kiện của chuyền / máy (v2.87) =====================
+// Bấm một linh kiện → Đặt mua: linh kiện vào phiếu đang soạn, CHƯA có số lượng; sang màn phiếu, con trỏ đứng ở ô số lượng chờ ghi.
+// Có mã ERP thì thành hàng có mã (tồn, tồn an toàn theo kho); chưa có mã thì thành hàng chưa có mã (tên, quy cách, ĐVT của linh kiện,
+// tên tiếng Trung tự dịch khi lưu / xuất phiếu). "Dùng cho máy" điền sẵn máy / chuyền đang xem.
+// Linh kiện đã có trong phiếu thì không thêm lần nữa, chỉ đưa tới đúng dòng đó.
+IC.cart = `<svg ${ICP}><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/><path d="M2.5 3.5h2.7l2.3 11a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.1H6.1"/></svg>`;
+Object.assign(TX, {
+  lkDatMua: ['Đặt mua linh kiện này', '请购此零件'], lkDatMuaCo: ['Đã trong phiếu đặt mua · sửa số lượng', '已在请购单中 · 修改数量'],
+  lkDatMuaBo: ['Thay đổi linh kiện chưa lưu sẽ bỏ qua. Vẫn sang phiếu đặt mua?', '零件的修改尚未保存，将被放弃。仍要转到请购单吗？'],
+  lkDatMuaThem: ['Đã thêm vào phiếu — ghi số lượng cần đặt', '已加入请购单——请填写请购数量'],
+  lkDatMuaDaCo: ['Đã có trong phiếu — sửa số lượng nếu cần', '已在请购单中——如需可修改数量'],
+  dmGhiSLPh: ['Ghi số…', '填写…']
+});
+function dmDongLK(chuMa, x) {
+  const k = x.maKho ? khoGet(x.maKho) : null;
+  if (k) return { ma: k.ma, sl: '', gc: '', may: chuMa };
+  return { ma: '', ten: x.ten || '', tenZh: '', tuDich: false, qc: x.quyCach || '', dv: dvTxt(x.dv || ''), sl: '', gc: '', may: chuMa };
+}
+const dmViTri = (d, r) => d.ds.findIndex((y) => dmKhoa(y) === dmKhoa(r));
+const dmSLTrong = (r) => !(parseSo(r.sl) > 0);
+function lkDatMuaNut(chuMa, x) {
+  const co = dmViTri(dmLay(), dmDongLK(chuMa, x)) >= 0;
+  return `<button type="button" class="btn${co ? ' ghost' : ''}" data-act="lkDatMua" data-ma="${esc(chuMa)}" data-id="${esc(x.id || '')}">${IC.cart} ${t(co ? 'lkDatMuaCo' : 'lkDatMua')}</button>`;
+}
+// Giá trị các ô của hộp sửa nhanh linh kiện, để biết người dùng đã sửa mà chưa lưu
+const lsGiaTri = (r) => ['#lsTen', '#lsQc', '#lsMa', '#lsSl', '#lsLoai'].map((s) => { const e = $(s, r); return e ? e.value.trim() : ''; }).join('\u0001');
+Object.assign(ACT, {
+  lkDatMua: (el) => {
+    const ma = el.dataset.ma, chu = S.V.chByMa[ma] || S.V.byMa[ma], x = chu && lkOf(chu).find((k) => k.id === el.dataset.id);
+    if (!x) return;
+    // Kho chưa tải xong thì chưa biết mã ERP có trong kho không: chờ, tránh ghi nhầm thành hàng chưa có mã
+    if (x.maKho && !S.kho.ds.length && S.khoLoading) { toast(t('khoChoTai')); return; }
+    if ($('#lsTen') && S.f.ls && S.f.ls.goc !== undefined && lsGiaTri() !== S.f.ls.goc && !confirm(tp('lkDatMuaBo'))) return;
+    const d = dmLay(), r = dmDongLK(ma, x);
+    let i = dmViTri(d, r);
+    const moi = i < 0;
+    if (moi) { d.ds.push(r); i = d.ds.length - 1; dmLuu(d); }
+    closeSheet();
+    go('datMua', { ghiSL: i });
+    toast(t(moi ? 'lkDatMuaThem' : 'lkDatMuaDaCo'));
   }
 });
 // Excel phiếu đề nghị mua hàng: logo, người lập, bộ phận, bảng hàng, chữ ký

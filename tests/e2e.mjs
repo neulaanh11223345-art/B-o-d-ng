@@ -4353,6 +4353,69 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
 }
 ok('Bản 2.84 – 2.86: kế hoạch sản xuất theo ca — đọc sheet 当天, Chọn ca (chạy / dừng), xác nhận một ca đang chạy, Thay đổi mã theo 3 ca, khí nén cần mở bao nhiêu máy, nhập lại giữ xác nhận; màn chính một ô Sản xuất, ô chức năng theo quyền; việc đổi mã tự đóng, lịch sử ca, hồ sơ chuyền có kế hoạch, sửa chữa chuyền đang chạy chọn Gấp');
 
+// 77. Đặt mua từ linh kiện của chuyền (v2.87): bấm linh kiện → nút Đặt mua → sang phiếu mua hàng, linh kiện đã vào phiếu
+// chưa có số lượng, con trỏ đứng ở ô số lượng chờ ghi. Bấm lại cùng linh kiện không thêm trùng; linh kiện chưa có mã ERP
+// (mã tự đặt APP-…) vẫn đặt được; hộp sửa đang có thay đổi chưa lưu thì hỏi trước; màn máy cũng có nút này.
+await page.evaluate(async () => {
+  while (S.stack.length > 1) back();
+  await S.khoLoading;
+  mergeResult(await api('saveLists', { ma: 'VKY01', linhKien: [
+    { ten: 'Vòng bi', quyCach: '6306ZZCM', sl: 1, maKho: '605010001' }, { ten: 'Dây curoa', quyCach: 'TEST-A42', sl: 2, dv: 'sợi' }] }));
+  rebuild(); dmLuu({ ds: [], boPhan: '' });
+  S.f.mo = { 'lkch:VKY01': true, 'lkl:VKY01:vongBi': true, 'lkl:VKY01:khac': true }; go('chuyen', { ma: 'VKY01' });
+}); await wait(800);
+await page.locator('.lkch .row', { hasText: '6306ZZCM' }).first().click(); await wait(600);
+assert.match(await text('[data-act="lkDatMua"]'), /Đặt mua linh kiện này/, 'hộp linh kiện có nút Đặt mua');
+await shot('77a-bam-linh-kien-dat-mua');
+await page.click('[data-act="lkDatMua"]'); await wait(800);
+const dm77 = await page.evaluate(() => ({ v: topV().v, ds: dmLay().ds, foc: (document.activeElement || {}).dataset ? document.activeElement.dataset.dmsl : '',
+  moi: document.querySelectorAll('.dmrow.dmmoi').length, cho: document.querySelectorAll('.inp.canghi').length, sheet: !!document.querySelector('#sheetBg') }));
+assert.deepEqual(dm77, { v: 'datMua', ds: [{ ma: '605010001', sl: '', gc: '', may: 'VKY01' }], foc: '0', moi: 1, cho: 1, sheet: false },
+  'sang phiếu: linh kiện có mã ERP vào phiếu, chưa có số lượng, dùng cho chuyền VKY01, con trỏ ở ô số lượng');
+await shot('77b-phieu-cho-ghi-so-luong');
+await page.keyboard.type('4'); await wait(300);
+assert.deepEqual(await page.evaluate(() => [dmLay().ds[0].sl, document.querySelectorAll('.inp.canghi').length]), ['4', 0], 'gõ số lượng là lưu vào phiếu, hết tô ô trống');
+await page.evaluate(() => back()); await wait(600);
+await page.locator('.lkch .row', { hasText: 'TEST-A42' }).first().click(); await wait(600);
+await page.click('[data-act="lkDatMua"]'); await wait(800);
+const dm77b = await page.evaluate(() => ({ n: dmLay().ds.length, r: dmLay().ds[1], foc: document.activeElement.dataset.dmsl }));
+assert.equal(dm77b.n, 2);
+assert.ok(/^APP-/.test(dm77b.r.ma) && dm77b.r.sl === '' && dm77b.foc === '1', 'linh kiện chưa có mã ERP (mã APP-…) cũng vào phiếu, chờ ghi số lượng: ' + JSON.stringify(dm77b));
+await page.click('[data-act="dmLuuPhieu"]'); await wait(400);
+assert.match(await text('#dmErr'), /Dây curoa/, 'chưa ghi số lượng thì không lưu phiếu được, báo đúng tên hàng');
+assert.equal(await page.evaluate(() => S.base.datMua.filter((x) => (x.ds || []).some((r) => r.qc === 'TEST-A42')).length), 0, 'phiếu chưa được lưu');
+// Bấm lại linh kiện đã có trong phiếu: không thêm trùng, đưa tới đúng dòng
+await page.evaluate(() => back()); await wait(600);
+await page.locator('.lkch .row', { hasText: '6306ZZCM' }).first().click(); await wait(600);
+assert.match(await text('[data-act="lkDatMua"]'), /Đã trong phiếu đặt mua/, 'nút đổi thành "Đã trong phiếu"');
+await page.click('[data-act="lkDatMua"]'); await wait(800);
+assert.deepEqual(await page.evaluate(() => [dmLay().ds.length, document.activeElement.dataset.dmsl, document.activeElement.value]), [2, '0', '4'], 'không thêm trùng, con trỏ ở dòng cũ');
+// Hộp sửa đang có thay đổi chưa lưu: hỏi trước khi sang phiếu; chọn ở lại thì vẫn ở hộp sửa
+await page.evaluate(() => back()); await wait(600);
+await page.locator('.lkch .row', { hasText: 'TEST-A42' }).first().click(); await wait(600);
+await page.fill('#lsTen', 'Dây curoa răng');
+let hoi77 = '';
+page.once('dialog', (dg) => { hoi77 = dg.message(); dg.dismiss(); });
+await page.click('[data-act="lkDatMua"]'); await wait(500);
+assert.match(hoi77, /chưa lưu/, 'hỏi trước khi bỏ thay đổi chưa lưu');
+assert.deepEqual(await page.evaluate(() => [topV().v, !!document.querySelector('#sheetBg')]), ['chuyen', true], 'chọn ở lại: vẫn ở hộp sửa');
+await page.evaluate(() => closeSheet());
+// Màn máy (tab Linh kiện): bấm linh kiện cũng có nút Đặt mua, "Dùng cho máy" là máy đó
+const may77 = await page.evaluate(() => {
+  for (const m of S.V.may.filter((x) => x.hoatDong)) {
+    const k = lkOf(m).find((y) => y.id && dmViTri(dmLay(), dmDongLK(m.ma, y)) < 0);
+    if (k) return { ma: m.ma, id: k.id };
+  }
+  return null;
+});
+assert.ok(may77, 'có máy có linh kiện trong dữ liệu mẫu');
+await page.evaluate((o) => { while (S.stack.length > 1) back(); go('may', { ma: o.ma, tab: 'lk' }); }, may77); await wait(700);
+await page.click(`.lkrow[data-id="${may77.id}"]`); await wait(600);
+await page.click('[data-act="lkDatMua"]'); await wait(800);
+assert.deepEqual(await page.evaluate(() => [topV().v, dmLay().ds.length, dmLay().ds[2].may, document.activeElement.dataset.dmsl]), ['datMua', 3, may77.ma, '2'], 'đặt mua từ màn máy');
+await page.evaluate(() => { dmLuu({ ds: [], boPhan: '' }); while (S.stack.length > 1) back(); }); await wait(300);
+ok('Bản 2.87: bấm linh kiện của chuyền / máy → Đặt mua → sang phiếu mua hàng, linh kiện đã vào phiếu, con trỏ chờ ghi số lượng; không thêm trùng; hỏi trước khi bỏ thay đổi chưa lưu');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);

@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.86.1
+# Credible Việt Nam CMMS · 设备管理 — v2.87.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,21 +11,21 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.86.1.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.87.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.86.1.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.86.1.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.87.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.87.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
-| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0…), giữ lại để đối chiếu hoặc quay lại khi cần |
-| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.85.0) |
+| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0, v2.86.1…), giữ lại để đối chiếu hoặc quay lại khi cần |
+| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.86.0) |
 
 > Chỉ sửa trong `src/`, rồi chạy `node tools/build.mjs`. Không sửa trực tiếp các file đã tạo.
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.86.1.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.87.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.86.1.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.87.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -60,7 +60,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.86.1.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.87.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -98,6 +98,22 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.87.0: đặt mua ngay từ linh kiện của chuyền
+
+Ở hồ sơ chuyền → **Linh kiện của chuyền 产线零件**, bấm một linh kiện: hộp linh kiện có nút **Đặt mua linh kiện này 请购此零件** (biểu tượng giỏ hàng) ở trên cùng. Bấm nút thì:
+- App sang **Phiếu đề nghị mua hàng**. Linh kiện đã nằm trong phiếu đang soạn, **ô số lượng để trống, viền cam, con trỏ đứng sẵn**: chỉ cần gõ số lượng. Gõ đến đâu lưu đến đó (phiếu đang soạn lưu trên máy này).
+- Linh kiện có mã ERP thành *hàng có mã* (kèm tồn kho, tồn an toàn). Linh kiện chưa có mã ERP (mã tự đặt APP-…) vẫn đặt được, Excel ghi *Chưa có mã ERP*. Ô **Dùng cho máy** điền sẵn chuyền hoặc máy của linh kiện.
+- Linh kiện đã có trong phiếu đang soạn thì nút đổi thành **Đã trong phiếu đặt mua · sửa số lượng**. Bấm vào chỉ đưa tới đúng dòng đó, không thêm trùng.
+- Linh kiện đã đặt ở phiếu trước mà chưa về thì hộp linh kiện nhắc ngay dưới nút (ngày đặt, số phiếu, số lượng), tránh đặt hai lần.
+- Đang sửa tên / quy cách / mã ERP trong hộp mà chưa lưu thì app hỏi trước khi sang phiếu.
+- Chưa ghi số lượng thì chưa lưu / xuất phiếu được; app báo đúng tên hàng còn thiếu số lượng.
+- Màn **Thiết bị → một máy → tab Linh kiện**: bấm một linh kiện cũng có nút này.
+- Nút chỉ có với tài khoản lập được phiếu đặt mua (Quản lý, Quản trị).
+
+Nâng cấp:
+1. Đăng lại `app-v2.87.0.html` (hoặc thư mục `docs/`).
+2. `Code.gs-v2.87.0.txt` chỉ đổi số phiên bản so với 2.86.1: dán lại hay không đều được.
+
 ## Điểm mới của v2.86.1: rà soát toàn app, sửa lỗi giao diện, sắp xếp repo
 
 **Rà soát:** chạy bản xem thử qua mọi màn tới được từ thanh dưới, menu và các ô, bấm từng nút mở màn / mở hộp, với ba vai trò: Quản trị (điện thoại), Quản lý (máy tính, màn rộng), Kỹ thuật (điện thoại). Quản trị: 84 màn, 481 nút / hộp; Quản lý: 73 màn, 481 nút / hộp; Kỹ thuật: 35 màn, 182 nút / hộp. Không có lỗi JavaScript.
@@ -115,49 +131,11 @@ Nâng cấp:
 2. `Code.gs-v2.86.1.txt` chỉ đổi số phiên bản so với 2.86.0: dán lại hay không đều được.
 3. App Ghi chú & Tài liệu nên dùng bản 1.22.1.
 
-## Điểm mới của v2.86.0: Sản xuất nối với bảo dưỡng, sửa chữa, nhận định, máy nén khí, điện
-
-Bản này làm theo bản rà soát toàn app sau khi đã có dữ liệu ca sản xuất: bỏ phần thừa, thêm phần còn thiếu, và nối kế hoạch ca vào các mục trước đây chạy riêng.
-
-### Gọn lại (bỏ phần thừa)
-- **Màn chính** không còn các danh sách máy quá hạn / hôm nay / sắp tới và việc xong hôm nay — xem ở mục Bảo dưỡng. Màn chính còn các ô và mục **Việc cần làm**.
-- **Gộp ô:** *Điện · Nước* thành một ô; *Tăng ca* và *Lịch trực* gộp vào ô **Nhân sự 人事**.
-- **Menu Thêm** có nhóm **Sản xuất** (Sản xuất, Sản phẩm, Máy nén khí đứng cạnh nhau).
-- Ô *Chuyền sản xuất* đổi tên thành **Chạy / dừng** cho đúng việc nó làm.
-- **Máy nén khí** lấy chuyền chạy từ kế hoạch ca (tính từng ca trong tuần, lấy ca cần nhiều khí nhất). Tuần chưa có kế hoạch thì vẫn tích tay như trước.
-- **Phân ca trực** dùng chung giờ ca của mục Sản xuất (mặc định 07:30 / 19:30), không còn giờ riêng.
-- **Hồ sơ chuyền:** sản phẩm đang chạy khác kế hoạch ca thì hiện nhãn **Khác kế hoạch ca** kèm sản phẩm theo kế hoạch.
-
-### Thêm phần còn thiếu
-- **Lịch sử ca 班次记录** (ô mới ở màn Sản xuất): xem lại mọi ca đã nhập theo tháng — chuyền chạy / dừng, sản lượng kế hoạch (vạn), chuyền đổi mã, đã xác nhận chưa. Bảng `KeHoachCa` vốn không xoá dòng nào nên tra lại được cả các ca cũ; app vẫn chỉ tải 7 ngày gần nhất nên không chậm đi.
-- **Việc cần làm** trên màn chính có thêm việc sản xuất: ca này chưa xác nhận, đổi mã chưa xong, thiếu khí nén, ca ngày / ca đêm chưa có kế hoạch, máy nén khí quá / sắp đến giờ bảo dưỡng.
-- **Tin nhắc hằng ngày** (Telegram / WeCom / email) có phần **🏭 Sản xuất hôm nay**: số chuyền chạy / tổng của từng ca, số lần đổi mã, số máy nén khí cần mở (thiếu thì báo), máy nén khí đến giờ bảo dưỡng. Tin gửi vào nhóm chat nên **chỉ có số đếm, không có mã, tên sản phẩm**. Tắt được ở Cá nhân → Quản trị → Báo tin.
-- **Đổi mã ghi lại ai đổi, lúc nào, mất bao lâu:** thẻ đổi mã đã xong ghi *Đổi xong 02/12 20:00 · người bấm*.
-- **Hồ sơ chuyền** có thẻ **Kế hoạch 3 ca** (ca đang làm, ca tới, ca sau: chạy / dừng, sản phẩm nếu có quyền xem) và nút *Lịch sử ca của chuyền*.
-
-### Nối các phần trước đây rời nhau
-- **Đổi mã → công việc:** ở Thay đổi mã có nút **Giao việc đổi mã** (người có quyền giao việc). Tên việc chỉ có chuyền và ca (vd *Đổi mã chuyền VKY23 — Ca ngày 03/12*), không có sản phẩm; mỗi lần đổi chỉ có một việc. Bấm **Đã đổi xong** thì việc tự đóng, ghi giờ xong và số phút đổi. Loại việc mới **Đổi mã 换料**.
-- **Bảo dưỡng và phân công ưu tiên chuyền dừng:** máy thuộc chuyền dừng ca này / ca tới có nhãn *Chuyền dừng — nên làm* và được xếp lên trước ở lịch bảo dưỡng và lúc chọn máy cho bảng phân công.
-- **Sửa chữa gắn với ca:** ghi sửa chữa cho chuyền đang chạy ca này thì app tự chọn mức **Gấp** (đổi được). Xem việc thì thấy *Lúc báo: ca nào, chuyền chạy hay dừng* (và sản phẩm đang chạy, nếu có quyền xem).
-- **Nhận định chuyền** tính theo ca chạy thật: sự cố tăng vì chạy nhiều ca hơn hay tính theo ca cũng tăng; sự cố dồn vào ca đổi mã và ca ngay sau; sự cố nhiều khi chạy một sản phẩm (chỉ người xem được sản phẩm). Phần **đo tủ điện** trong Nhận định bỏ qua số đo lúc chuyền dừng khi so sánh.
-- **Chọn ca** hiện **người trực ca** của nhóm Sản xuất (lấy từ Phân ca trực) và số điện thoại.
-- **Điện:** ô sản lượng tháng gợi ý tổng sản lượng theo kế hoạch ca của tháng, bấm *Dùng số này* để điền.
-
-### Dùng chung danh mục sản phẩm với app Ghi chú & Tài liệu
-App Ghi chú & Tài liệu bản **1.22.0** (đã nối app này) khớp sản phẩm theo tên và chuyền: sản phẩm thêm ở app nào cũng tự có ở app kia khi đổi sản phẩm đang chạy, và có nút **Đồng bộ danh mục sản phẩm** để thêm một lượt mọi sản phẩm còn thiếu ở cả hai bên. Chỉ thêm tên + chuyền, không sửa, không xoá; thông số, ảnh vẫn nhập ở app của nó.
-
-### Máy chủ
-- Thao tác mới `shiftHistory` (cần quyền *Xem sản xuất*, tối đa 400 ngày mỗi lần hỏi, tên sản phẩm chỉ gửi cho người có quyền xem sản phẩm).
-- `saveTask` nhận khoá việc đổi mã (`DM|ngày|ca|chuyền|mã băm` — không chứa mã sản phẩm), giao lại cùng lần đổi thì trả việc đã có; `setLineProduct` nhận `dm` để đóng việc đó.
-- Tải dữ liệu chỉ đọc đoạn bảng `KeHoachCa` của 7 ngày gần nhất (đọc cột ngày trước), nên bảng dài ra theo thời gian cũng không chậm.
-
-Nâng cấp: dán **Code.gs mới** rồi triển khai lại, và đăng lại app. Không cần thêm cột hay bảng. App mới với máy chủ cũ vẫn chạy; Lịch sử ca và việc đổi mã báo cần máy chủ 2.86.0.
-
 ---
 
 ## Các bản trước
 
-Điểm mới của các bản v2.0.0 → v2.85.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
+Điểm mới của các bản v2.0.0 → v2.86.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
 
 ## Đối chiếu checklist nghiệm thu
 
@@ -200,5 +178,5 @@ Nâng cấp: dán **Code.gs mới** rồi triển khai lại, và đăng lại a
 ```bash
 node tools/build.mjs                    # tạo lại các file từ src/
 npm test                                # 113 bài kiểm thử máy chủ (chạy Code.gs với Apps Script giả lập)
-node tests/e2e.mjs                      # 76 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
+node tests/e2e.mjs                      # 77 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
 ```
