@@ -3243,8 +3243,79 @@ test('giờ bắt đầu ca (v2.84): mặc định 07:30 / 19:30, Quản lý s�
   err(b.call('khGioCa', { caNgayTu: '08:00', caDemTu: '20:00' }, kt), 'KHONG_QUYEN');
   err(b.call('khGioCa', { caNgayTu: '20:00', caDemTu: '08:00' }, ql), 'GIO_SAI');
   err(b.call('khGioCa', { caNgayTu: '25:00', caDemTu: '20:00' }, ql), 'GIO_SAI');
-  assert.deepEqual(ok(b.call('khGioCa', { caNgayTu: '8:00', caDemTu: '20:00' }, ql)).caiDat, { caNgayTu: '08:00', caDemTu: '20:00' });
+  assert.deepEqual(ok(b.call('khGioCa', { caNgayTu: '8:00', caDemTu: '20:00' }, ql)).caiDat, { caNgayTu: '08:00', caDemTu: '20:00', caTuDongTat: false });
   assert.equal(ok(b.call('data', {}, kt)).caiDat.caNgayTu, '08:00');
+});
+
+// ===== v2.88: ca tự đổi theo giờ =====
+test('tự đổi ca (v2.88): đến giờ bắt đầu ca thì ca có kế hoạch thành ca đang chạy, sản phẩm chuyền theo đầu ca; chuyền không khớp để chọn tay; ca xác nhận sớm không bị đổi ngược; tắt được', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-20T05:00:00Z' });   // 12:00 ngày 20/12
+  const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
+  const sp1 = ok(b.call('saveProduct', { ma: 'TEST-TD-A100', chuyen: 'VKY01' }, ql)).sanPham;
+  const sp2 = ok(b.call('saveProduct', { ma: 'TEST-TD-B200', chuyen: 'VKY02' }, ql)).sanPham;
+  ok(b.call('khMap', { ma: 'TD9', sanPham: 'TEST-TD-B200' }, ql));
+  const lich = () => b.ctx.ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'tuDongDoiCaLich');
+  const kh = (id) => ok(b.call('data', {}, ql)).keHoach.find((x) => x.id === id);
+  const sp = () => Object.fromEntries(ok(b.call('data', {}, ql)).chuyen.map((c) => [c.ma, c.spDang]));
+  const truoc = sp();
+  ok(b.call('khImport', { tep: 'TEST-tu-doi.xlsx', ca: [
+    { ngay: '2026-12-20', dem: true, nhan: 'CA ĐÊM', theo: {
+      VKY01: [{ ma: 'TD1', ten: 'td-a100 ', sl: 10 }, { ma: 'TD2', ten: 'TEST-TD-B200', vang: true }],   // mã tô vàng là đổi trong ca
+      VKY02: [{ ma: 'TD9', ten: 'TEST tên khác' }],                                                    // mã đã chọn tay trước đây
+      VKY03: [{ ma: 'TD5', ten: 'TEST-KHONG-CO' }] } },                                                // không khớp được
+    { ngay: '2026-12-21', dem: false, nhan: 'CA NGÀY', theo: { VKY01: [{ ma: 'TD2', ten: 'TEST-TD-B200' }] } },
+    { ngay: '2026-12-21', dem: true, nhan: 'CA ĐÊM', theo: { VKY02: [{ ma: 'TD1', ten: 'TEST-TD-A100' }] } }
+  ] }, ql));
+  assert.deepEqual([lich().length, lich()[0].min], [1, 5], 'nhập kế hoạch thì đặt lịch 5 phút một lần (một lịch)');
+  // Chưa tới giờ ca đêm: không đổi
+  b.setNow('2026-12-20T12:29:00Z');
+  assert.equal(kh('2026-12-20|dem').dangChay, false, '19:29 chưa đổi');
+  // 19:31: lần tải dữ liệu đầu tiên (ai cũng được) đổi ca
+  b.setNow('2026-12-20T12:31:00Z');
+  const dk = ok(b.call('data', {}, kt)).keHoach.find((x) => x.id === '2026-12-20|dem');
+  assert.deepEqual([dk.dangChay, dk.xacNhan.tuDong, dk.xacNhan.ds, dk.xacNhan.thieu], [true, 1, [], ['VKY03']], 'người không xem được sản phẩm: biết ca đã tự đổi, không lộ tên');
+  const x = kh('2026-12-20|dem');
+  assert.deepEqual(ok(b.call('data', {}, ql)).keHoach.filter((o) => o.dangChay).map((o) => o.id), ['2026-12-20|dem'], 'chỉ một ca đang chạy');
+  assert.equal(x.xacNhan.nguoi, 'Tự động · 自动');
+  assert.match(x.xacNhan.luc, /^2026-12-20 19:31/);
+  assert.deepEqual(x.xacNhan.ds, [{ m: 'VKY01', ten: 'TEST-TD-A100' }, { m: 'VKY02', ten: 'TEST-TD-B200' }, { m: 'VKY03', ten: 'TEST-KHONG-CO' }]);
+  let now = sp();
+  assert.deepEqual([now.VKY01, now.VKY02, now.VKY03, now.VKY04], [sp1.id, sp2.id, truoc.VKY03, truoc.VKY04], 'đầu ca theo kế hoạch; chuyền không khớp / dừng giữ nguyên');
+  assert.match(ok(b.call('data', {}, ql)).chuyen.find((c) => c.ma === 'VKY01').spTu, /^2026-12-20 19:31.*Tự động/);
+  // Trong ca: Quản lý chọn tay chuyền chưa khớp → không bị đổi lại
+  ok(b.call('khConfirm', { id: '2026-12-20|dem', doi: [{ m: 'VKY03', spId: sp2.id }], ds: [{ m: 'VKY03', ten: 'TEST-TD-B200' }] }, ql));
+  b.ctx.CacheService.getScriptCache().__clear();
+  b.setNow('2026-12-20T13:00:00Z');
+  assert.equal(kh('2026-12-20|dem').xacNhan.tuDong, undefined, 'xác nhận tay thay cho tự đổi');
+  assert.equal(sp().VKY03, sp2.id);
+  // Xác nhận sớm ca ngày mai lúc 07:00 → lịch chạy lúc 07:10 (giờ vẫn là ca đêm) không đổi ngược lại
+  b.setNow('2026-12-21T00:00:00Z');
+  ok(b.call('khConfirm', { id: '2026-12-21|ngay', doi: [{ m: 'VKY01', spId: sp2.id }], ds: [] }, ql));
+  b.setNow('2026-12-21T00:10:00Z');
+  b.ctx.tuDongDoiCaLich();
+  assert.equal(kh('2026-12-21|ngay').dangChay, true, 'ca xác nhận sớm vẫn chạy');
+  b.setNow('2026-12-21T00:40:00Z');
+  b.ctx.tuDongDoiCaLich();
+  assert.equal(kh('2026-12-21|ngay').xacNhan.tuDong, undefined, 'đã chạy thì không tự đổi lại');
+  // Tắt tự đổi: ca chỉ đổi khi bấm xác nhận; bỏ lịch
+  const gio = ok(b.call('khGioCa', { caNgayTu: '07:30', caDemTu: '20:00', tuDong: false }, ql)).caiDat;
+  assert.deepEqual(gio, { caNgayTu: '07:30', caDemTu: '20:00', caTuDongTat: true });
+  assert.equal(lich().length, 0, 'tắt thì bỏ lịch');
+  assert.equal(ok(b.call('data', {}, kt)).caiDat.caTuDongTat, true);
+  b.setNow('2026-12-21T13:05:00Z');
+  b.ctx.tuDongDoiCaLich();
+  assert.equal(kh('2026-12-21|dem').dangChay, false, 'tắt thì không tự đổi');
+  // Bật lại, giờ ca đêm 20:00: 19:35 chưa đổi, 20:01 lịch chạy (không ai mở app) thì đổi
+  ok(b.call('khGioCa', { caNgayTu: '07:30', caDemTu: '20:00', tuDong: true }, ql));
+  assert.equal(lich().length, 1, 'bật lại thì đặt lịch');
+  b.setNow('2026-12-21T12:35:00Z');
+  b.ctx.tuDongDoiCaLich();
+  assert.equal(kh('2026-12-21|dem').dangChay, false, 'theo giờ ca đã sửa');
+  b.setNow('2026-12-21T13:01:00Z');
+  b.ctx.tuDongDoiCaLich();
+  assert.equal(kh('2026-12-21|dem').dangChay, true);
+  assert.equal(sp().VKY02, sp1.id, 'trùng tên ở danh mục hơn gần đúng trong chuyền');
+  assert.equal(ok(b.call('khGioCa', { caNgayTu: '07:30', caDemTu: '19:30' }, ql)).caiDat.caTuDongTat, false, 'không gửi tuDong thì giữ như cũ');
 });
 
 // ===== v2.85: phân quyền mục Sản xuất =====

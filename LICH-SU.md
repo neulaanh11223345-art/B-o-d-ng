@@ -1,8 +1,25 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.86.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.86.1, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.86.1: rà soát toàn app, sửa lỗi giao diện, sắp xếp repo
+
+**Rà soát:** chạy bản xem thử qua mọi màn tới được từ thanh dưới, menu và các ô, bấm từng nút mở màn / mở hộp, với ba vai trò: Quản trị (điện thoại), Quản lý (máy tính, màn rộng), Kỹ thuật (điện thoại). Quản trị: 84 màn, 481 nút / hộp; Quản lý: 73 màn, 481 nút / hộp; Kỹ thuật: 35 màn, 182 nút / hộp. Không có lỗi JavaScript.
+
+**Sửa lỗi**
+- **Đề nghị bảo dưỡng** bị tràn ngang trên điện thoại: nút lý do *Đến hạn bảo dưỡng định kỳ (theo giờ chạy)* dài hơn màn hình nên đẩy cả trang rộng ra, phải kéo ngang mới thấy hết. Nay nút chọn nào dài hơn màn hình thì tự xuống dòng (áp dụng cho mọi nhóm nút chọn trong app).
+- Thanh bên trên máy tính: tiêu đề nhóm *Việc hằng ngày 日常工作* bị ngắt giữa chữ Trung (日常工 / 作). Nay chữ Trung xuống dòng nguyên cụm.
+
+**Sắp xếp repo**
+- Thư mục gốc chỉ giữ bản mới nhất (`app-`, `demo-`, `Code.gs-v2.86.1`). Các bản trước chuyển vào `ban-cu/`. Từ nay `node tools/build.mjs` tự chuyển bản cũ vào đó.
+- Điểm mới của các bản v2.0.0 → v2.85.0 chuyển sang [`LICH-SU.md`](LICH-SU.md). README chỉ giữ cách cài, cách dùng và hai bản mới nhất. Sửa số bài kiểm thử đã cũ ở mục Kiểm thử.
+
+Nâng cấp:
+1. Đăng lại `app-v2.86.1.html` (hoặc thư mục `docs/`).
+2. `Code.gs-v2.86.1.txt` chỉ đổi số phiên bản so với 2.86.0: dán lại hay không đều được.
+3. App Ghi chú & Tài liệu nên dùng bản 1.22.1.
 
 ## Điểm mới của v2.86.0: Sản xuất nối với bảo dưỡng, sửa chữa, nhận định, máy nén khí, điện
 

@@ -302,10 +302,10 @@ var ScriptApp = (function () {
   function builder(fn) {
     var t = { fn: fn, hour: null, tz: null };
     var b = {
-      timeBased: function () { return b; }, everyDays: function () { return b; },
+      timeBased: function () { return b; }, everyDays: function () { return b; }, everyMinutes: function (n) { t.min = n; return b; },
       atHour: function (h) { t.hour = h; return b; }, nearMinute: function () { return b; },
       inTimezone: function (z) { t.tz = z; return b; },
-      create: function () { var o = { getHandlerFunction: function () { return fn; }, hour: t.hour, id: Math.random() }; __triggers.push(o); return o; }
+      create: function () { var o = { getHandlerFunction: function () { return fn; }, hour: t.hour, min: t.min, id: Math.random() }; __triggers.push(o); return o; }
     };
     return b;
   }

@@ -4218,6 +4218,9 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await sh76('76a-nhap-ke-hoach');
   // Chọn ca: 3 nút từ ca đang làm (20:00 → ca đêm 02/12)
   await pg.click('#khBao [data-v="sxCa"]'); await w(700);
+  // v2.88: lúc đăng nhập (20:00) máy chủ đã tự đổi sang ca đêm 02/12 nên Chọn ca mở sẵn ca kế tiếp; chọn lại ca đêm để xác nhận tay
+  assert.equal(await pg.evaluate(() => (khCaDang() || {}).id), '2026-12-02|dem', 'ca đêm đã tự đổi lúc tải dữ liệu');
+  await pg.click('#khCaBtns [data-k="0"]'); await w(400);
   const ca = await pg.evaluate(() => [...document.querySelectorAll('#khCaBtns button')].map((b) => b.innerText.replace(/\s+/g, ' ')));
   assert.match(ca[0], /Đêm nay .*Ca đêm 02\/12.*2 chạy/, 'Đêm nay · Ca đêm 02/12 (2 chạy)');
   assert.match(ca[1], /Ngày mai .*Ca ngày 03\/12.*3 chạy/, 'Ngày mai · Ca ngày 03/12 (3 chạy)');
@@ -4415,6 +4418,64 @@ await page.click('[data-act="lkDatMua"]'); await wait(800);
 assert.deepEqual(await page.evaluate(() => [topV().v, dmLay().ds.length, dmLay().ds[2].may, document.activeElement.dataset.dmsl]), ['datMua', 3, may77.ma, '2'], 'đặt mua từ màn máy');
 await page.evaluate(() => { dmLuu({ ds: [], boPhan: '' }); while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.87: bấm linh kiện của chuyền / máy → Đặt mua → sang phiếu mua hàng, linh kiện đã vào phiếu, con trỏ chờ ghi số lượng; không thêm trùng; hỏi trước khi bỏ thay đổi chưa lưu');
+
+// 78. Ca tự đổi đúng giờ (v2.88): 19:29 ca ngày đang chạy, Chọn ca báo "Đến 19:30 app tự đổi"; qua 19:30 đồng hồ ca của app tự tải lại,
+//     máy chủ đổi ca đêm thành ca đang chạy và sản phẩm chuyền theo đầu ca — không ai bấm. Tắt được trong giờ ca.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'Asia/Ho_Chi_Minh' });
+  await ctx.clock.setFixedTime(new Date('2026-12-02T12:29:00Z'));
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror78: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console78: ' + m.text()); });
+  const w = (ms) => pg.waitForTimeout(ms || 350);
+  const sh78 = async (n) => { if (SHOTS) { await w(250); await pg.screenshot({ path: join(SHOTS, n + '.png'), fullPage: true }); } };
+  await pg.goto(URL_DEMO); await w(600);
+  await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV002');
+  for (const k of '222222') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await w(600);
+  // 19:29: ca ngày đang chạy; đổi tay VKY03 sang sản phẩm khác để thấy ca đêm đổi lại theo kế hoạch
+  const t0 = await pg.evaluate(async () => {
+    const sp = spDS().find((x) => x.ma === 'TEST-A100');
+    mergeResult(await api('setLineProduct', { ma: 'VKY03', spId: sp.id })); rebuild();
+    return { dang: khCaDang().id, vky03: chSpDang(S.V.chByMa.VKY03).ma, td: khTuDong() };
+  });
+  assert.deepEqual(t0, { dang: '2026-12-02|ngay', vky03: 'TEST-A100', td: true });
+  await pg.evaluate(() => { khDongHo(); go('sxCa'); }); await w(600);
+  assert.equal(await pg.evaluate(() => khKhoa(khBaCa()[topV().p.k])), '2026-12-02|dem', 'Chọn ca mở sẵn ca đêm (ca kế tiếp)');
+  assert.match(await pg.textContent('#khTuDoi'), /Đến 19:30 02\/12 app tự đổi sang ca này.*Muốn đổi sớm thì bấm nút dưới/, 'báo giờ sẽ tự đổi');
+  await sh78('78a-cho-tu-doi-ca');
+  // 19:30:05: đồng hồ ca thấy sang ca mới → vẽ lại; 19:30:20: tải lại dữ liệu → máy chủ tự đổi ca
+  await ctx.clock.setFixedTime(new Date('2026-12-02T12:30:05Z'));
+  await pg.evaluate(() => khDongHo()); await w(300);
+  assert.equal(await pg.evaluate(() => [khKhoa(khBaCa()[0]), khCaDang().id].join()), '2026-12-02|dem,2026-12-02|ngay', 'sang giờ ca đêm, máy chủ chưa đổi');
+  assert.equal(await pg.evaluate(() => homeAlerts({ qua: [], nay: [], sap: [] }).some((x) => x.k === 'aSxXN')), false, 'tự đổi thì không nhắc "ca này chưa xác nhận"');
+  assert.match(await pg.textContent('#khTuDoi'), /Đã đến giờ ca này — app tự đổi trong ít phút/, 'Chọn ca vẽ lại theo ca mới');
+  await ctx.clock.setFixedTime(new Date('2026-12-02T12:30:20Z'));
+  await pg.evaluate(() => khDongHo());
+  await pg.waitForFunction(() => khCaDang() && khCaDang().id === '2026-12-02|dem', null, { timeout: 15000 }); await w(600);
+  const t1 = await pg.evaluate(() => ({ xn: khCaDang().xacNhan, vky03: chSpDang(S.V.chByMa.VKY03).ma, tu: S.V.chByMa.VKY03.spTu, v: topV().v, k: topV().p.k }));
+  assert.equal(t1.xn.tuDong, 1, 'máy chủ tự đổi, không ai bấm');
+  assert.match(t1.xn.luc, /^2026-12-02 19:30/);
+  assert.equal(t1.vky03, 'TEST-B-M', 'sản phẩm chuyền đổi theo đầu ca trên kế hoạch');
+  assert.match(t1.tu, /Tự động/);
+  assert.deepEqual([t1.v, t1.k], ['sxCa', 0], 'Chọn ca tự vẽ lại, mở ca đang chạy');
+  assert.match(await pg.textContent('#khTuDoi'), /Ca tự đổi lúc 02\/12 19:30 theo giờ ca/, 'báo ca đã tự đổi lúc nào');
+  assert.match(await pg.textContent('#khCaBtns button.on'), /Đang chạy/);
+  await sh78('78b-da-tu-doi-ca');
+  // Chuyền sản xuất: ghi ca tự đổi lúc nào
+  await pg.evaluate(() => go('sxChuyen')); await w(500);
+  assert.match(await pg.textContent('#chTuDoi'), /Tự đổi lúc 02\/12 19:30/);
+  // Giờ ca: tắt tự đổi → lưu lên máy chủ
+  await pg.evaluate(() => go('khNhap')); await w(500);
+  assert.equal(await pg.isChecked('#khTuDong'), true, 'mặc định bật');
+  await pg.click('#khTuDong'); await pg.click('[data-act="khGioLuu"]'); await w(800);
+  assert.deepEqual(await pg.evaluate(() => [S.base.caiDat.caTuDongTat, khTuDong()]), [true, false], 'tắt tự đổi');
+  await pg.evaluate(() => go('sxCa', { k: 1 })); await w(500);
+  assert.equal(await pg.evaluate(() => !!document.querySelector('#khTuDoi')), false, 'tắt thì không báo giờ tự đổi');
+  assert.ok(await pg.evaluate(() => !!document.querySelector('#khXacNhanBtn')), 'vẫn xác nhận tay được');
+  await ctx.close();
+}
+ok('Bản 2.88: ca tự đổi đúng giờ — qua 19:30 app tự tải lại, máy chủ đổi ca và sản phẩm chuyền theo đầu ca, Chọn ca báo đã tự đổi; tắt được trong giờ ca');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();

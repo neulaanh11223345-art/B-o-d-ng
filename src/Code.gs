@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.87.0';
+var PHIEN_BAN = '2.88.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -254,7 +254,8 @@ var CAI_DAT_MAC_DINH = {
   ],
   gioTCThang: 40,                    // giờ tăng ca tối đa một tháng (Bộ luật Lao động 2019)
   gioTCNam: 200,                     // giờ tăng ca tối đa một năm
-  caNgayTu: '07:30', caDemTu: '19:30'  // giờ bắt đầu ca ngày / ca đêm (kế hoạch sản xuất theo ca)
+  caNgayTu: '07:30', caDemTu: '19:30', // giờ bắt đầu ca ngày / ca đêm (kế hoạch sản xuất theo ca)
+  caTuDongTat: false                   // true = không tự đổi ca theo giờ, chỉ đổi khi bấm xác nhận
 };
 
 var MAU_MAY = [
@@ -369,6 +370,7 @@ function dieuHuong(a, p, req) {
       try { nangCapLanDau(); } catch (e) { console.log('nangCapLanDau: ' + (e && e.message || e)); }
       try { taoViecLap(false); } catch (e) { console.log('taoViecLap: ' + (e && e.message || e)); }
       try { dichBu(8, false); } catch (e) { console.log('dichBu: ' + (e && e.message || e)); }
+      try { tuDongDoiCa(false); } catch (e) { console.log('tuDongDoiCa: ' + (e && e.message || e)); }
       return layDuLieu(u);
     case 'history': return {
       lichSu: docLichSu().filter(function (x) { return x.ngay.slice(0, 4) === String(p.nam); }).map(sachLS),
@@ -774,7 +776,7 @@ function sachKHC(x, xemSp) {
   if (xemSp) { o.theo = theo; o.ghiChu = docJson(x.ghiChu, {}); o.xacNhan = xn; return o; }
   o.theo = {};
   Object.keys(theo).forEach(function (m) { o.theo[m] = (Array.isArray(theo[m]) ? theo[m] : []).map(function () { return {}; }); });
-  o.ghiChu = {}; o.xacNhan = xn ? { luc: xn.luc, nguoi: xn.nguoi, ds: [] } : null;
+  o.ghiChu = {}; o.xacNhan = xn ? { luc: xn.luc, nguoi: xn.nguoi, tuDong: xn.tuDong ? 1 : 0, ds: [], thieu: Array.isArray(xn.thieu) ? xn.thieu : [] } : null;
   return o;
 }
 // Ca gần đây (v2.86): bảng giữ mọi ca (xem Lịch sử ca) nên khi tải dữ liệu không đọc hết cột Theo (nặng) của mọi dòng:
@@ -872,6 +874,9 @@ function nhapKeHoach(u, p, op) {
   if (!bao.length) throw loi('THIEU', 'File kế hoạch không có ca nào có ngày · 计划文件的班次没有日期');
   if (them.length) themNhieu('KeHoachCa', them);
   ghiNhatKy(u, 'NHAP_KE_HOACH', 'KeHoachCa', tep, '', bao.map(function (x) { return x.id; }).join(', '), 'Nhập kế hoạch sản xuất · 导入生产计划');
+  // Kế hoạch mới có thể có ca đang tới giờ: lần tải dữ liệu / lần chạy lịch kế tiếp xem lại ngay
+  CacheService.getScriptCache().remove('CA_TU_DONG');
+  try { if (!docCaiDat().caTuDongTat) datLichDoiCa(); } catch (e) { console.log('datLichDoiCa: ' + (e && e.message || e)); }
   return { keHoach: dsKeHoach(true), khBao: bao };
 }
 // Xác nhận chạy ca: ca này thành ca đang chạy (bỏ cờ ở ca khác), đổi sản phẩm đang chạy của các chuyền đổi,
@@ -904,7 +909,116 @@ function xacNhanCa(u, p) {
   x.dangChay = 1; x.xacNhan = JSON.stringify({ luc: thoiGianStr(), nguoi: catChu(u && u.ten, 60), ds: ds }); x.capNhat = thoiGianStr();
   suaDong('KeHoachCa', x._r, khcThanhDong(x));
   ghiNhatKy(u, 'XAC_NHAN_CA', 'KeHoachCa', id, '', dsCh.length + ' chuyền đổi sản phẩm', 'Xác nhận chạy ca · 确认班次');
+  CacheService.getScriptCache().remove('CA_TU_DONG');
+  try { if (!docCaiDat().caTuDongTat) datLichDoiCa(); } catch (e) { console.log('datLichDoiCa: ' + (e && e.message || e)); }
   return { keHoach: dsKeHoach(true), dsChuyen: dsCh };
+}
+// ===== Tự đổi ca theo giờ (v2.88) =====
+// Đến giờ bắt đầu ca (giờ ca chung, mặc định 07:30 / 19:30) mà ca đó có kế hoạch thì ca đó thành ca đang chạy, không cần ai bấm.
+// Sản phẩm đang chạy của từng chuyền đổi theo sản phẩm đầu ca trên kế hoạch, khớp tên đúng như app làm khi bấm tay:
+// mã đã chọn tay trước đây (KhMa) → trùng tên → đuôi trùng → nhiều chữ / số chung. Chuyền không khớp được thì giữ nguyên
+// sản phẩm, ghi vào danh sách "chưa khớp" để Quản lý chọn tay ở Chọn ca. Chuyền dừng ca này thì không động tới.
+// Chạy theo lịch 5 phút một lần (tuDongDoiCaLich) và mỗi lần có người tải dữ liệu. Ca sau đã được xác nhận sớm thì không đổi ngược lại.
+var CA_TU_DONG = 'Tự động · 自动';
+function caTheoGio(luc, cd) {
+  var d = s(luc).slice(0, 10), hm = s(luc).slice(11, 16), a = cd.caNgayTu || '07:30', b = cd.caDemTu || '19:30';
+  if (hm >= a && hm < b) return { ngay: d, dem: 0 };
+  return { ngay: hm >= b ? d : congNgay(d, -1), dem: 1 };
+}
+// Ca a bắt đầu sau ca b
+function caSau(a, b) { return a.ngay > b.ngay || (a.ngay === b.ngay && Number(a.dem) > Number(b.dem)); }
+function khLineS(m) { m = s(m).toUpperCase(); return /^\d{1,3}$/.test(m) ? 'VKY' + (m.length < 2 ? '0' + m : m) : m; }
+function khChuanS(x) { return s(x).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/NONWING/g, 'NOWING'); }
+function khTokS(x) { return s(x).toUpperCase().replace(/NON?[\s\-_]*WING/g, 'NOWING').match(/[A-Z]+|\d+/g) || []; }
+function duoiS(a, b) { return a.length >= b.length && a.slice(a.length - b.length) === b; }
+function khKhopS(ten, ds) {
+  var k = khChuanS(ten); if (!k || !ds.length) return null;
+  var m = ds.filter(function (x) { return khChuanS(x.ma) === k; }); if (m.length) return m[0];
+  m = ds.filter(function (x) { var c = khChuanS(x.ma); return c.length >= 4 && k.length >= 4 && (duoiS(c, k) || duoiS(k, c)); });
+  if (m.length === 1) return m[0];
+  var tk = [], so;
+  khTokS(ten).forEach(function (a) { if (tk.indexOf(a) < 0) tk.push(a); });
+  so = tk.filter(function (a) { return /^\d+$/.test(a); });
+  var sc = ds.map(function (x) {
+    var tx = {}; khTokS(x.ma).forEach(function (a) { tx[a] = 1; });
+    return { x: x, s: so.some(function (n) { return !tx[n]; }) ? 0 : tk.filter(function (a) { return tx[a]; }).length };
+  }).filter(function (o) { return o.s >= 2; }).sort(function (a, b) { return b.s - a.s; });
+  return sc.length && (sc.length === 1 || sc[0].s > sc[1].s) ? sc[0].x : null;
+}
+// Sản phẩm trong danh mục cho một dòng trên biểu (chuyền m), như app (khSpCho): mã đã nhớ → trùng tên → khớp gần đúng trong sản phẩm của chuyền
+// (chuyền chưa gắn sản phẩm nào thì cả danh mục)
+function khSpChoS(m, x, all, nho) {
+  var cua = all.filter(function (y) { return s(y.chuyen).split(',').indexOf(m) >= 0; }), tatCa = cua.length ? cua : all;
+  var kn = khChuanS(x && x.ma ? nho[s(x.ma)] : '');
+  if (kn) {
+    var a = tatCa.filter(function (y) { return khChuanS(y.ma) === kn; })[0] || all.filter(function (y) { return khChuanS(y.ma) === kn; })[0];
+    if (a) return a;
+  }
+  // Trùng tên ở chuyền khác vẫn hơn gần đúng trong chuyền (tự đổi không có người xem lại)
+  var k = khChuanS(x && x.ten), trung = function (y) { return khChuanS(y.ma) === k; };
+  var dung = k && (tatCa.filter(trung)[0] || all.filter(trung)[0]);
+  return dung || khKhopS(x && x.ten, tatCa);
+}
+// Đổi sang ca x: sản phẩm các chuyền theo đầu ca, ca x thành ca đang chạy (bỏ cờ ở ca khác), ghi lúc đổi + "Tự động"
+function doiCaTheoKH(x, bang) {
+  var theo = docJson(x.theo, {}), nho = mapKhMa(), all = docSanPham().filter(function (y) { return !y.xoa; });
+  var bay = thoiGianStr(), ds = [], thieu = [], doi = [];
+  capNhatTieuDe('Chuyen');
+  dsChuyen().filter(function (c) { return c.hoatDong !== false; }).forEach(function (c) {
+    var m = khLineS(c.ma), dong = Array.isArray(theo[m]) ? theo[m] : [];
+    if (!dong.length) return;                                            // chuyền dừng ca này: giữ nguyên
+    var dau = dong.filter(function (y) { return y && !y.vang; })[0] || dong[0];   // mã tô vàng là đổi trong ca, không phải đầu ca
+    var sp = khSpChoS(m, dau, all, nho);
+    ds.push({ m: m, ten: sp ? sp.ma : catChu(dau && dau.ten, 120) });
+    if (!sp) { thieu.push(m); return; }
+    if (c.spDang === sp.id) return;
+    var cu = c.spDang || '';
+    c.spDang = sp.id; c.spTu = bay + ' · ' + CA_TU_DONG; c.capNhat = bay;
+    suaDong('Chuyen', c._r, chThanhDong(c));
+    ghiNhatKy(null, 'DOI_SP_CHUYEN', 'Chuyen', c.ma, cu, sp.id, 'Tự đổi theo kế hoạch ' + (x.nhan || x.id) + ' · 按生产计划自动切换');
+    doi.push(c.ma);
+  });
+  bang.forEach(function (y) { if (y.id !== x.id && Number(y.dangChay)) { y.dangChay = 0; suaDong('KeHoachCa', y._r, khcThanhDong(y)); } });
+  x.dangChay = 1; x.capNhat = bay;
+  x.xacNhan = JSON.stringify({ luc: bay, nguoi: CA_TU_DONG, tuDong: 1, ds: ds, thieu: thieu });
+  suaDong('KeHoachCa', x._r, khcThanhDong(x));
+  ghiNhatKy(null, 'XAC_NHAN_CA', 'KeHoachCa', x.id, '', doi.length + ' chuyền đổi sản phẩm' + (thieu.length ? ' · chưa khớp: ' + thieu.join(', ') : ''),
+    'Tự đổi ca theo giờ · 按时间自动换班');
+  return { id: x.id, doi: doi, thieu: thieu };
+}
+// Trả null khi không phải đổi. Ca theo giờ đã xử lý thì nhớ 10 phút (CacheService) để lần tải dữ liệu sau khỏi đọc lại bảng.
+function tuDongDoiCa(choLau) {
+  var cd = docCaiDat();
+  if (cd.caTuDongTat) return null;
+  var o = caTheoGio(thoiGianStr(), cd), id = o.ngay + (o.dem ? '|dem' : '|ngay'), cache = CacheService.getScriptCache();
+  if (cache.get('CA_TU_DONG') === id) return null;
+  var canDoi = function (bang) {
+    var x = bang.filter(function (y) { return y.id === id; })[0], dang = bang.filter(function (y) { return Number(y.dangChay); })[0];
+    return x && !(dang && (dang.id === id || caSau(dang, x))) ? x : null;
+  };
+  if (!canDoi(docKeHoachCaGan())) {
+    cache.put('CA_TU_DONG', id, 600);                 // ca này chưa có kế hoạch / đã chạy: nhập kế hoạch, xác nhận ca thì xoá nhớ
+    return null;
+  }
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(choLau ? 20000 : 3000)) return null;   // đang có người ghi: lần sau đổi
+  try {
+    var bang = docKeHoachCa(), x = canDoi(bang);     // đọc lại trong khoá: hai người tải cùng lúc thì chỉ đổi một lần
+    var kq = x ? doiCaTheoKH(x, bang) : null;
+    cache.put('CA_TU_DONG', id, 600);
+    return kq;
+  } finally { lock.releaseLock(); }
+}
+// Lịch 5 phút một lần (đặt khi nhập kế hoạch / xác nhận ca / nâng cấp): ca đổi đúng giờ cả khi không ai mở app
+function tuDongDoiCaLich() {
+  try { tuDongDoiCa(true); } catch (e) { console.log('tuDongDoiCa: ' + (e && e.message || e)); }
+}
+function datLichDoiCa() {
+  var co = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'tuDongDoiCaLich'; });
+  if (!co) ScriptApp.newTrigger('tuDongDoiCaLich').timeBased().everyMinutes(5).create();
+}
+function boLichDoiCa() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tuDongDoiCaLich') ScriptApp.deleteTrigger(t); });
 }
 function luuKhMa(u, p) {
   var ma = catChu(p.ma, 40), sp = catChu(p.sanPham, 40);
@@ -922,10 +1036,14 @@ function luuGioCa(u, p) {
   var gio = function (v) { var m = /^(\d{1,2}):(\d{2})$/.exec(s(v)); return m && +m[1] < 24 && +m[2] < 60 ? ('0' + (+m[1])).slice(-2) + ':' + m[2] : ''; };
   var a = gio(p.caNgayTu), b = gio(p.caDemTu);
   if (!a || !b || a >= b) throw loi('GIO_SAI', 'Giờ ca không hợp lệ (ca ngày phải bắt đầu trước ca đêm) · 班次时间无效');
-  var cd = docCaiDat(), truoc = cd.caNgayTu + '–' + cd.caDemTu;
-  cd.caNgayTu = a; cd.caDemTu = b; ghiCaiDat(cd);
-  ghiNhatKy(u, 'GIO_CA', 'CaiDat', 'caNgayTu', truoc, a + '–' + b, 'Đổi giờ bắt đầu ca · 修改班次时间');
-  return { caiDat: { caNgayTu: a, caDemTu: b } };
+  var cd = docCaiDat(), truoc = cd.caNgayTu + '–' + cd.caDemTu + (cd.caTuDongTat ? ' · tắt tự đổi' : '');
+  cd.caNgayTu = a; cd.caDemTu = b;
+  if (p.tuDong !== undefined) cd.caTuDongTat = p.tuDong === false;   // tắt: ca chỉ đổi khi Quản lý bấm xác nhận
+  ghiCaiDat(cd);
+  ghiNhatKy(u, 'GIO_CA', 'CaiDat', 'caNgayTu', truoc, a + '–' + b + (cd.caTuDongTat ? ' · tắt tự đổi' : ''), 'Đổi giờ bắt đầu ca · 修改班次时间');
+  CacheService.getScriptCache().remove('CA_TU_DONG');
+  try { if (cd.caTuDongTat) boLichDoiCa(); else datLichDoiCa(); } catch (e) { console.log('lichDoiCa: ' + (e && e.message || e)); }
+  return { caiDat: { caNgayTu: a, caDemTu: b, caTuDongTat: !!cd.caTuDongTat } };
 }
 
 // Lần đầu: tạo 16 chuyền từ sổ cái, xếp máy in phun (喷印机 VKYxx) và máy hút bụi (Máy hút bụi VKYxx) vào chuyền cùng số. Chạy lại không trùng, không đè máy đã xếp.
@@ -1222,11 +1340,11 @@ function layDuLieu(u) {
       ? { nhacTruoc: cd.nhacTruoc, nguongTang: cd.nguongTang, nguongGiam: cd.nguongGiam, giaDien: cd.giaDien, vatDien: cd.vatDien, sanLuong: cd.sanLuong, dvSanLuong: cd.dvSanLuong,
         caTangCa: dsCaTC(), gioTCThang: cd.gioTCThang, gioTCNam: cd.gioTCNam, khoGanHet: cd.khoGanHet, khoPhanTram: cd.khoPhanTram,
         trucTu: cd.trucTu || TRUC_TU, trucDen: cd.trucDen || TRUC_DEN, trucCnTu: cd.trucCnTu || TRUC_CN_TU, trucCnDen: cd.trucCnDen || TRUC_CN_DEN, maLoai: cd.maLoai || {},
-        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu }
+        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat }
       : { nhacTruoc: cd.nhacTruoc, nguongTang: cd.nguongTang, nguongGiam: cd.nguongGiam,
         caTangCa: dsCaTC(), gioTCThang: cd.gioTCThang, gioTCNam: cd.gioTCNam, khoGanHet: cd.khoGanHet, khoPhanTram: cd.khoPhanTram,
         trucTu: cd.trucTu || TRUC_TU, trucDen: cd.trucDen || TRUC_DEN, trucCnTu: cd.trucCnTu || TRUC_CN_TU, trucCnDen: cd.trucCnDen || TRUC_CN_DEN,
-        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu },
+        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat },
     taiLieu: tlChoNguoi(u),
     tlInfo: coQuyen(u, 'tailieu') ? tlThongTinNhe() : null,
     khoaKy: docKhoaKy(),
@@ -5521,6 +5639,8 @@ function nangCapLanDau() {
     napChuyen();
     try { napNguoiTruc(); } catch (e) { console.log('napNguoiTruc: ' + (e && e.message || e)); }
     try { datLichSaoLuu(); } catch (e) { console.log('datLichSaoLuu: ' + (e && e.message || e)); }
+    // Đã dùng kế hoạch ca: đặt lịch tự đổi ca (v2.88)
+    try { if (trang('KeHoachCa').getLastRow() > 1 && !docCaiDat().caTuDongTat) datLichDoiCa(); } catch (e) { console.log('datLichDoiCa: ' + (e && e.message || e)); }
     pr.setProperty('NANG_CAP', PHIEN_BAN);
     return 'Đã nâng cấp lên ' + PHIEN_BAN + ' · tính lại ' + n + ' kỳ';
   } finally { lock.releaseLock(); }
