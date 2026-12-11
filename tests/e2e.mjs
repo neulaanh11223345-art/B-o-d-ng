@@ -967,7 +967,7 @@ assert.match(xlTruc.ngay, /Màu theo người trực/, 'sheet lịch trực có 
 assert.doesNotMatch(xlTruc.ngay, /Nội dung trực/, 'sheet lịch trực không còn cột nội dung');
 assert.equal((xlTruc.ngay.match(/\n/g) || []).length >= 8, true, 'lịch tháng có các dòng tuần');
 assert.match(xlTruc.ca, /Kho ngũ kim/, 'sheet phân ca có nhóm kho ngũ kim');
-assert.match(xlTruc.ca, /0389978042|0946367665/, 'sheet phân ca mang số điện thoại');
+assert.match(xlTruc.ca, /0900000001|0900000008/, 'sheet phân ca mang số điện thoại');
 assert.match(xlTruc.tong, /Cộng/, 'sheet tổng hợp có dòng cộng');
 assert.ok(xlTruc.size > 3000, 'file Excel có nội dung: ' + xlTruc.size);
 await page.click('[data-act="trucXuat"]'); await wait(900);
@@ -975,7 +975,7 @@ await page.click('[data-act="trucXuat"]'); await wait(900);
 await page.evaluate((m) => { back(); S.f.trucThang = m; go('phanCa'); }, ymMau); await wait(700);
 assert.match(await text('#barTitle'), /Phân công ca trực/);
 assert.match(await text('#main'), /KHO NGŨ KIM/);
-assert.match(await text('#main'), /0389978042|0946367665/, 'ô phân ca hiện số điện thoại của người trực');
+assert.match(await text('#main'), /0900000001|0900000008/, 'ô phân ca hiện số điện thoại của người trực');
 const pcT = await page.evaluate((ym) => {
   const bang = Array.from(document.querySelectorAll('.pcthang'));
   return { tuan: pcThangDS(ym).length, nguoi: pcTongDS(ym).length, bang: bang.length,
@@ -1067,7 +1067,7 @@ const cap16 = await page.evaluate(() => {
 });
 assert.equal(cap16.soCap, 3, 'ba cặp sản xuất');
 assert.equal(cap16.le, 1, 'một người chưa ghép cặp');
-assert.deepEqual(cap16.ten[0], ['Nguyễn Hữu Ninh', 'Đỗ Văn Quân']);
+assert.deepEqual(cap16.ten[0], ['TEST Trực SX 1', 'TEST Trực SX 2']);
 // Kỹ thuật: xem được lịch trực và bảng phân ca, không xếp được
 await logout(); await login('NV003', '333333');
 await page.evaluate(() => tab('truc')); await wait(600);

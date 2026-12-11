@@ -1284,15 +1284,15 @@ var NT_TOI_DA = 60;                          // số người tối đa trong da
 // Sau đó sửa trong app (Lịch trực → Phân công ca trực → Sửa danh sách) hoặc ngay trên trang NguoiTruc.
 // [nhóm, tên, tên tiếng Trung, điện thoại, số cặp] — cặp theo bảng phân ca cũ của nhà máy, 0 = chưa ghép
 var MAU_NGUOI_TRUC = [
-  ['SX', 'Nguyễn Hữu Ninh', '阮友宁', '0389978042', 1],
-  ['SX', 'Đỗ Văn Quân', '杜文君', '0985433018', 1],
-  ['SX', 'Lê Xuân Đông', '藜春咚', '0934254019', 2],
-  ['SX', 'Vũ Bá Thịnh', '武伯盛', '0949455568', 2],
-  ['SX', 'Hoàng Trọng Vinh', '黄仲荣', '0347006286', 3],
-  ['SX', 'Vũ Văn Hòa', '武文和', '0973011345', 3],
-  ['SX', 'Vũ Mạnh Công', '武孟公', '0389260986', 0],
-  ['KHO', 'Trần Thị Mây', '陈氏梅', '0946367665', 0],
-  ['KHO', 'Đỗ Thị Loan', '杜氏鸾', '0327603216', 0]
+  ['SX', 'TEST Trực SX 1', 'TEST 生产值班1', '0900000001', 1],
+  ['SX', 'TEST Trực SX 2', 'TEST 生产值班2', '0900000002', 1],
+  ['SX', 'TEST Trực SX 3', 'TEST 生产值班3', '0900000003', 2],
+  ['SX', 'TEST Trực SX 4', 'TEST 生产值班4', '0900000004', 2],
+  ['SX', 'TEST Trực SX 5', 'TEST 生产值班5', '0900000005', 3],
+  ['SX', 'TEST Trực SX 6', 'TEST 生产值班6', '0900000006', 3],
+  ['SX', 'TEST Trực SX 7', 'TEST 生产值班7', '0900000007', 0],
+  ['KHO', 'TEST Trực kho 1', 'TEST 仓库值班1', '0900000008', 0],
+  ['KHO', 'TEST Trực kho 2', 'TEST 仓库值班2', '0900000009', 0]
 ];
 // Thứ Hai của tuần chứa ngày d
 function trucThuHai(d) { return congNgay(d, -((new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7)); }

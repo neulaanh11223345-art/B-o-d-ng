@@ -1660,9 +1660,9 @@ test('phân công ca trực: danh sách riêng, xếp tay từng ô, luân phiê
   const sx = nt.filter((x) => x.nhom === 'SX'), kho = nt.filter((x) => x.nhom === 'KHO');
   assert.equal(sx.length, 7);
   assert.equal(kho.length, 2);
-  assert.equal(sx[0].ten, 'Nguyễn Hữu Ninh');
-  assert.equal(sx[0].tenZh, '阮友宁');
-  assert.equal(sx[0].dienThoai, '0389978042');   // giữ số 0 đầu
+  assert.equal(sx[0].ten, 'TEST Trực SX 1');
+  assert.equal(sx[0].tenZh, 'TEST 生产值班1');
+  assert.equal(sx[0].dienThoai, '0900000001');   // giữ số 0 đầu
 
   // Tuần phải là thứ Hai
   err(b.call('shiftRotate', { tuNgay: '2026-10-21' }, b.ql), 'TUAN_SAI');
@@ -1924,10 +1924,10 @@ test('ghép cặp trực ca: sửa cặp trong app, người lẻ không xếp t
   const nt = ok(b.call('data', {}, b.ql)).nguoiTruc;
   const sx = nt.filter((x) => x.nhom === 'SX');
 
-  // Ghép người lẻ (Vũ Mạnh Công) vào cặp 4 cùng một người mới
+  // Ghép người lẻ (TEST Trực SX 7) vào cặp 4 cùng một người mới
   const ds = nt.map((x) => Object.assign({}, x));
   ds.find((x) => x.id === sx[6].id).cap = 4;
-  ds.push({ ten: 'Trần Văn Mới', tenZh: '陈文新', dienThoai: '0900000001', nhom: 'SX', cap: 4 });
+  ds.push({ ten: 'Trần Văn Mới', tenZh: '陈文新', dienThoai: '0900000010', nhom: 'SX', cap: 4 });
   const sau = ok(b.call('shiftPeople', { ds }, b.ql)).nguoiTruc;
   assert.equal(sau.find((x) => x.id === sx[6].id).cap, 4);
   assert.equal(sau.find((x) => x.ten === 'Trần Văn Mới').cap, 4);
