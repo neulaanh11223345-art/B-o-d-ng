@@ -1,9 +1,9 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.89.0
+# Credible Việt Nam CMMS · 设备管理 — v2.90.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
 - **iPhone:** chạy dạng PWA — mở bằng Safari rồi "Thêm vào Màn hình chính", dùng như một app.
-- **Máy tính:** cùng địa chỉ đó, mở bằng trình duyệt. Màn rộng tự chuyển sang giao diện có thanh bên và bảng dữ liệu.
+- **Máy tính:** cùng địa chỉ đó, mở bằng trình duyệt. Màn rộng (từ 1024px) tự chuyển sang giao diện máy tính: thanh bên trắng, ô số liệu lớn, bảng dữ liệu. Điện thoại giữ giao diện riêng.
 - **Dữ liệu:** lưu trong **Google Sheet**, đọc/ghi qua Google Apps Script. Ảnh lưu trong Google Drive của chủ sheet và để riêng tư.
 - **Ngôn ngữ:** song ngữ Việt – Trung. Tiếng Việt chữ lớn, tiếng Trung nhỏ hơn bên dưới. Nội dung công việc gõ một thứ tiếng, app tự dịch sang thứ tiếng kia.
 
@@ -11,21 +11,22 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.89.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.90.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.89.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.89.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.90.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.90.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
-| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0, v2.86.1, v2.87.0, v2.88.0, v2.88.1…), giữ lại để đối chiếu hoặc quay lại khi cần |
-| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.87.0) |
+| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0 … v2.88.1, v2.89.0…), giữ lại để đối chiếu hoặc quay lại khi cần |
+| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.88.1) |
+| `tools/tu-cap-nhat/` | Script **Tự cập nhật máy chủ** cho cả hai app (cài một lần, xem `HUONG-DAN.md` trong đó) |
 
 > Chỉ sửa trong `src/`, rồi chạy `node tools/build.mjs`. Không sửa trực tiếp các file đã tạo.
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.89.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.90.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -40,8 +41,10 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
+> **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
+
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.89.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.90.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -60,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.89.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.90.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -98,6 +101,28 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.90.0: nhập ERP không cần sheet "Erp", máy chủ tự cập nhật, giao diện máy tính mới
+
+- **Nhập file ERP** (Kho → Nhập, và các chỗ nhập Excel khác): không phải đổi tên sheet thành "Erp" nữa.
+  - App xem lần lượt mọi trang trong file. Trang nào có cột 品号 (mã) và 品名 (tên) trong 20 dòng đầu thì lấy trang đó.
+  - Đọc được file .xlsx do phần mềm ERP tự ghi (trước đây phải mở bằng Excel rồi lưu lại mới đọc được), và file .xls dạng bảng HTML / XML mà nhiều ERP xuất ra.
+  - File .xls thật (Excel 97–2003) thì app báo lưu lại thành .xlsx. Không thấy cột thì app báo đã xem những trang nào.
+- **Máy chủ tự cập nhật** (tùy chọn, cài một lần): script [`tools/tu-cap-nhat/TuCapNhat.gs`](tools/tu-cap-nhat/TuCapNhat.gs) chạy mỗi giờ trong tài khoản Google của bạn.
+  - Lấy Code.gs mới nhất của app Bảo dưỡng và app Ghi chú trên GitHub; chỉ cập nhật khi bản trên GitHub mới hơn bản đang chạy.
+  - Dán vào máy chủ, tạo phiên bản mới, chuyển bản triển khai sang phiên bản đó. Link `/exec` giữ nguyên.
+  - Lỗi thì Google gửi thư báo cho chủ script. Cách cài: [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md), khoảng 10–15 phút, cần một dự án Google Cloud miễn phí (Google bắt buộc với loại script này). Không phải dán mật khẩu hay mã bí mật vào đâu cả.
+- **Giao diện máy tính** (màn từ 1024px; điện thoại giữ nguyên):
+  - thanh bên trắng, biểu tượng nét mảnh, mục đang mở nền xanh nhạt;
+  - thanh trên: tiêu đề lớn song ngữ, **Trực tuyến · 在线**, giờ cập nhật (màn từ 1600px), tên và vai trò; bấm tên mở màn Cá nhân;
+  - Trang chủ: ảnh nền với lời chào, ngày và ca; ô số liệu nền trắng số lớn (số **đỏ** khi quá hạn); **Việc cần làm**; **Bảo dưỡng đến hạn trong tuần** có nút lùi / tới tuần và dòng báo máy quá hạn từ các tuần trước; **Lối tắt** ô vuông 3 cột;
+  - **Quản trị** đổi được ảnh nền: bấm **Thêm ảnh nhà máy** trên ảnh nền (ảnh tự thu nhỏ, lưu riêng tư trong Drive, mọi người trong app đều thấy; bấm **Bỏ ảnh** để quay về hình vẽ);
+  - ô số liệu ở các màn khác cũng nền trắng, màu chỉ còn cho trạng thái.
+- App **Ghi chú & Tài liệu** (máy in) v1.35.0 có giao diện máy tính cùng kiểu.
+
+Nâng cấp:
+1. Đăng lại `app-v2.90.0.html` (hoặc thư mục `docs/`).
+2. Máy chủ: dán `Code.gs-v2.90.0.txt` (cần cho ảnh nền; phần còn lại chạy được với máy chủ 2.88 trở lên). Đã cài script Tự cập nhật thì không cần làm gì: trong vòng 1 giờ máy chủ tự lên 2.90.0.
+
 ## Điểm mới của v2.89.0: chuông nhắc thiếu, tự cập nhật 5 phút
 
 - **Tự cập nhật:** mở app là tải dữ liệu mới (như trước), quay lại app sau hơn 1 phút cũng tải lại (như trước). Mới: app đang mở thì cứ **5 phút** tự tải lại một lần. Kế hoạch, sản phẩm, công việc… ghi từ máy khác hoặc sửa thẳng trong Google Sheet hiện lên mà không phải bấm **Cập nhật**. Màn đang nhập liệu và ô đang gõ giữ nguyên, không bị vẽ lại. Mất mạng thì 5 phút sau mới thử lại, không gọi dồn.
@@ -112,26 +137,11 @@ Nâng cấp:
 1. Đăng lại `app-v2.89.0.html` (hoặc thư mục `docs/`).
 2. Máy chủ: chưa dán bản 2.88.0 thì dán `Code.gs-v2.89.0.txt` (gồm phần ca tự đổi của 2.88.0). Đã dán 2.88.x rồi thì dán lại hay không đều được, vì 2.89.0 chỉ đổi số phiên bản ở máy chủ.
 
-## Điểm mới của v2.88.1: ô Trực ca có thêm người trong Lịch trực
-
-Ô **Trực ca 值班** ở màn **Chọn ca** trước đây chỉ có người trực Sản xuất (**Phân công ca trực**, nhóm SX). Nay ô có thêm một dòng **Lịch trực 值班表** cho mỗi người xếp trong **Lịch trực tháng** có giờ trực rơi vào ca đang xem, kèm tên tiếng Trung và giờ trực (ví dụ *17:00 – 21:00*).
-- Tính theo giờ trực thật của từng người: giờ riêng của lượt trực nếu có, không thì giờ mặc định (ngày thường, Chủ nhật) ở **Lịch trực → Sửa giờ mặc định**.
-  - Giờ ngày thường 17:00 – 21:00 thì người đó hiện ở cả ca ngày (17:00 – 19:30) và ca đêm (19:30 – 21:00).
-  - Chủ nhật 07:30 – 17:00 thì chỉ hiện ở ca ngày.
-  - Lượt trực qua 0 giờ (ví dụ 22:00 – 02:00) thuộc ca đêm.
-- Người điểm danh nghỉ hôm đó không hiện.
-- Ngày chưa xếp ai thì ô chỉ còn dòng người trực Sản xuất, như trước.
-- Số điện thoại: người trong Lịch trực là tài khoản trong app, tài khoản chưa có ô số điện thoại nên dòng này chỉ có tên và giờ trực.
-
-Nâng cấp:
-1. Đăng lại `app-v2.88.1.html` (hoặc thư mục `docs/`).
-2. Máy chủ: chưa dán bản 2.88.0 thì dán `Code.gs-v2.88.1.txt` (gồm cả phần ca tự đổi của 2.88.0). Đã dán 2.88.0 rồi thì dán lại hay không đều được, vì 2.88.1 chỉ đổi số phiên bản ở máy chủ.
-
 ---
 
 ## Các bản trước
 
-Điểm mới của các bản v2.0.0 → v2.88.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
+Điểm mới của các bản v2.0.0 → v2.88.1 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
 
 ## Đối chiếu checklist nghiệm thu
 
@@ -173,6 +183,6 @@ Nâng cấp:
 
 ```bash
 node tools/build.mjs                    # tạo lại các file từ src/
-npm test                                # 114 bài kiểm thử máy chủ (chạy Code.gs với Apps Script giả lập)
-node tests/e2e.mjs                      # 80 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
+npm test                                # 115 bài kiểm thử máy chủ (chạy Code.gs với Apps Script giả lập) + 4 bài của script Tự cập nhật
+node tests/e2e.mjs                      # 82 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
 ```

@@ -3459,3 +3459,23 @@ test('tin nhắc hằng ngày (v2.86): có phần Sản xuất hôm nay chỉ b�
   t = tin();
   assert.doesNotMatch(t, /Sản xuất hôm nay/, 'tắt phần Sản xuất');
 });
+
+test('ảnh nền trang chủ máy tính (v2.90): chỉ Quản trị đổi, lưu riêng tư trong folder ảnh, ai đăng nhập cũng xem được; đổi / bỏ thì ảnh cũ vào thùng rác', () => {
+  const b = setup();
+  const jpg = 'data:image/jpeg;base64,' + Buffer.alloc(400, 9).toString('base64');
+  assert.equal(ok(b.call('data', {}, b.ql)).banner, '', 'chưa có ảnh nền');
+  err(b.call('saveBanner', { data: jpg }, b.kt), 'KHONG_QUYEN');
+  err(b.call('saveBanner', { data: jpg }, b.ql), 'KHONG_QUYEN');
+  err(b.call('saveBanner', { data: 'data:image/jpeg;base64,AAAA' }, b.ad), 'ANH_LOI');
+  const id1 = ok(b.call('saveBanner', { data: jpg }, b.ad)).banner;
+  assert.ok(id1);
+  assert.equal(ok(b.call('data', {}, b.kt)).banner, id1, 'mọi tài khoản đều nhận id ảnh nền');
+  assert.equal(b.ctx.DriveApp.__files[id1].shared, false, 'ảnh không chia sẻ công khai');
+  assert.ok(ok(b.call('photo', { id: id1 }, b.kt)).data.startsWith('data:image/jpeg;base64,'), 'đọc ảnh qua máy chủ');
+  const id2 = ok(b.call('saveBanner', { data: jpg }, b.ad)).banner;
+  assert.notEqual(id2, id1);
+  assert.equal(b.ctx.DriveApp.__files[id1].trashed, true, 'đổi ảnh: ảnh cũ vào thùng rác');
+  assert.equal(ok(b.call('saveBanner', { xoa: 1 }, b.ad)).banner, '');
+  assert.equal(b.ctx.DriveApp.__files[id2].trashed, true);
+  assert.equal(ok(b.call('data', {}, b.ql)).banner, '');
+});
