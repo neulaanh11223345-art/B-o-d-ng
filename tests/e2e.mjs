@@ -43,8 +43,10 @@ async function moThem(v) {
   await page.click('.tabs .tab[data-v="them"]'); await wait(500);
   await page.click(`#main .row[data-v="${v}"]`); await wait(700);
 }
+// Nút mở màn Cá nhân: điện thoại là hình tròn #meBtn; máy tính (từ 2.90) là ô tên + vai trò #meInfo
+const moCaNhan = () => page.locator('#meBtn:visible, #meInfo:visible').first().click();
 async function logout() {
-  await page.click('#meBtn'); await wait();
+  await moCaNhan(); await wait();
   await page.click('[data-act="logout"]'); await wait();
 }
 async function moCongTo(ma) {
@@ -2330,7 +2332,7 @@ assert.equal(new URL(await page.getAttribute('a[data-gc]', 'href')).searchParams
   'máy thuộc chuyền thì tra theo mã chuyền');
 await shot('68-noi-app-ghi-chu');
 // Bỏ nối ở màn Cá nhân thì nút biến mất
-await page.click('#meBtn'); await wait(600);
+await moCaNhan(); await wait(600);
 await page.click('[data-act="gcForm"]'); await wait(400);
 await page.click('[data-act="gcBo"]'); await wait(500);
 assert.equal(await page.evaluate(() => gcUrl()), '', 'đã bỏ nối');

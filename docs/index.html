@@ -1517,6 +1517,146 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
 .lscr{margin-bottom:8px;padding:0}.lscr summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none}
 .lscr summary::-webkit-details-marker{display:none}.lscr .main{flex:1;min-width:0}
 .lscct{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:0 14px 12px;font-size:13px;align-items:baseline}.lscct b.doi{color:var(--orange)}
+/* ===================== Giao diện máy tính (v2.90) — sáng, thoáng, màu chỉ dùng cho trạng thái =====================
+   Chỉ áp dụng từ 1024px; điện thoại giữ nguyên. Thanh bên trắng, biểu tượng nét mảnh, mục đang chọn nền xanh nhạt;
+   thanh trên tiêu đề lớn song ngữ, trạng thái Trực tuyến, giờ cập nhật, tên + vai trò; ô số liệu nền trắng số lớn. */
+.dk-luc,.dk-me{display:none}
+@media (min-width:1024px){
+  :root{--side-w:256px}
+  body{background:var(--bg)}
+  .side{background:var(--card);color:var(--ink);border-right:1px solid var(--line);padding:18px 14px}
+  .side .brandrow{border-bottom:0;padding:2px 8px 18px;margin-bottom:4px}
+  .side .brandrow b{color:var(--ink);font-size:15.5px;font-weight:800}
+  .side .brandrow small{color:var(--ink3)}
+  .side .navnhom{color:var(--ink3);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:16px 12px 6px}
+  .side .navnhom .zi{color:var(--ink3);font-weight:500;letter-spacing:0}
+  .side .nav{color:var(--ink);font-weight:600;font-size:14.5px;padding:9px 12px;border-radius:12px;margin:1px 0}
+  .side .nav small{color:var(--ink3);font-weight:400}
+  .side .nav svg{color:var(--ink2);stroke-width:1.6;opacity:1}
+  .side .nav:hover{background:var(--soft)}
+  .side .nav.on{background:var(--brand-bg);color:var(--brand)}
+  .side .nav.on svg,.side .nav.on small{color:var(--brand)}
+  .side .nav .bdg{background:var(--red-bg);color:var(--red);font-weight:700}
+  .side .ver{color:var(--ink3)}
+  .bar{background:var(--card);border-bottom:1px solid var(--line)}
+  .bar-in{height:76px;gap:12px;max-width:none}
+  .bar .ttl{display:flex;align-items:baseline;gap:0;min-width:0}
+  .bar .ttl b{font-size:24px;font-weight:800;letter-spacing:-.01em;flex:0 1 auto;min-width:0}
+  .bar .ttl small{font-size:20px;font-weight:600;color:var(--ink2);min-width:0;flex:0 1000 auto}
+  .bar .ttl small:not(:empty)::before{content:'·';margin:0 10px;color:var(--ink3)}
+  .bar .back{background:var(--soft);color:var(--ink)}
+  .bar .search-g{flex:0 1 260px;min-width:120px}
+  .bar .barbtn{border-color:var(--line)}
+  .bar .barbtn svg,.bar .back svg{stroke-width:1.7}
+  .sync{height:34px;padding:0 13px 0 11px;border-radius:999px;font-size:13px;max-width:none}
+  .sync.s-ok{background:var(--green-bg);border-color:transparent;color:var(--green)}
+  .dk-luc{display:block;font-size:12.5px;color:var(--ink3);white-space:nowrap;line-height:1.25;text-align:right}
+  .dk-luc small{display:block;font-family:var(--f-zh)}
+  .bar .me{display:none}
+  .dk-me{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 4px 4px 12px;border-left:1px solid var(--line);margin-left:2px;cursor:pointer;text-align:left;flex:none}
+  .dk-me .av{width:38px;height:38px;border-radius:50%;background:var(--brand-bg);color:var(--brand);font-weight:800;font-size:14px;display:grid;place-items:center;flex:none}
+  .dk-me b{display:block;font-size:14px;line-height:1.2;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-me .dk-role{display:inline-block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-bg);border-radius:999px;padding:1px 9px}
+  main{padding:24px 32px 48px;max-width:1520px}
+  .card{border-color:var(--line);border-radius:16px}
+  .sec h2{font-size:16px}
+  /* Ô số liệu ở mọi màn: nền trắng, số lớn, chữ đậm; đỏ chỉ khi cần chú ý */
+  .mtiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  button.mtile{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:16px;padding:18px;min-height:0;gap:10px;cursor:pointer}
+  button.mtile:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+  button.mtile .mic{background:var(--soft);color:var(--ink2);width:34px;height:34px}
+  button.mtile .mic svg{stroke-width:1.6}
+  button.mtile .mtx>span{font-size:14.5px;font-weight:700}
+  button.mtile .mtx>span small{color:var(--ink3);opacity:1;font-weight:400}
+  button.mtile b{font-size:32px;font-weight:800;color:var(--ink);letter-spacing:-.01em;margin-top:2px}
+  button.mtile b small{color:var(--ink3);opacity:1;font-weight:600;font-size:15px}
+  button.mtile em{color:var(--ink2);opacity:1}
+  button.mtile em .zi{color:var(--ink3)}
+  button.mtile.mt-red b,button.mtile.mt-orange b{color:var(--red)}
+  button.mtile .warnx{background:var(--red-bg);color:var(--red)}
+  /* ---- Trang chủ máy tính ---- */
+  .dk-home{display:flex;flex-direction:column;gap:20px}
+  .dk-ban{position:relative;height:196px;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+  .dk-ban>svg,.dk-ban>img{position:absolute;right:0;top:0;width:72%;height:100%;object-fit:cover;color:var(--brand);
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+  .dk-bantx{position:relative;padding:34px 36px;max-width:56%;display:flex;flex-direction:column;gap:6px}
+  .dk-bantx>b{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .dk-bantx>b .zi{display:block;font-size:17px;font-weight:500;color:var(--ink2);margin:2px 0 0}
+  .dk-bantx>span{font-size:14px;color:var(--ink2)}
+  .dk-bantx .zi{color:var(--ink3)}
+  .dk-banbtn{position:absolute;right:14px;bottom:12px;display:flex;gap:8px}
+  .dk-bandoi{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:rgba(15,27,45,.55);color:#fff;font-size:12.5px;font-weight:600;padding:6px 12px;cursor:pointer;backdrop-filter:blur(4px)}
+  .dk-bandoi svg{width:16px;height:16px;stroke-width:1.8}
+  .dk-bandoi .zi{color:#E6ECF5}
+  .dk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:14px}
+  .dk-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 18px;text-align:left;cursor:pointer;min-width:0}
+  .dk-kpi:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+  .dk-kn{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .dk-kn small{font-size:17px;font-weight:600;color:var(--ink3);letter-spacing:0}
+  .dk-kpi.dk-do .dk-kn{color:var(--red)}
+  .dk-kl{font-size:14px;font-weight:700;line-height:1.3;margin-top:6px}
+  .dk-kl small{display:block;font-family:var(--f-zh);font-weight:400;font-size:12.5px;color:var(--ink3)}
+  .dk-ks{font-size:12.5px;color:var(--ink2);line-height:1.35}
+  .dk-ks .zi{color:var(--ink3)}
+  .dk-ks .warnx{color:var(--red);font-weight:700;background:none;padding:0}
+  .dk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,420px);gap:20px;align-items:start}
+  .dk-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .dk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .dk-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .dk-h h3{margin:0;font-size:16.5px;font-weight:800;flex:1;min-width:0}
+  .dk-h h3 .zi{font-weight:500;color:var(--ink3);font-size:13.5px;margin-left:6px}
+  .dk-h .cnt{font-family:var(--f-mono);color:var(--ink3);font-size:13px;font-weight:600}
+  .dk-h .btn{min-height:36px;padding:6px 14px;font-size:13.5px}
+  .dk-wnav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
+  .dk-nb{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer}
+  .dk-nb svg{width:16px;height:16px;stroke-width:1.8}
+  .dk-nb.nay{width:auto;padding:0 10px;font-size:12.5px;font-weight:700}
+  .dk-wl{display:flex;flex-direction:column}
+  .dk-wr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;text-align:left;cursor:pointer;width:100%}
+  .dk-wr:first-child{border-top:0}
+  .dk-wr:hover{background:var(--soft)}
+  .dk-wd{display:flex;flex-direction:column;line-height:1.2}
+  .dk-wd b{font-size:13px}
+  .dk-wd small{font-family:var(--f-mono);font-size:12px;color:var(--ink3)}
+  .dk-wm{min-width:0;line-height:1.3}
+  .dk-wm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-wm small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-wr .pill{flex-direction:row;gap:5px}
+  .dk-wr .pill .zi{display:inline;margin:0}
+  .dk-wr .p-xong{background:var(--green-bg);color:var(--green)}
+  .dk-wr.truoc{grid-template-columns:minmax(0,1fr) auto;color:var(--red);font-weight:600;font-size:13.5px}
+  .dk-wr.truoc .zi{color:var(--red)}
+  .dk-wempty{color:var(--ink3);font-size:13.5px;padding:18px 4px;text-align:center}
+  .dk-wmore{border:0;background:none;color:var(--brand);font-weight:700;font-size:13px;padding:10px 4px 0;cursor:pointer;text-align:left}
+  .dk-card .alerts{gap:0}
+  .dk-card .alert{border:0;border-top:1px solid var(--line);border-radius:0;background:none;min-height:54px;padding:10px 4px}
+  .dk-card .alert:first-child{border-top:0}
+  .dk-card .alert:hover{background:var(--soft)}
+  .dk-card .alert .aic{width:34px;height:34px;border-radius:10px}
+  .dk-card .alert .aic svg{width:19px;height:19px;stroke-width:1.7}
+  .dk-card .alert.a-red .aic{background:var(--red-bg);color:var(--red)}
+  .dk-card .alert .atx{font-size:14px}
+  .dk-card .alert .acnt{font-size:17px;font-weight:800;font-family:var(--f-ui)}
+  .dk-card .alert.a-blue .acnt{color:var(--ink)}
+  .dk-card .empty{padding:18px 4px;color:var(--ink3);text-align:center}
+  .dk-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .dk-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;aspect-ratio:1/1;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer;min-width:0}
+  .dk-tile:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line));background:color-mix(in srgb,var(--brand-bg) 35%,var(--card))}
+  .dk-tile svg{width:28px;height:28px;stroke-width:1.5;color:var(--ink2);margin-bottom:4px}
+  .dk-tile b{font-size:13px;line-height:1.25;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+  .dk-tile small{font-family:var(--f-zh);font-size:11.5px;color:var(--ink3);line-height:1.2}
+  .dk-tile em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--red);background:var(--red-bg);border-radius:999px;padding:1px 7px;font-family:var(--f-mono)}
+  .dk-tile.chinh{background:var(--brand);border-color:var(--brand);color:#fff}
+  .dk-tile.chinh svg,.dk-tile.chinh small{color:#fff}
+  .dk-tile.chinh:hover{background:var(--brand2)}
+}
+@media (min-width:1024px) and (max-width:1599px){.dk-luc{display:none}}
+@media (min-width:1024px) and (max-width:1279px){
+  .dk-cols{grid-template-columns:minmax(0,1fr)}
+  .bar .search-g{display:none}
+  .bar .ttl b{font-size:21px}
+  .bar .ttl small{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -1863,7 +2003,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.89.0";
+const APP_VER = "2.90.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -2659,7 +2799,9 @@ function shell() {
     <button class="barbtn chuong" id="chuongBtn" data-act="chuong" hidden>${IC.bell}<span class="cbdg" hidden></span></button>
     <button class="sync" id="syncBtn" data-act="go" data-v="sync"></button>
     <button class="barbtn" id="rfBtn" data-act="doRefresh" aria-label="${esc(tp('refresh'))}" title="${esc(tp('refresh'))}">${IC.refresh}</button>
+    <span class="dk-luc" id="barLuc"></span>
     <button class="me" data-act="tab" data-v="me" id="meBtn"></button>
+    <button class="dk-me" data-act="tab" data-v="me" id="meInfo"></button>
   </div></header>
   <main id="main"></main>
   <nav class="tabs" aria-label="${esc(tp('appName'))}"><div class="tabs-in">
@@ -2717,6 +2859,8 @@ function render() {
   $$('.side .nav').forEach((b) => b.classList.toggle('on', b.dataset.v === sideRoot || (b.dataset.v === 'me' && TAB_OF[r0] === 'me')));
   $('#meBtn').textContent = initials(S.me ? S.me.ten : '?');
   $('#meBtn').setAttribute('aria-label', S.me ? S.me.ten : '');
+  const mi = $('#meInfo');
+  if (mi && S.me) mi.innerHTML = `<span class="av">${esc(initials(S.me.ten))}</span><span><b>${esc(S.me.ten || '')}</b><em class="dk-role">${esc(tv('r_' + S.me.vaiTro))} · ${esc(tz('r_' + S.me.vaiTro))}</em></span>`;
   const n = S.V ? activeMay().filter((m) => { const k = stOf(m).k; return k === 'qua' || k === 'nay'; }).length : 0;
   const bd = $('#bdg'); bd.hidden = !n; bd.textContent = n;
   const ne = S.V ? dienThieu().thieu.length : 0, be = $('#bdgE');
@@ -2752,7 +2896,11 @@ function renderSync() {
   const b = $('#syncBtn'); if (!b) return;
   const st = syncState();
   b.className = 'sync s-' + st.k;
-  b.innerHTML = `<i aria-hidden="true"></i><span>${esc(tv(SYNC_SHORT[st.k], { n: st.n }))}</span>`;
+  // Máy tính: trạng thái kiểu "Trực tuyến · 在线" như bảng điều khiển; điện thoại giữ chữ ngắn
+  const tr = isWide() && st.k === 'ok';
+  b.innerHTML = `<i aria-hidden="true"></i><span>${tr ? esc(tp('dskTrucTuyen')) : esc(tv(SYNC_SHORT[st.k], { n: st.n }))}</span>`;
+  const bl = $('#barLuc');
+  if (bl) { const hm = S.lastSync ? lucTxt(S.lastSync) : '—'; bl.innerHTML = `${esc(tv('dskCapNhat', { t: hm }))}<small>${esc(tz('dskCapNhat', { t: hm }))}</small>`; }
   b.setAttribute('aria-label', tp(SYNC_TX[st.k], { n: st.n }) + ' · ' + tp('lanCuoi') + ' ' + lucTxt(S.lastSync));
 }
 function renderNetbar() { renderSync(); }
@@ -3015,10 +3163,12 @@ VIEWS.ns = {
   }
 };
 VIEWS.home = {
+  after() { const f = $('#dkBanFile'); if (f) f.addEventListener('change', dskBanChon); },
   html() {
     const today = TODAY(), g = { qua: [], nay: [], sap: [] };
     activeMay().forEach((m) => { const st = stOf(m, today); if (g[st.k]) g[st.k].push({ m, st }); });
     Object.values(g).forEach((a) => a.sort((x, y) => x.st.d - y.st.d || x.m.ten.localeCompare(y.m.ten)));
+    if (isWide()) return dskHome(g);
     const w = wday(today), me = S.me || {};
     const al = homeAlerts(g);
     let left = `<div class="hello card"><span class="av">${esc(initials(me.ten))}</span><div class="hm"><b>${esc(me.ten || '')}</b>${me.tenZh ? `<span class="zi" lang="zh-CN">${esc(me.tenZh)}</span>` : ''}
@@ -3040,6 +3190,150 @@ VIEWS.home = {
     return `<div class="homegrid"><div class="hcol">${left}</div>${isWide() ? `<div class="hcol">${tq}</div>` : ''}</div>`;
   }
 };
+// ===================== Trang chủ máy tính (v2.90) =====================
+// Bố cục bảng điều khiển: ảnh nền nhà máy · hàng số liệu chính · Việc cần làm · Bảo dưỡng đến hạn trong tuần · Lối tắt.
+// Điện thoại vẫn dùng trang chủ cũ (Tổng quan + Việc cần làm).
+Object.assign(TX, {
+  dskChao: ['Xin chào, {n}', '你好，{n}'], dskTrucTuyen: ['Trực tuyến', '在线'], dskCapNhat: ['Cập nhật {t}', '更新于 {t}'],
+  dskKpiQua: ['Máy quá hạn bảo dưỡng', '逾期未保养设备'], dskKpiNay: ['{n} máy đến hạn hôm nay', '今天到期{n}台'], dskKpiQuaOk: ['Không máy nào quá hạn', '无逾期设备'],
+  dskKpiViec: ['Việc đang mở', '进行中的工作'], dskKpiSc: ['Sửa chữa đang mở', '进行中的维修'],
+  dskKpiBd: ['Bảo dưỡng tháng {m}', '{m}月保养'], dskDienThieu: ['{n} công tơ chưa ghi', '{n}个电表未抄'], dskKpiKd: ['Thiết bị quá hạn kiểm định', '检定逾期设备'], dskKpiKdSap: ['{n} sắp đến hạn', '{n}台即将到期'],
+  dskTuan: ['Bảo dưỡng đến hạn trong tuần', '本周到期保养'], dskTuanNay: ['Tuần này', '本周'],
+  dskTuanTrong: ['Tuần này không có máy nào đến hạn bảo dưỡng.', '本周没有到期保养的设备。'],
+  dskTuanTruoc: ['{n} máy quá hạn từ các tuần trước', '{n}台设备此前已逾期'], dskThem: ['Xem thêm {n} máy trong Bảo dưỡng', '在保养中查看另外{n}台'],
+  dskPXong: ['Đã làm', '已完成'], dskPKh: ['Kế hoạch', '计划'], dskPQua: ['Quá hạn', '逾期'], dskPNay: ['Hôm nay', '今天'],
+  dskLoiTat: ['Lối tắt', '快捷入口'], dskGhiViec: ['Ghi việc', '记录工作'],
+  dskDoiAnh: ['Đổi ảnh nền', '更换背景图'], dskThemAnh: ['Thêm ảnh nhà máy', '添加工厂照片'], dskXoaAnh: ['Bỏ ảnh', '移除图片'],
+  dskAnhDaLuu: ['Đã lưu ảnh nền (lưu riêng trong Google Drive của chủ app)', '背景图已保存（私密保存在应用所有者的Google云端硬盘）'],
+  dskAnhXoa: ['Bỏ ảnh nền, dùng lại hình minh hoạ?', '移除背景图，恢复默认插图？']
+});
+Object.assign(ERR, { ANH_LOI: ['Không lưu được ảnh. Thử lại hoặc chọn ảnh khác.', '无法保存图片，请重试或换一张。'] });
+Object.assign(TX, { srvMissBanner: ['Ảnh nền trang chủ trên máy tính', '电脑版首页背景图'] });
+// Hình minh hoạ trung tính (không phải ảnh thật của nhà máy): mái răng cưa, dây chuyền, băng tải — vẽ bằng màu chủ đạo
+const DSK_ART = `<svg viewBox="0 0 900 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+  <defs><linearGradient id="dkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient></defs>
+  <rect width="900" height="200" fill="url(#dkSky)"/>
+  <g fill="currentColor" fill-opacity=".07"><circle cx="760" cy="52" r="70"/><circle cx="640" cy="20" r="40"/></g>
+  <path d="M120 200V112l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v122z" fill="currentColor" fill-opacity=".10"/>
+  <path d="M310 200V96h70v-30h26v30h120V70l44 26h150v104z" fill="currentColor" fill-opacity=".14"/>
+  <g fill="currentColor" fill-opacity=".22">${Array.from({ length: 9 }, (_, i) => `<rect x="${330 + i * 50}" y="118" width="30" height="16" rx="2"/>`).join('')}${Array.from({ length: 9 }, (_, i) => `<rect x="${330 + i * 50}" y="144" width="30" height="16" rx="2"/>`).join('')}</g>
+  <g stroke="currentColor" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 182h640"/><circle cx="170" cy="182" r="7"/><circle cx="770" cy="182" r="7"/>
+    <path d="M232 182v-16h34v16M330 182v-20h40v20M520 182v-14h30v14M650 182v-22h44v22"/>
+    <path d="M440 182v-34l26-20 22 12"/><circle cx="440" cy="148" r="4"/><path d="M488 140l10 8-6 8"/>
+    <g transform="translate(820 120)"><circle r="18"/><circle r="6"/><path d="M0-26v6M0 20v6M-26 0h6M20 0h6M-18-18l4 4M14 14l4 4M-18 18l4-4M14-14l4-4"/></g>
+  </g>
+</svg>`;
+function dskBanner() {
+  const me = S.me || {}, today = TODAY(), w = wday(today), id = S.base && S.base.banner;
+  let ca = '';
+  if (khXem()) { const o = khCaHT(); ca = `<span>${esc(khNhanVi(o))} <span class="zi" lang="zh-CN">${esc(khNhanZh(o))}</span></span>`; }
+  const sua = can('admin') && !srvOld('banner')
+    ? `<label class="dk-bandoi">${IC.img}<span>${esc(tv(id ? 'dskDoiAnh' : 'dskThemAnh'))} <span class="zi">${esc(tz(id ? 'dskDoiAnh' : 'dskThemAnh'))}</span></span><input type="file" accept="image/*" id="dkBanFile" hidden></label>`
+      + (id ? `<button class="dk-bandoi" data-act="dskBanXoa">${esc(tp('dskXoaAnh'))}</button>` : '') : '';
+  return `<section class="dk-ban" id="dkBan">${id ? anhImg({ id }, 'class="dk-banimg"') : DSK_ART}
+    <div class="dk-bantx"><b>${t('dskChao', { n: me.ten || '' })}</b><span>${WD_VI_F[w]} · ${fmtD(today)} <span class="zi" lang="zh-CN">${WD_ZH_F[w]}</span></span>${ca}</div>
+    ${sua ? `<div class="dk-banbtn">${sua}</div>` : ''}</section>`;
+}
+async function dskBanChon(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = await imgCompress(f, 1800, 450);
+    const d = await api('saveBanner', { data }, { timeout: 90 });
+    S.base.banner = d.banner || '';
+    if (d.banner) { imgGiu(d.banner, data); imgMayLuu(d.banner, data); }
+    render(); toast(t('dskAnhDaLuu'));
+  } catch (x) { toast(errMsg(x), true); }
+}
+// Số liệu chính: số lớn, nền trắng; đỏ khi cần xử lý
+function dskKpi(g) {
+  const today = TODAY(), ym = today.slice(0, 7), mo = +today.slice(5, 7), act = activeMay(), o = [];
+  const card = (k, v, big, sub, warn, a) => `<button class="dk-kpi${warn ? ' dk-do' : ''}" ${a}><b class="dk-kn">${big}</b><span class="dk-kl">${esc(tv(k, v))}<small>${esc(tz(k, v))}</small></span>${sub ? `<span class="dk-ks">${sub}</span>` : ''}</button>`;
+  o.push(card('dskKpiQua', null, g.qua.length, g.nay.length ? t('dskKpiNay', { n: g.nay.length }) : g.qua.length ? '' : t('dskKpiQuaOk'), g.qua.length > 0, 'data-act="listSt" data-st="qua"'));
+  const cvm = S.V.cv.filter(cvMo);
+  if (xemHet()) {
+    const q = cvm.filter(cvQua).length;
+    o.push(card('dskKpiViec', null, cvm.length, q ? `<span class="warnx">${t('mCvQua', { n: q })}</span>` : '', q > 0, 'data-act="cvLoc" data-v="' + (can('giaoviec') ? 'mo' : 'toi') + '"'));
+  } else {
+    const sc = cvm.filter((x) => x.loai === 'SUA'), q = sc.filter(cvQua).length;
+    o.push(card('dskKpiSc', null, sc.length, q ? `<span class="warnx">${t('mCvQua', { n: q })}</span>` : '', q > 0, 'data-act="tab" data-v="cv"'));
+  }
+  const done = S.V.ls.filter((x) => x.trangThai !== 'HUY' && x.ngay.slice(0, 7) === ym).length;
+  let plan = 0; act.forEach((m) => planFor(m, +today.slice(0, 4), today).forEach((k, d) => { if (d.slice(0, 7) === ym) plan++; }));
+  o.push(card('dskKpiBd', { m: mo }, `${done}<small>/${plan}</small>`, t('mXongKH'), false, 'data-act="tab" data-v="cal"'));
+  if (khXem()) {
+    const h = khCaHT(), tt = khTrangThai(h), k = srvOld('khinen') || !tt ? null : khKhi(h);
+    o.push(card('t_sx', null, tt ? `${tt.chay.length}<small>/${tt.chay.length + tt.dung.length} ${esc(tv('mSxChay'))}</small>` : '—',
+      !tt ? t('khChuaKH') : k && !k.du ? `<span class="warnx">${t('mSxThieuKhi', { q: fmtNum(k.thieuQ, 1) })}</span>` : `${esc(khNhanVi(h))} <span class="zi" lang="zh-CN">${esc(khNhanZh(h))}</span>`,
+      !!(k && !k.du), 'data-act="go" data-v="sx" id="sxTile"'));
+  }
+  const elec = activeCT().filter((c) => ctLoai(c) !== 'nuoc');
+  if (elec.length) {
+    const dt = dienThieu(), ghi = elec.filter((c) => S.V.csKey[c.ma + '|' + dt.ky]).length;
+    o.push(card(activeLoai('nuoc').length ? 'mDienNuoc' : 'mDien', { d: fmtDM(dt.ky) }, `${ghi}<small>/${elec.length}</small>`,
+      dt.thieu.length ? t('dskDienThieu', { n: dt.thieu.length }) : '', dt.ky <= today && dt.thieu.length > 0, 'data-act="tab" data-v="dien" id="dienTile"'));
+  }
+  if (can('may') && !srvOld('kd')) {
+    const kd = kdDem();
+    o.push(card('dskKpiKd', null, kd.qua, kd.sap ? t('dskKpiKdSap', { n: kd.sap }) : '', kd.qua > 0, 'data-act="kdLocMo" data-v="qua"'));
+  }
+  return o.join('');
+}
+// Bảo dưỡng trong một tuần (thứ Hai → Chủ nhật), cùng cách tính với lịch Bảo dưỡng (planRange): đã làm / quá hạn / hôm nay / kế hoạch.
+// Tuần này còn đếm riêng số máy đã quá hạn từ các tuần trước.
+function dskTuanDS(off) {
+  const today = TODAY(), d0 = addD(today, 7 * off - ((wday(today) + 6) % 7)), d6 = addD(d0, 6), ds = [];
+  let truoc = 0;
+  activeMay().forEach((m) => {
+    if (off === 0 && m.hoatDong && m.hanKeTiep && m.hanKeTiep < d0) truoc++;
+    planRange(m, d0, d6, today).forEach((k, d) => ds.push({ d, m, k }));
+  });
+  const thu = { qua: 0, nay: 1, kh: 2, xong: 3 };
+  ds.sort((a, b) => a.d.localeCompare(b.d) || thu[a.k] - thu[b.k] || a.m.ten.localeCompare(b.m.ten));
+  return { d0, d6, ds, truoc };
+}
+function dskTuanHtml() {
+  const off = S.f.dskTuan || 0, r = dskTuanDS(off), MAX = 10;
+  const P = { xong: ['p-xong', 'dskPXong'], qua: ['p-qua', 'dskPQua'], nay: ['p-nay', 'dskPNay'], kh: ['p-sap', 'dskPKh'] };
+  const row = (x) => { const w = wday(x.d), p = P[x.k];
+    return `<button class="dk-wr" data-act="may" data-ma="${esc(x.m.ma)}"><span class="dk-wd"><b>${WD_VI[w]} · ${WD_ZH[w]}</b><small>${fmtDM(x.d)}</small></span>
+      <span class="dk-wm"><b>${esc(x.m.ten)}</b><small>${esc(mh(x.m.ma))}${x.m.nhom ? ' · ' + esc(x.m.nhom) : ''}${x.m.viTri ? ' · ' + esc(x.m.viTri) : ''}</small></span>
+      <span class="pill ${p[0]}">${esc(tv(p[1]))}<span class="zi">${esc(tz(p[1]))}</span></span></button>`; };
+  let b = r.truoc ? `<button class="dk-wr truoc" data-act="listSt" data-st="qua"><span>${esc(tv('dskTuanTruoc', { n: r.truoc }))} <span class="zi">${esc(tz('dskTuanTruoc', { n: r.truoc }))}</span></span>${IC.chev}</button>` : '';
+  b += r.ds.slice(0, MAX).map(row).join('');
+  if (!r.ds.length && !r.truoc) b = `<div class="dk-wempty">${t('dskTuanTrong')}</div>`;
+  const them = r.ds.length > MAX ? `<button class="dk-wmore" data-act="tab" data-v="cal">${t('dskThem', { n: r.ds.length - MAX })} ›</button>` : '';
+  return `<div class="dk-card" id="dkTuan"><div class="dk-h"><h3>${t('dskTuan')}</h3><div class="dk-wnav">
+    <button class="dk-nb" data-act="dskTuan" data-v="-1" aria-label="‹">${IC.left}</button>
+    ${off ? `<button class="dk-nb nay" data-act="dskTuan" data-v="0">${esc(tp('dskTuanNay'))}</button>` : `<span>${esc(tp('dskTuanNay'))}</span>`}
+    <span>${fmtDM(r.d0)} – ${fmtDM(r.d6)}</span>
+    <button class="dk-nb" data-act="dskTuan" data-v="1" aria-label="›">${IC.chev}</button></div></div>
+    <div class="dk-wl">${b}</div>${them}</div>`;
+}
+// Lối tắt: mọi mục trong menu tài khoản được xem, ô vuông biểu tượng nét mảnh, số cần xử lý góc trên
+function dskTat() {
+  const qn = activeMay().filter((m) => { const k = stOf(m).k; return k === 'qua' || k === 'nay'; }).length;
+  const nc = can('giaoviec') ? S.V.cv.filter((x) => x.trangThai === 'CHO_GIAO' || x.trangThai === 'XONG').length : viecCuaToi().length;
+  const dem = { list: qn, cal: qn, cv: nc, dien: activeCT().length ? dienThieu().thieu.length : 0 };
+  let h = can('ghiviec') ? `<button class="dk-tile chinh" data-act="cvNew">${IC.plus}<b>${esc(tv('dskGhiViec'))}</b><small>${esc(tz('dskGhiViec'))}</small></button>` : '';
+  if (can('confirm')) { const n = viecCuaToi().length; h += `<button class="dk-tile" data-act="cvLoc" data-v="toi">${IC.user}<b>${esc(tv('cvCuaToi'))}</b><small>${esc(tz('cvCuaToi'))}</small>${n ? `<em>${n}</em>` : ''}</button>`; }
+  h += sideDS().slice(1).map(([v, lb, ic]) => `<button class="dk-tile" data-act="tab" data-v="${v}">${IC[ic]}<b>${esc(tv(lb))}</b><small>${esc(tz(lb))}</small>${dem[v] ? `<em>${dem[v]}</em>` : ''}</button>`).join('');
+  return h;
+}
+function dskHome(g) {
+  const al = homeAlerts(g);
+  const ghi = can('confirm') && can('ghiviec') ? `<button class="btn" data-act="cvNew">${IC.plus} ${t('dskGhiViec')}</button>` : '';
+  return `<div class="dk-home">${dskBanner()}
+    <div class="dk-kpis">${dskKpi(g)}</div>
+    <div class="dk-cols"><div class="dk-col">
+      ${can('may') ? srvWarn() : ''}
+      <div class="dk-card"><div class="dk-h"><h3>${t('viecCanLam')}</h3>${al.length ? `<span class="cnt">${al.length}</span>` : ''}${ghi}</div>
+        ${al.length ? `<div class="alerts" id="homeAlerts">${al.map(alertRow).join('')}</div>` : `<div class="empty">${t('khongCoViec')}</div>`}</div>
+      ${dskTuanHtml()}
+    </div><div class="dk-col"><div class="dk-card"><div class="dk-h"><h3>${t('dskLoiTat')}</h3></div><div class="dk-tiles">${dskTat()}</div></div></div></div>
+  </div>`;
+}
 // Danh sách ngoại lệ chờ duyệt (đã tải)
 function choDuyetDS() { return S.V && S.V.cs ? S.V.cs.filter((x) => x.trangThai === 'CHO_DUYET') : []; }
 // Số ghi ở kỳ k có cờ bất thường
@@ -4017,7 +4311,7 @@ VIEWS.lkChuyen = {
         <button class="btn ghost sm" data-act="lkChXuat" data-ma="">${IC.dl} ${t('lkChXuatAll')}</button></div>
       ${can('may') ? `<div class="sec" style="margin-top:14px"><h2>${t('lkNhapSec')}</h2></div><div class="help">${t('lkNhapHelp')}</div>
       <div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="lkMau">${IC.dl} ${t('lkMauBtn')}</button>
-      <label class="btn ghost sm filebtn">${IC.plus} ${t('lkNhapBtn')}<input type="file" id="lkFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>` : ''}</div>`;
+      <label class="btn ghost sm filebtn">${IC.plus} ${t('lkNhapBtn')}<input type="file" id="lkFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div>` : ''}</div>`;
     o += `<div class="list" style="margin-top:12px">${chs.map((c) => {
       const a = lkCuaCh(c.ma), nl = lkLoiN(a), nc = a.filter((r) => r.dc.k === 'canh').length;
       return `<div class="row" data-act="lkChMo" data-ma="${esc(c.ma)}" role="button" tabindex="0"><div class="main"><div class="nm">${esc(mh(c.ma))}${c.tenZh ? ` <span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</div>
@@ -4041,7 +4335,7 @@ function lkXlBtns(opt) {
   const d = opt.ma ? 'data-ma="' + esc(opt.ma) + '"' : 'data-ch="' + esc(opt.ch || '') + '"';
   return `<div class="card pad lkxl" style="margin:0 0 12px"><div class="help" style="margin:0 0 8px">${t('lkXlHelp')}</div>
     <div class="btns"><button type="button" class="btn ghost sm" data-act="lkMauMot" ${d}>${IC.dl} ${t('xlXuatBtn')}</button>
-    <label class="btn ghost sm filebtn">${IC.plus} ${t('xlNhapBtn')}<input type="file" data-chg="lkFileNhap" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div></div>`;
+    <label class="btn ghost sm filebtn">${IC.plus} ${t('xlNhapBtn')}<input type="file" data-chg="lkFileNhap" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
 }
 // ---------- Nhập linh kiện của máy từ file Excel (theo bảng mẫu) ----------
 const LK_COT = [['chuyen', 'xChuyen', ['chuyen', 'chuyen san xuat', '产线', '所属产线']], ['ma', 'code', ['ma may', 'ma thiet bi', '设备编号']], ['tenMay', 'thMay', ['ten may', 'thiet bi', '设备', '设备名称']],
@@ -4084,7 +4378,6 @@ function lkMauXlsx(opt) {
 }
 const mdTuChu = (v) => { const n = norm(v); return !n ? undefined : /^(thap|低|low)/.test(n) ? 'thap' : /^(cao|高|high)/.test(n) ? 'cao' : /^(tb|trung|中|med)/.test(n) ? 'tb' : undefined; };
 async function lkDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   for (const sh of sheets) {
@@ -4654,7 +4947,6 @@ const khoiTuChu = (v) => {
 };
 // Đọc một file Excel → các dòng thiết bị. Mỗi sheet là một loại; sheet "chi tiết" bỏ qua.
 async function tbDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   const out = [], ctSheets = [];
@@ -4737,7 +5029,7 @@ VIEWS.tbNhap = {
         <ul style="margin:8px 0 0;padding-left:18px">${k.loi.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul></div>`;
     }
     o += `<div class="card pad"><p class="help" style="margin:0 0 12px;font-size:13.5px">${t('tbNhapHelp')}</p>
-      <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
       <div class="err" id="tbErr" hidden></div></div>`;
     if (p.dangDoc) return o + `<div class="card pad empty">${t('tbNhapDoc')}</div>`;
     if (!p.ds) return o;
@@ -5777,6 +6069,12 @@ const ACT = {
   dienLoai: (el) => { S.f.dTab = 'bang'; S.f.dLoai = el.dataset.l; tab('dien'); },
   khoLoc: (el) => { S.f.khoF = el.dataset.v; S.f.khoQ = ''; S.f.khoTab = 'ton'; tab('kho'); },
   khoMo: (el) => { S.f.khoTab = (el && el.dataset.v) || 'ton'; tab('kho'); },
+  // Trang chủ máy tính: chuyển tuần ở khung "Bảo dưỡng đến hạn trong tuần"; bỏ ảnh nền
+  dskTuan: (el) => { const v = +el.dataset.v; S.f.dskTuan = v ? Math.max(-26, Math.min(26, (S.f.dskTuan || 0) + v)) : 0; const b = $('#dkTuan'); if (b) b.outerHTML = dskTuanHtml(); },
+  dskBanXoa: async () => {
+    if (!confirm(tp('dskAnhXoa'))) return;
+    try { await api('saveBanner', { xoa: 1 }); S.base.banner = ''; render(); } catch (x) { toast(errMsg(x), true); }
+  },
   khoTab: (el) => { S.f.khoTab = el.dataset.v; render(); },
   xdMine: (el) => { const q = S.Q.find((x) => x.opId === el.dataset.op); if (!q) return; q.p.ghiDe = true; q.st = 'cho'; delete q.err; saveQ(); rebuild(); flush().then(() => render()); render(); },  may: (el) => { if (topV().v === 'may' && topV().p.ma === el.dataset.ma) { closeSheet(); return; } go('may', { ma: el.dataset.ma, xn: el.dataset.xn === '1' }); },
   xn: (el) => openConfirm(el.dataset.ma),
@@ -9512,6 +9810,7 @@ Object.assign(ERR, {
   FILE_SAI: ['Không đọc được file. Chọn đúng file Excel (.xlsx) tải từ ERP.', '无法读取文件，请选择ERP导出的Excel（.xlsx）。'],
   FILE_XLS: ['File .xls (Excel cũ) chưa đọc được. Mở file bằng Excel hoặc Numbers rồi lưu lại dạng .xlsx.', '暂不支持.xls旧格式，请用Excel或Numbers另存为.xlsx。'],
   KHONG_COT: ['Không thấy cột 品号 (mã) và 品名 (tên) trong file.', '文件中找不到“品号”和“品名”列。'],
+  KHONG_COT_TRANG: ['Không thấy cột 品号 (mã) và 品名 (tên) trong 20 dòng đầu của trang nào. Đã xem: {m}.', '在各工作表前20行中找不到“品号”和“品名”列。已检查：{m}。'],
   IOS_CU: ['Điện thoại cần iOS 16.4 trở lên để đọc file Excel. Hãy cập nhật iOS.', '需要iOS 16.4或以上才能读取Excel，请更新系统。']
 });
 Object.assign(TITLES, { kho: 't_kho', khoNhap: 't_khoNhap' });
@@ -9538,13 +9837,13 @@ function unzipFile(buf) {
   let p = dv.getUint32(e + 16, true);
   for (let k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
     const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/^\/+/, '');
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/').replace(/^\/+/, ''); // vài phần mềm ghi đường dẫn bằng \
     ent[name.toLowerCase()] = { meth: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true), name };
     p += 46 + nl + xl + cl;
   }
   // bin = true: trả về Uint8Array (ảnh…), không thì chuỗi UTF-8 (XML trong file Excel)
   const get = async (name, bin) => {
-    const x = ent[String(name).replace(/^\/+/, '').toLowerCase()]; if (!x) return null;
+    const x = ent[String(name).replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase()]; if (!x) return null;
     const st = x.off + 30 + dv.getUint16(x.off + 26, true) + dv.getUint16(x.off + 28, true);
     const raw = u8.subarray(st, st + x.cs);
     if (x.meth === 0) return bin ? raw.slice() : td.decode(raw);
@@ -9556,7 +9855,13 @@ function unzipFile(buf) {
 }
 const xmlDec = (s) => String(s).replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (m, e) => (e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'amp' ? '&' : e === 'quot' ? '"' : e === 'apos' ? "'"
   : String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)))).replace(/_x([0-9A-Fa-f]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
-function xAttr(s, n) { const m = new RegExp('(?:^|\\s)' + n.replace(':', '\\:') + '="([^"]*)"').exec(s); return m ? xmlDec(m[1]) : null; }
+// Thuộc tính XML: chấp nhận nháy kép hoặc nháy đơn, tên có hoặc không có tiền tố (r:id, ns2:id…): file do phần mềm ERP tự ghi
+// hay viết khác Excel, mở bằng Excel rồi lưu lại thì mới chuẩn — trước đây người dùng phải đổi tên sheet + lưu lại mới nhập được
+function xAttr(s, n) {
+  const loc = n.split(':').pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp('(?:^|\\s)(?:[A-Za-z_][\\w.-]*:)?' + loc + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')').exec(s);
+  return m ? xmlDec(m[1] !== undefined ? m[1] : m[2]) : null;
+}
 function siText(x) {
   return xmlDec((x.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').match(/<t\b(?:[^>]*[^/>])?>[\s\S]*?<\/t>/g) || []).map((t) => t.replace(/^<t\b[^>]*>|<\/t>$/g, '')).join(''));
 }
@@ -9575,7 +9880,7 @@ function sheetRows(xml, sst) {
       let v;
       if (tt === 'inlineStr') v = siText(inner);
       else {
-        const vm = /<v>([\s\S]*?)<\/v>/.exec(inner), raw = vm ? xmlDec(vm[1]) : '';
+        const vm = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(inner), raw = vm ? xmlDec(vm[1]) : '';
         if (tt === 's') v = raw === '' ? '' : (sst[+raw] || '');
         else if (tt === 'str' || tt === 'e' || tt === 'b') v = raw;
         else v = raw !== '' && isFinite(+raw) ? +raw : raw;
@@ -9588,21 +9893,93 @@ function sheetRows(xml, sst) {
   return rows;
 }
 // Trả các trang: [{name, rows: () => Promise<mảng dòng>}]
+// Đọc được cả file Excel do phần mềm ERP tự ghi (thẻ có tiền tố x:…, đường dẫn / mã liên kết lạ, thiếu file liên kết),
+// và file đuôi .xls mà thật ra là bảng HTML hoặc XML (Excel 2003) — kiểu ERP hay xuất. .xls nhị phân thật thì nhờ lưu lại .xlsx.
 async function readXlsx(buf) {
-  const get = unzipFile(buf);
-  const wb = await get('xl/workbook.xml');
+  const u8 = new Uint8Array(buf);
+  if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) throw { code: 'FILE_XLS' };
+  if (!(u8[0] === 0x50 && u8[1] === 0x4B)) {
+    const dau = new TextDecoder('utf-8').decode(u8.subarray(0, 600)).replace(/^\uFEFF/, '').trim();
+    if (dau.charAt(0) === '<') return readXlsTxt(buf);
+    throw { code: 'FILE_SAI' };
+  }
+  const get0 = unzipFile(buf);
+  // Bỏ tiền tố namespace ở tên thẻ (<x:row> → <row>) để mọi bước đọc sau dùng chung một kiểu
+  const get = async (name) => { const x = await get0(name); return x === null ? null : x.replace(/<(\/?)[A-Za-z_][\w.-]*:(?=[A-Za-z_])/g, '<$1'); };
+  const relMap = (xml) => { const o = {}; (String(xml || '').match(/<Relationship\b[^>]*>/g) || []).forEach((r) => { o[String(xAttr(r, 'Id') || '').toLowerCase()] = { t: xAttr(r, 'Target') || '', ty: xAttr(r, 'Type') || '' }; }); return o; };
+  // Sổ làm việc: theo _rels/.rels (officeDocument), không có thì xl/workbook.xml
+  let wbP = 'xl/workbook.xml';
+  Object.values(relMap(await get('_rels/.rels'))).forEach((r) => { if (/officeDocument$/.test(r.ty) && r.t) wbP = r.t.replace(/^\/+/, '').replace(/^\.\//, ''); });
+  let wb = await get(wbP);
+  if (!wb && wbP !== 'xl/workbook.xml') { wbP = 'xl/workbook.xml'; wb = await get(wbP); }
   if (!wb) throw { code: 'FILE_SAI' };
-  const rels = (await get('xl/_rels/workbook.xml.rels')) || '', rel = {};
-  (rels.match(/<Relationship\b[^>]*>/g) || []).forEach((r) => { rel[xAttr(r, 'Id')] = { t: xAttr(r, 'Target') || '', ty: xAttr(r, 'Type') || '' }; });
-  const full = (t) => (t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''));
-  let sstP = 'xl/sharedStrings.xml';
+  const dir = wbP.indexOf('/') >= 0 ? wbP.slice(0, wbP.lastIndexOf('/') + 1) : '';
+  const rel = relMap(await get(dir + '_rels/' + wbP.slice(dir.length) + '.rels'));
+  const full = (t) => {
+    t = String(t || '').replace(/\\/g, '/');
+    if (t.charAt(0) === '/') return t.slice(1);
+    if (dir && t.toLowerCase().indexOf(dir.toLowerCase()) === 0) return t;
+    const parts = (dir + t.replace(/^\.\//, '')).split('/'), out = [];
+    parts.forEach((x) => { if (x === '..') out.pop(); else if (x !== '.') out.push(x); });
+    return out.join('/');
+  };
+  let sstP = dir + 'sharedStrings.xml';
   Object.values(rel).forEach((r) => { if (/\/sharedStrings$/.test(r.ty)) sstP = full(r.t); });
   const sx = await get(sstP);
   const sst = sx ? (sx.match(/<si\b[^>]*\/>|<si\b[^>]*>[\s\S]*?<\/si>/g) || []).map(siText) : [];
-  const sh = (wb.match(/<sheet\b[^>]*>/g) || []).map((x, i) => ({ name: xAttr(x, 'name') || 'Sheet' + (i + 1), rid: xAttr(x, 'r:id'), an: xAttr(x, 'state') }));
+  let sh = (wb.match(/<sheet\b[^>]*>/g) || []).map((x, i) => ({ name: xAttr(x, 'name') || 'Sheet' + (i + 1), rid: String(xAttr(x, 'r:id') || '').toLowerCase(), an: xAttr(x, 'state'), i }));
+  // Không có danh sách trang: lấy thẳng các file worksheets/sheetN.xml
+  if (!sh.length) sh = get0.ten.filter((n) => /worksheets\/[^/]+\.xml$/i.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .map((n, i) => ({ name: 'Sheet' + (i + 1), path: n, i }));
   return sh.filter((x) => x.an !== 'hidden' && x.an !== 'veryHidden').map((x) => ({
     name: x.name,
-    rows: async () => { const r = rel[x.rid]; const xml = r ? await get(full(r.t)) : null; return xml ? sheetRows(xml, sst) : []; }
+    rows: async () => {
+      const r = rel[x.rid];
+      let xml = x.path ? await get(x.path) : r ? await get(full(r.t)) : null;
+      if (!xml && !x.path) xml = await get(dir + 'worksheets/sheet' + (x.i + 1) + '.xml');
+      return xml ? sheetRows(xml, sst) : [];
+    }
+  }));
+}
+// File "Excel" dạng chữ: bảng HTML (<table>) hoặc XML Spreadsheet 2003 (<Workbook>) — ERP hay xuất kiểu này với đuôi .xls
+function readXlsTxt(buf) {
+  let txt = new TextDecoder('utf-8').decode(buf);
+  const cs = /charset\s*=\s*["']?\s*(gb2312|gbk|gb18030|big5)/i.exec(txt.slice(0, 3000));
+  if (cs || /\uFFFD/.test(txt.slice(0, 20000))) { try { txt = new TextDecoder(cs && /big5/i.test(cs[1]) ? 'big5' : 'gb18030').decode(buf); } catch (e) { /* giữ utf-8 */ } }
+  const dp = new DOMParser(), txtOf = (el) => String(el.textContent || '').replace(/\u00a0/g, ' ').trim();
+  if (/<(?:\w+:)?Workbook\b|urn:schemas-microsoft-com:office:spreadsheet/.test(txt.slice(0, 5000))) {
+    const doc = dp.parseFromString(txt, 'application/xml');
+    if (!doc.getElementsByTagName('parsererror').length) {
+      return Array.from(doc.getElementsByTagNameNS('*', 'Worksheet')).map((w, k) => ({
+        name: Array.from(w.attributes).filter((a) => a.localName === 'Name').map((a) => a.value)[0] || 'Sheet' + (k + 1),
+        rows: async () => {
+          const out = []; let ri = 0;
+          Array.from(w.getElementsByTagNameNS('*', 'Row')).forEach((r) => {
+            const ix = Array.from(r.attributes).find((a) => a.localName === 'Index'); if (ix) ri = (+ix.value || ri + 1) - 1;
+            const row = []; let ci = 0;
+            Array.from(r.childNodes).filter((c) => c.localName === 'Cell').forEach((c) => {
+              const cix = Array.from(c.attributes).find((a) => a.localName === 'Index'); if (cix) ci = (+cix.value || ci + 1) - 1;
+              const d = Array.from(c.childNodes).find((x) => x.localName === 'Data'), v = d ? txtOf(d) : '';
+              const ty = d && Array.from(d.attributes).find((a) => a.localName === 'Type');
+              row[ci] = ty && ty.value === 'Number' && v !== '' && isFinite(+v) ? +v : v;
+              const ma = Array.from(c.attributes).find((a) => a.localName === 'MergeAcross'); ci += 1 + (ma ? +ma.value || 0 : 0);
+            });
+            out[ri] = row; ri++;
+          });
+          for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = [];
+          return out;
+        }
+      }));
+    }
+  }
+  const doc = dp.parseFromString(txt, 'text/html');
+  return Array.from(doc.querySelectorAll('table')).filter((tb) => !tb.querySelector('table')).map((tb, k) => ({
+    name: 'Table' + (k + 1),
+    rows: async () => Array.from(tb.rows).map((tr) => {
+      const row = []; let ci = 0;
+      Array.from(tr.cells).forEach((td) => { row[ci] = txtOf(td); ci += Math.max(1, +td.colSpan || 1); });
+      return row;
+    })
   }));
 }
 function parseCsv(text) {
@@ -9691,7 +10068,6 @@ function gopFile(rows, h) {
 }
 async function docFileKho(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -9705,6 +10081,8 @@ async function docFileKho(file) {
     const cot = Object.keys(h.cot).map((k) => h.ten[h.cot[k]]).filter(Boolean);
     return Object.assign(g, { file: nm, sheet: sh.name, cot, coSL: h.cot.sl !== undefined });
   }
+  // Báo rõ đã xem những trang nào (tên trang không quan trọng: trang nào có cột 品号 + 品名 là được)
+  if (sheets.length) throw { code: 'KHONG_COT_TRANG', message: sheets.map((x) => x.name).join(', ').slice(0, 300) };
   throw { code: 'KHONG_COT' };
 }
 
@@ -9873,7 +10251,7 @@ function khoNhapInfo() {
 
 // ---------- Màn Kho linh kiện ----------
 function khoNhapBtn() {
-  return `<label class="btn y filebtn wide khobtn">${IC.dl}<span class="stk">${tv('khoNhapBtn')}<span class="zi">${tz('khoNhapBtn')}</span></span><input type="file" id="khoFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>`;
+  return `<label class="btn y filebtn wide khobtn">${IC.dl}<span class="stk">${tv('khoNhapBtn')}<span class="zi">${tz('khoNhapBtn')}</span></span><input type="file" id="khoFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>`;
 }
 // ---------- Kho linh kiện: một mục riêng, ba tab con (v2.67) ----------
 // Kiểm tra kho: xem tồn, nhắc hàng, mức báo · Nhập dữ liệu: file ERP, tồn an toàn, hàng đã về, lịch sử nhập ·
@@ -9990,12 +10368,12 @@ function khoTabNhapHtml() {
       <div style="display:grid;gap:8px;margin-top:10px">
       ${n ? `<button class="btn ghost wide" data-act="khoTenXuat" data-v="thieu">${IC.dl} ${t('khoTenXuatThieu', { n: fmtNum(n, 0) })}</button>` : ''}
       <button class="btn ghost wide" data-act="khoTenXuat" data-v="het">${IC.dl} ${t('khoTenXuatHet')}</button>
-      <label class="btn ghost wide filebtn">${IC.plus} ${t('khoTenNhap')}<input type="file" id="khoTenFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+      <label class="btn ghost wide filebtn">${IC.plus} ${t('khoTenNhap')}<input type="file" id="khoTenFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
       <div class="help" style="margin-top:6px">${t('khoTenHelp')}</div></div>`;
   }
   if (may && !srvOld('tonat')) o += sec('khoTonAT') + `<div class="card pad"><div style="display:grid;gap:8px">
     <button class="btn ghost wide" data-act="khoMauTon">${IC.dl} ${t('khoMauTonBtn')}</button>
-    <label class="btn ghost wide filebtn">${IC.dl} ${t('khoNapTonBtn')}<input type="file" id="khoMinFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+    <label class="btn ghost wide filebtn">${IC.dl} ${t('khoNapTonBtn')}<input type="file" id="khoMinFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
     <div class="help" style="margin-top:6px">${t('khoMauHelp')}</div></div>`;
   if (may && S.V) {
     const cm = cmDS().length;
@@ -10336,7 +10714,7 @@ function khoMucTongHtml() {
   });
   o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="khoLoai" data-v="all">${IC.list} ${esc(tv('khoMucXemHet', { n: fmtNum(vis.length, 0) }))}</button>
     <button class="btn ghost" data-act="khoMucXuat">${IC.dl} ${t('khoMucXuat')}</button></div>`;
-  if (can('may') && !srvOld('khodsmuc')) o += `<div class="btns" style="margin-top:8px"><label class="btn ghost filebtn">${IC.plus} ${t('khoDsMuc')}<input type="file" id="khoDsMucFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+  if (can('may') && !srvOld('khodsmuc')) o += `<div class="btns" style="margin-top:8px"><label class="btn ghost filebtn">${IC.plus} ${t('khoDsMuc')}<input type="file" id="khoDsMucFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
     <div class="help" style="margin-top:6px">${t('khoDsMucHelp')}</div>`;
   return o;
 }
@@ -10358,7 +10736,6 @@ function khoTenBlob(tatCa) {
 }
 async function docFileTenSN(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -10423,7 +10800,6 @@ async function khoChonFileTen(e) {
 const KHO_DS_COT = /^(ma linh kien|ma lk|ma erp|ma san pham|ma vat tu|ma hang|ma kho|ma vt|ma)$|品号|料号|物料编码|物料代码|零件编码/;
 async function docFileDsMuc(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -13347,7 +13723,6 @@ function timCotMin(rows) {
 }
 async function docFileMin(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -13879,7 +14254,7 @@ VIEWS.sp = {
     let o = `<div class="card pad"><div style="font-weight:700">${t('spN', { n: ds.length, c: ch.length })}</div>
       <div class="note" style="margin:8px 0 0;font-size:13px">${IC.lock || ''} ${t('spBaoMat')}</div>
       ${sua ? `<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="spThem">${IC.plus} ${t('spThem')}</button>
-        <label class="btn ghost sm filebtn">${IC.dl} ${t('spNhap')}<input type="file" id="spFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+        <label class="btn ghost sm filebtn">${IC.dl} ${t('spNhap')}<input type="file" id="spFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
         <button class="btn ghost sm" data-act="spXuat">${IC.dl} ${t('spXuat')}</button>
         <label class="btn ghost sm filebtn">${IC.cam} ${t('spAnhNhap')}<input type="file" id="spAnhNhieu" accept=".zip,application/zip,image/*" multiple></label></div>
         <div class="help" style="margin-top:6px">${t('spAnhNhapHelp')}</div>` : ''}
@@ -13988,7 +14363,6 @@ function spBlob() {
 }
 async function docFileSP(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -14338,6 +14712,7 @@ Object.assign(ACT, {
 // Lưu theo ca trên máy chủ (bảng KeHoachCa — cùng cột với app Ghi chú & Tài liệu). Chọn ca → chuyền chạy / dừng, đổi sản phẩm,
 // số máy nén khí cần mở (tính như mục Máy nén khí: tổng lượng khí các chuyền chạy ÷ lượng khí một máy cấp, làm tròn lên).
 SRV_PHAN.push(['kehoach', '2.84.0', 'srvMissKH']);
+SRV_PHAN.push(['banner', '2.90.0', 'srvMissBanner']);
 SRV_PHAN.push(['sx86', '2.86.0', 'srvMiss86']);
 SRV_PHAN.push(['tudong', '2.88.0', 'srvMiss88']);
 Object.assign(TITLES, { sxLs: 't_sxLs' });
@@ -16232,7 +16607,6 @@ function kdNgayTxt(v) {
 }
 async function docFileKD(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -16329,7 +16703,7 @@ VIEWS.kd = {
         <button class="btn ghost sm" data-act="kdXuat">${IC.dl} ${t('kdXuat')}</button>
         <button class="btn ghost sm" data-act="kdMauTai">${IC.dl} ${t('kdMauTai')}</button>
         <button class="btn ghost sm" data-act="kdNhapFile">${IC.plus} ${t('kdNhap')}</button></div>
-      <input type="file" id="kdFile" accept=".xlsx,.csv,.txt" hidden>
+      <input type="file" id="kdFile" accept=".xlsx,.xls,.csv,.txt" hidden>
       ${che !== 'ds' ? '' : sec('kdMo', tv('kdTongN', { n: ds.length }))
       + `<div class="list">${ds.length ? ds.map(kdRow).join('') : `<div class="card empty">${t('kdTrong')}</div>`}</div>`}`;
   }
@@ -22110,7 +22484,7 @@ VIEWS.lkChoMa = {
     const ds = cmDS(); p.ma = p.ma || {};
     let o = `<div class="card pad"><p class="help" style="margin:0">${t('cmHelp')}</p>
       <div class="btns" style="margin-top:10px"><button class="btn sm" data-act="cmXuat"${ds.length ? '' : ' disabled'}>${IC.dl} ${t('cmXuat')}</button>
-        <label class="btn ghost sm filebtn">${IC.plus} ${t('cmNhap')}<input type="file" id="cmFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div></div>`;
+        <label class="btn ghost sm filebtn">${IC.plus} ${t('cmNhap')}<input type="file" id="cmFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
     if (!ds.length) return o + `<div class="card empty" style="margin-top:12px">${t('cmTrong')}</div>`;
     o += `<div class="list" style="margin-top:12px">${ds.map((g, i) => {
       return `<div class="row" style="display:block"><div class="nm" style="font-weight:700">${lkTenH(g.ten)}${g.qc ? ` <span class="mono qc">${esc(g.qc)}</span>` : ''}</div>
@@ -22150,7 +22524,6 @@ function cmXlsx(ds) {
 }
 // Đọc lại file đã điền mã: cần hai cột "Mã tạm" và "Mã ERP mới"
 async function cmDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   for (const sh of sheets) {

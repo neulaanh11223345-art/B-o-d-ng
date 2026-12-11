@@ -1,8 +1,23 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.88.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.88.1, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.88.1: ô Trực ca có thêm người trong Lịch trực
+
+Ô **Trực ca 值班** ở màn **Chọn ca** trước đây chỉ có người trực Sản xuất (**Phân công ca trực**, nhóm SX). Nay ô có thêm một dòng **Lịch trực 值班表** cho mỗi người xếp trong **Lịch trực tháng** có giờ trực rơi vào ca đang xem, kèm tên tiếng Trung và giờ trực (ví dụ *17:00 – 21:00*).
+- Tính theo giờ trực thật của từng người: giờ riêng của lượt trực nếu có, không thì giờ mặc định (ngày thường, Chủ nhật) ở **Lịch trực → Sửa giờ mặc định**.
+  - Giờ ngày thường 17:00 – 21:00 thì người đó hiện ở cả ca ngày (17:00 – 19:30) và ca đêm (19:30 – 21:00).
+  - Chủ nhật 07:30 – 17:00 thì chỉ hiện ở ca ngày.
+  - Lượt trực qua 0 giờ (ví dụ 22:00 – 02:00) thuộc ca đêm.
+- Người điểm danh nghỉ hôm đó không hiện.
+- Ngày chưa xếp ai thì ô chỉ còn dòng người trực Sản xuất, như trước.
+- Số điện thoại: người trong Lịch trực là tài khoản trong app, tài khoản chưa có ô số điện thoại nên dòng này chỉ có tên và giờ trực.
+
+Nâng cấp:
+1. Đăng lại `app-v2.88.1.html` (hoặc thư mục `docs/`).
+2. Máy chủ: chưa dán bản 2.88.0 thì dán `Code.gs-v2.88.1.txt` (gồm cả phần ca tự đổi của 2.88.0). Đã dán 2.88.0 rồi thì dán lại hay không đều được, vì 2.88.1 chỉ đổi số phiên bản ở máy chủ.
 
 ## Điểm mới của v2.88.0: ca sản xuất tự đổi đúng giờ
 
