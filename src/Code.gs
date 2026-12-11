@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.89.0';
+var PHIEN_BAN = '2.90.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -432,6 +432,7 @@ function dieuHuong(a, p, req) {
     case 'backupRestore': canQuyen(u, 'caidat'); return khoiPhuc(u, p);
     case 'archiveInfo': canQuyen(u, 'caidat'); return { nam: demLuuTru(), luuTru: docLuuTru() };
     case 'archiveRun': canQuyen(u, 'caidat'); return luuTruNam(u, p);
+    case 'saveBanner': canQuyen(u, 'caidat'); return luuBanner(u, p);
     case 'photo': return docAnh(p);
     case 'photos': return docNhieuAnh(p);
     case 'productThumbs': canQuyen(u, 'xemsp'); canQuyen(u, 'suasp'); return spAnhNhoLo(u, p);
@@ -1348,6 +1349,7 @@ function layDuLieu(u) {
     taiLieu: tlChoNguoi(u),
     tlInfo: coQuyen(u, 'tailieu') ? tlThongTinNhe() : null,
     khoaKy: docKhoaKy(),
+    banner: s(PropertiesService.getScriptProperties().getProperty(BANNER_KEY)),
     congViec: docCongViec().filter(function (x) { return (CV_MO.indexOf(x.trangThai) >= 0 || x.trangThai === 'XONG' || x.lucTao >= tu) && xemViec(u, x); }).map(sachCV),
     viecLap: coQuyen(u, 'xemhet') ? docViecLap().map(sachCV) : [],
     tangCa: docTangCa().filter(function (x) { return !x.xoa && x.ngay >= tu && (coQuyen(u, 'xemhet') || x.uid === u.id); }).map(sachTC),
@@ -3956,6 +3958,21 @@ function luuAnhDrive(dataUrl, ten) {
   } catch (e) {
     return null;
   }
+}
+// Ảnh nền trang chủ trên máy tính (v2.90): Quản trị tải ảnh nhà máy lên ngay trong app. Ảnh lưu RIÊNG TƯ trong folder ảnh
+// của chủ sheet (không công khai, không nằm trên GitHub); app đọc qua hành động 'photo' như ảnh đính kèm, cần đăng nhập.
+var BANNER_KEY = 'BANNER_ID';
+function luuBanner(u, p) {
+  var ps = PropertiesService.getScriptProperties(), cu = s(ps.getProperty(BANNER_KEY)), moi = '';
+  if (!p.xoa) {
+    var r = luuAnhDrive(p.data, 'anh_nen_trang_chu.jpg');
+    if (!r) throw loi('ANH_LOI', 'Không lưu được ảnh · 无法保存图片');
+    moi = r.id;
+    ps.setProperty(BANNER_KEY, moi);
+  } else ps.deleteProperty(BANNER_KEY);
+  if (cu && cu !== moi) { try { DriveApp.getFileById(cu).setTrashed(true); } catch (e) { /* đã xoá tay */ } }
+  ghiNhatKy(u, 'SUA_CAI_DAT', 'CaiDat', 'banner', cu, moi, '');
+  return { banner: moi };
 }
 // Chuẩn hoá mảng ảnh: [{loai, data|id, ten}] → [{loai, id, ten}] (hoặc fallback data cắt nhỏ)
 function sachAnh(anh, tenGoc) {

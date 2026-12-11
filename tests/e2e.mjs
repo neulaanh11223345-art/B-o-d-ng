@@ -4660,6 +4660,70 @@ ok('Bản 2.89: chuông nhắc thiếu (mã kế hoạch chưa khớp danh mục
 }
 ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file ERP tự ghi (tiền tố x:, nháy đơn, đường dẫn lạ, có trang tham số), .xls dạng HTML / XML 2003; .xls nhị phân báo lưu lại .xlsx');
 
+// 82. Giao diện máy tính kiểu bảng điều khiển (v2.90): thanh bên trắng, tiêu đề lớn song ngữ, Trực tuyến + tên / vai trò;
+//     trang chủ có ảnh nền (hình minh hoạ, Quản trị đổi được ảnh thật), hàng số liệu, Việc cần làm, đến hạn trong tuần, lối tắt.
+//     Điện thoại giữ trang chủ cũ.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+  await ctx.clock.setFixedTime(new Date('2026-12-11T03:00:00Z'));
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror82: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console82: ' + m.text()); });
+  const w = (ms) => pg.waitForTimeout(ms || 350);
+  await pg.goto(URL_DEMO); await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV001');
+  for (const k of '111111') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await w(900);
+  const g = await pg.evaluate(() => ({
+    side: getComputedStyle(document.querySelector('.side')).backgroundColor,
+    on: getComputedStyle(document.querySelector('.side .nav.on')).backgroundColor,
+    ttl: getComputedStyle(document.querySelector('#barTitle')).fontSize,
+    sync: document.querySelector('#syncBtn').textContent, me: document.querySelector('#meInfo').innerText.replace(/\s+/g, ' '),
+    meVis: getComputedStyle(document.querySelector('#meInfo')).display !== 'none', meBtn: getComputedStyle(document.querySelector('#meBtn')).display,
+    ban: !!document.querySelector('.dk-ban svg'), kpi: document.querySelectorAll('.dk-kpi').length,
+    tat: [...document.querySelectorAll('.dk-tile')].map((x) => x.dataset.v || x.dataset.act), side2: sideDS().slice(1).map((x) => x[0]),
+    alerts: document.querySelectorAll('#homeAlerts .alert').length, mtiles: document.querySelectorAll('.mtiles').length }));
+  assert.equal(g.side, 'rgb(255, 255, 255)', 'thanh bên nền trắng');
+  assert.notEqual(g.on, 'rgb(255, 255, 255)', 'mục đang chọn có nền xanh nhạt');
+  assert.equal(g.ttl, '24px', 'tiêu đề lớn');
+  assert.match(g.sync, /Trực tuyến · 在线/);
+  assert.match(g.me, /Quản trị · 管理员/); assert.ok(g.meVis); assert.equal(g.meBtn, 'none');
+  assert.ok(g.ban, 'chưa có ảnh thì dùng hình minh hoạ, không có ảnh thật nhà máy');
+  assert.ok(g.kpi >= 5, 'hàng số liệu chính'); assert.ok(g.alerts > 0); assert.equal(g.mtiles, 0, 'không còn các ô màu');
+  assert.deepEqual(g.tat.filter((v) => g.side2.includes(v)), g.side2, 'lối tắt đủ các mục của menu');
+  // Ô số liệu: máy quá hạn số đỏ, bấm mở đúng danh sách
+  const kq = pg.locator('.dk-kpi[data-st="qua"]');
+  assert.ok(await kq.evaluate((e) => e.classList.contains('dk-do')));
+  await kq.click(); await w(700);
+  assert.deepEqual(await pg.evaluate(() => [topV().v, S.f.calSt]), ['cal', 'qua']);
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(600);
+  // Đến hạn trong tuần: chuyển tuần sau / về tuần này; khớp với lịch (planRange)
+  const tuan = () => pg.evaluate(() => ({ rng: document.querySelector('#dkTuan .dk-wnav').innerText.replace(/\s+/g, ' '), n: document.querySelectorAll('#dkTuan .dk-wr[data-ma]').length,
+    truoc: !!document.querySelector('#dkTuan .dk-wr.truoc') }));
+  let t0 = await tuan();
+  assert.match(t0.rng, /Tuần này · 本周 07\/12 – 13\/12/); assert.ok(t0.truoc, 'tuần này báo máy quá hạn từ trước');
+  await pg.click('#dkTuan [data-act="dskTuan"][data-v="1"]'); await w(300);
+  const t1 = await tuan();
+  assert.match(t1.rng, /14\/12 – 20\/12/); assert.equal(t1.truoc, false);
+  const kv = await pg.evaluate(() => { const r = dskTuanDS(1); let n = 0; activeMay().forEach((m) => { n += planRange(m, r.d0, r.d6, TODAY()).size; }); return [r.ds.length, n]; });
+  assert.equal(kv[0], kv[1], 'số mục trong tuần = số ô trên lịch bảo dưỡng');
+  await pg.click('#dkTuan [data-act="dskTuan"][data-v="0"]'); await w(300);
+  assert.match((await tuan()).rng, /07\/12 – 13\/12/);
+  if (SHOTS) { await w(250); await pg.screenshot({ path: join(SHOTS, '82-may-tinh-trang-chu.png') }); }
+  // Quản trị đổi ảnh nền: lưu qua máy chủ (riêng tư), hiện ảnh thay hình minh hoạ; bỏ ảnh thì về lại hình minh hoạ
+  await pg.setInputFiles('#dkBanFile', { name: 'nha-may.png', mimeType: 'image/png', buffer: PNG65 });
+  await pg.waitForFunction(() => S.base.banner && document.querySelector('.dk-ban img.dk-banimg'), null, { timeout: 15000 }); await w(400);
+  assert.equal(await pg.locator('.dk-ban > svg').count(), 0);
+  pg.once('dialog', (d) => d.accept());
+  await pg.click('[data-act="dskBanXoa"]'); await w(800);
+  assert.deepEqual(await pg.evaluate(() => [S.base.banner, !!document.querySelector('.dk-ban > svg')]), ['', true]);
+  // Điện thoại: trang chủ cũ (Tổng quan các ô), không có bố cục máy tính
+  await pg.setViewportSize({ width: 390, height: 844 }); await pg.evaluate(() => render()); await w(500);
+  assert.deepEqual(await pg.evaluate(() => [!!document.querySelector('.dk-home'), document.querySelectorAll('.mtiles .mtile').length > 0,
+    getComputedStyle(document.querySelector('.side')).display, getComputedStyle(document.querySelector('#meInfo')).display]), [false, true, 'none', 'none'], 'điện thoại giữ nguyên');
+  await ctx.close();
+}
+ok('Bản 2.90: giao diện máy tính kiểu bảng điều khiển — thanh bên trắng, tiêu đề lớn, Trực tuyến + vai trò, ảnh nền đổi được, số liệu lớn, đến hạn trong tuần, lối tắt; điện thoại giữ nguyên');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);
