@@ -4014,7 +4014,7 @@ VIEWS.lkChuyen = {
         <button class="btn ghost sm" data-act="lkChXuat" data-ma="">${IC.dl} ${t('lkChXuatAll')}</button></div>
       ${can('may') ? `<div class="sec" style="margin-top:14px"><h2>${t('lkNhapSec')}</h2></div><div class="help">${t('lkNhapHelp')}</div>
       <div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="lkMau">${IC.dl} ${t('lkMauBtn')}</button>
-      <label class="btn ghost sm filebtn">${IC.plus} ${t('lkNhapBtn')}<input type="file" id="lkFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>` : ''}</div>`;
+      <label class="btn ghost sm filebtn">${IC.plus} ${t('lkNhapBtn')}<input type="file" id="lkFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div>` : ''}</div>`;
     o += `<div class="list" style="margin-top:12px">${chs.map((c) => {
       const a = lkCuaCh(c.ma), nl = lkLoiN(a), nc = a.filter((r) => r.dc.k === 'canh').length;
       return `<div class="row" data-act="lkChMo" data-ma="${esc(c.ma)}" role="button" tabindex="0"><div class="main"><div class="nm">${esc(mh(c.ma))}${c.tenZh ? ` <span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</div>
@@ -4038,7 +4038,7 @@ function lkXlBtns(opt) {
   const d = opt.ma ? 'data-ma="' + esc(opt.ma) + '"' : 'data-ch="' + esc(opt.ch || '') + '"';
   return `<div class="card pad lkxl" style="margin:0 0 12px"><div class="help" style="margin:0 0 8px">${t('lkXlHelp')}</div>
     <div class="btns"><button type="button" class="btn ghost sm" data-act="lkMauMot" ${d}>${IC.dl} ${t('xlXuatBtn')}</button>
-    <label class="btn ghost sm filebtn">${IC.plus} ${t('xlNhapBtn')}<input type="file" data-chg="lkFileNhap" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div></div>`;
+    <label class="btn ghost sm filebtn">${IC.plus} ${t('xlNhapBtn')}<input type="file" data-chg="lkFileNhap" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
 }
 // ---------- Nhập linh kiện của máy từ file Excel (theo bảng mẫu) ----------
 const LK_COT = [['chuyen', 'xChuyen', ['chuyen', 'chuyen san xuat', '产线', '所属产线']], ['ma', 'code', ['ma may', 'ma thiet bi', '设备编号']], ['tenMay', 'thMay', ['ten may', 'thiet bi', '设备', '设备名称']],
@@ -4081,7 +4081,6 @@ function lkMauXlsx(opt) {
 }
 const mdTuChu = (v) => { const n = norm(v); return !n ? undefined : /^(thap|低|low)/.test(n) ? 'thap' : /^(cao|高|high)/.test(n) ? 'cao' : /^(tb|trung|中|med)/.test(n) ? 'tb' : undefined; };
 async function lkDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   for (const sh of sheets) {
@@ -4651,7 +4650,6 @@ const khoiTuChu = (v) => {
 };
 // Đọc một file Excel → các dòng thiết bị. Mỗi sheet là một loại; sheet "chi tiết" bỏ qua.
 async function tbDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   const out = [], ctSheets = [];
@@ -4734,7 +4732,7 @@ VIEWS.tbNhap = {
         <ul style="margin:8px 0 0;padding-left:18px">${k.loi.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul></div>`;
     }
     o += `<div class="card pad"><p class="help" style="margin:0 0 12px;font-size:13.5px">${t('tbNhapHelp')}</p>
-      <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
       <div class="err" id="tbErr" hidden></div></div>`;
     if (p.dangDoc) return o + `<div class="card pad empty">${t('tbNhapDoc')}</div>`;
     if (!p.ds) return o;
@@ -9509,6 +9507,7 @@ Object.assign(ERR, {
   FILE_SAI: ['Không đọc được file. Chọn đúng file Excel (.xlsx) tải từ ERP.', '无法读取文件，请选择ERP导出的Excel（.xlsx）。'],
   FILE_XLS: ['File .xls (Excel cũ) chưa đọc được. Mở file bằng Excel hoặc Numbers rồi lưu lại dạng .xlsx.', '暂不支持.xls旧格式，请用Excel或Numbers另存为.xlsx。'],
   KHONG_COT: ['Không thấy cột 品号 (mã) và 品名 (tên) trong file.', '文件中找不到“品号”和“品名”列。'],
+  KHONG_COT_TRANG: ['Không thấy cột 品号 (mã) và 品名 (tên) trong 20 dòng đầu của trang nào. Đã xem: {m}.', '在各工作表前20行中找不到“品号”和“品名”列。已检查：{m}。'],
   IOS_CU: ['Điện thoại cần iOS 16.4 trở lên để đọc file Excel. Hãy cập nhật iOS.', '需要iOS 16.4或以上才能读取Excel，请更新系统。']
 });
 Object.assign(TITLES, { kho: 't_kho', khoNhap: 't_khoNhap' });
@@ -9535,13 +9534,13 @@ function unzipFile(buf) {
   let p = dv.getUint32(e + 16, true);
   for (let k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
     const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/^\/+/, '');
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/').replace(/^\/+/, ''); // vài phần mềm ghi đường dẫn bằng \
     ent[name.toLowerCase()] = { meth: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true), name };
     p += 46 + nl + xl + cl;
   }
   // bin = true: trả về Uint8Array (ảnh…), không thì chuỗi UTF-8 (XML trong file Excel)
   const get = async (name, bin) => {
-    const x = ent[String(name).replace(/^\/+/, '').toLowerCase()]; if (!x) return null;
+    const x = ent[String(name).replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase()]; if (!x) return null;
     const st = x.off + 30 + dv.getUint16(x.off + 26, true) + dv.getUint16(x.off + 28, true);
     const raw = u8.subarray(st, st + x.cs);
     if (x.meth === 0) return bin ? raw.slice() : td.decode(raw);
@@ -9553,7 +9552,13 @@ function unzipFile(buf) {
 }
 const xmlDec = (s) => String(s).replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (m, e) => (e === 'lt' ? '<' : e === 'gt' ? '>' : e === 'amp' ? '&' : e === 'quot' ? '"' : e === 'apos' ? "'"
   : String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)))).replace(/_x([0-9A-Fa-f]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
-function xAttr(s, n) { const m = new RegExp('(?:^|\\s)' + n.replace(':', '\\:') + '="([^"]*)"').exec(s); return m ? xmlDec(m[1]) : null; }
+// Thuộc tính XML: chấp nhận nháy kép hoặc nháy đơn, tên có hoặc không có tiền tố (r:id, ns2:id…): file do phần mềm ERP tự ghi
+// hay viết khác Excel, mở bằng Excel rồi lưu lại thì mới chuẩn — trước đây người dùng phải đổi tên sheet + lưu lại mới nhập được
+function xAttr(s, n) {
+  const loc = n.split(':').pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp('(?:^|\\s)(?:[A-Za-z_][\\w.-]*:)?' + loc + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')').exec(s);
+  return m ? xmlDec(m[1] !== undefined ? m[1] : m[2]) : null;
+}
 function siText(x) {
   return xmlDec((x.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').match(/<t\b(?:[^>]*[^/>])?>[\s\S]*?<\/t>/g) || []).map((t) => t.replace(/^<t\b[^>]*>|<\/t>$/g, '')).join(''));
 }
@@ -9572,7 +9577,7 @@ function sheetRows(xml, sst) {
       let v;
       if (tt === 'inlineStr') v = siText(inner);
       else {
-        const vm = /<v>([\s\S]*?)<\/v>/.exec(inner), raw = vm ? xmlDec(vm[1]) : '';
+        const vm = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(inner), raw = vm ? xmlDec(vm[1]) : '';
         if (tt === 's') v = raw === '' ? '' : (sst[+raw] || '');
         else if (tt === 'str' || tt === 'e' || tt === 'b') v = raw;
         else v = raw !== '' && isFinite(+raw) ? +raw : raw;
@@ -9585,21 +9590,93 @@ function sheetRows(xml, sst) {
   return rows;
 }
 // Trả các trang: [{name, rows: () => Promise<mảng dòng>}]
+// Đọc được cả file Excel do phần mềm ERP tự ghi (thẻ có tiền tố x:…, đường dẫn / mã liên kết lạ, thiếu file liên kết),
+// và file đuôi .xls mà thật ra là bảng HTML hoặc XML (Excel 2003) — kiểu ERP hay xuất. .xls nhị phân thật thì nhờ lưu lại .xlsx.
 async function readXlsx(buf) {
-  const get = unzipFile(buf);
-  const wb = await get('xl/workbook.xml');
+  const u8 = new Uint8Array(buf);
+  if (u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) throw { code: 'FILE_XLS' };
+  if (!(u8[0] === 0x50 && u8[1] === 0x4B)) {
+    const dau = new TextDecoder('utf-8').decode(u8.subarray(0, 600)).replace(/^\uFEFF/, '').trim();
+    if (dau.charAt(0) === '<') return readXlsTxt(buf);
+    throw { code: 'FILE_SAI' };
+  }
+  const get0 = unzipFile(buf);
+  // Bỏ tiền tố namespace ở tên thẻ (<x:row> → <row>) để mọi bước đọc sau dùng chung một kiểu
+  const get = async (name) => { const x = await get0(name); return x === null ? null : x.replace(/<(\/?)[A-Za-z_][\w.-]*:(?=[A-Za-z_])/g, '<$1'); };
+  const relMap = (xml) => { const o = {}; (String(xml || '').match(/<Relationship\b[^>]*>/g) || []).forEach((r) => { o[String(xAttr(r, 'Id') || '').toLowerCase()] = { t: xAttr(r, 'Target') || '', ty: xAttr(r, 'Type') || '' }; }); return o; };
+  // Sổ làm việc: theo _rels/.rels (officeDocument), không có thì xl/workbook.xml
+  let wbP = 'xl/workbook.xml';
+  Object.values(relMap(await get('_rels/.rels'))).forEach((r) => { if (/officeDocument$/.test(r.ty) && r.t) wbP = r.t.replace(/^\/+/, '').replace(/^\.\//, ''); });
+  let wb = await get(wbP);
+  if (!wb && wbP !== 'xl/workbook.xml') { wbP = 'xl/workbook.xml'; wb = await get(wbP); }
   if (!wb) throw { code: 'FILE_SAI' };
-  const rels = (await get('xl/_rels/workbook.xml.rels')) || '', rel = {};
-  (rels.match(/<Relationship\b[^>]*>/g) || []).forEach((r) => { rel[xAttr(r, 'Id')] = { t: xAttr(r, 'Target') || '', ty: xAttr(r, 'Type') || '' }; });
-  const full = (t) => (t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''));
-  let sstP = 'xl/sharedStrings.xml';
+  const dir = wbP.indexOf('/') >= 0 ? wbP.slice(0, wbP.lastIndexOf('/') + 1) : '';
+  const rel = relMap(await get(dir + '_rels/' + wbP.slice(dir.length) + '.rels'));
+  const full = (t) => {
+    t = String(t || '').replace(/\\/g, '/');
+    if (t.charAt(0) === '/') return t.slice(1);
+    if (dir && t.toLowerCase().indexOf(dir.toLowerCase()) === 0) return t;
+    const parts = (dir + t.replace(/^\.\//, '')).split('/'), out = [];
+    parts.forEach((x) => { if (x === '..') out.pop(); else if (x !== '.') out.push(x); });
+    return out.join('/');
+  };
+  let sstP = dir + 'sharedStrings.xml';
   Object.values(rel).forEach((r) => { if (/\/sharedStrings$/.test(r.ty)) sstP = full(r.t); });
   const sx = await get(sstP);
   const sst = sx ? (sx.match(/<si\b[^>]*\/>|<si\b[^>]*>[\s\S]*?<\/si>/g) || []).map(siText) : [];
-  const sh = (wb.match(/<sheet\b[^>]*>/g) || []).map((x, i) => ({ name: xAttr(x, 'name') || 'Sheet' + (i + 1), rid: xAttr(x, 'r:id'), an: xAttr(x, 'state') }));
+  let sh = (wb.match(/<sheet\b[^>]*>/g) || []).map((x, i) => ({ name: xAttr(x, 'name') || 'Sheet' + (i + 1), rid: String(xAttr(x, 'r:id') || '').toLowerCase(), an: xAttr(x, 'state'), i }));
+  // Không có danh sách trang: lấy thẳng các file worksheets/sheetN.xml
+  if (!sh.length) sh = get0.ten.filter((n) => /worksheets\/[^/]+\.xml$/i.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .map((n, i) => ({ name: 'Sheet' + (i + 1), path: n, i }));
   return sh.filter((x) => x.an !== 'hidden' && x.an !== 'veryHidden').map((x) => ({
     name: x.name,
-    rows: async () => { const r = rel[x.rid]; const xml = r ? await get(full(r.t)) : null; return xml ? sheetRows(xml, sst) : []; }
+    rows: async () => {
+      const r = rel[x.rid];
+      let xml = x.path ? await get(x.path) : r ? await get(full(r.t)) : null;
+      if (!xml && !x.path) xml = await get(dir + 'worksheets/sheet' + (x.i + 1) + '.xml');
+      return xml ? sheetRows(xml, sst) : [];
+    }
+  }));
+}
+// File "Excel" dạng chữ: bảng HTML (<table>) hoặc XML Spreadsheet 2003 (<Workbook>) — ERP hay xuất kiểu này với đuôi .xls
+function readXlsTxt(buf) {
+  let txt = new TextDecoder('utf-8').decode(buf);
+  const cs = /charset\s*=\s*["']?\s*(gb2312|gbk|gb18030|big5)/i.exec(txt.slice(0, 3000));
+  if (cs || /\uFFFD/.test(txt.slice(0, 20000))) { try { txt = new TextDecoder(cs && /big5/i.test(cs[1]) ? 'big5' : 'gb18030').decode(buf); } catch (e) { /* giữ utf-8 */ } }
+  const dp = new DOMParser(), txtOf = (el) => String(el.textContent || '').replace(/\u00a0/g, ' ').trim();
+  if (/<(?:\w+:)?Workbook\b|urn:schemas-microsoft-com:office:spreadsheet/.test(txt.slice(0, 5000))) {
+    const doc = dp.parseFromString(txt, 'application/xml');
+    if (!doc.getElementsByTagName('parsererror').length) {
+      return Array.from(doc.getElementsByTagNameNS('*', 'Worksheet')).map((w, k) => ({
+        name: Array.from(w.attributes).filter((a) => a.localName === 'Name').map((a) => a.value)[0] || 'Sheet' + (k + 1),
+        rows: async () => {
+          const out = []; let ri = 0;
+          Array.from(w.getElementsByTagNameNS('*', 'Row')).forEach((r) => {
+            const ix = Array.from(r.attributes).find((a) => a.localName === 'Index'); if (ix) ri = (+ix.value || ri + 1) - 1;
+            const row = []; let ci = 0;
+            Array.from(r.childNodes).filter((c) => c.localName === 'Cell').forEach((c) => {
+              const cix = Array.from(c.attributes).find((a) => a.localName === 'Index'); if (cix) ci = (+cix.value || ci + 1) - 1;
+              const d = Array.from(c.childNodes).find((x) => x.localName === 'Data'), v = d ? txtOf(d) : '';
+              const ty = d && Array.from(d.attributes).find((a) => a.localName === 'Type');
+              row[ci] = ty && ty.value === 'Number' && v !== '' && isFinite(+v) ? +v : v;
+              const ma = Array.from(c.attributes).find((a) => a.localName === 'MergeAcross'); ci += 1 + (ma ? +ma.value || 0 : 0);
+            });
+            out[ri] = row; ri++;
+          });
+          for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = [];
+          return out;
+        }
+      }));
+    }
+  }
+  const doc = dp.parseFromString(txt, 'text/html');
+  return Array.from(doc.querySelectorAll('table')).filter((tb) => !tb.querySelector('table')).map((tb, k) => ({
+    name: 'Table' + (k + 1),
+    rows: async () => Array.from(tb.rows).map((tr) => {
+      const row = []; let ci = 0;
+      Array.from(tr.cells).forEach((td) => { row[ci] = txtOf(td); ci += Math.max(1, +td.colSpan || 1); });
+      return row;
+    })
   }));
 }
 function parseCsv(text) {
@@ -9688,7 +9765,6 @@ function gopFile(rows, h) {
 }
 async function docFileKho(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -9702,6 +9778,8 @@ async function docFileKho(file) {
     const cot = Object.keys(h.cot).map((k) => h.ten[h.cot[k]]).filter(Boolean);
     return Object.assign(g, { file: nm, sheet: sh.name, cot, coSL: h.cot.sl !== undefined });
   }
+  // Báo rõ đã xem những trang nào (tên trang không quan trọng: trang nào có cột 品号 + 品名 là được)
+  if (sheets.length) throw { code: 'KHONG_COT_TRANG', message: sheets.map((x) => x.name).join(', ').slice(0, 300) };
   throw { code: 'KHONG_COT' };
 }
 
@@ -9870,7 +9948,7 @@ function khoNhapInfo() {
 
 // ---------- Màn Kho linh kiện ----------
 function khoNhapBtn() {
-  return `<label class="btn y filebtn wide khobtn">${IC.dl}<span class="stk">${tv('khoNhapBtn')}<span class="zi">${tz('khoNhapBtn')}</span></span><input type="file" id="khoFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>`;
+  return `<label class="btn y filebtn wide khobtn">${IC.dl}<span class="stk">${tv('khoNhapBtn')}<span class="zi">${tz('khoNhapBtn')}</span></span><input type="file" id="khoFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>`;
 }
 // ---------- Kho linh kiện: một mục riêng, ba tab con (v2.67) ----------
 // Kiểm tra kho: xem tồn, nhắc hàng, mức báo · Nhập dữ liệu: file ERP, tồn an toàn, hàng đã về, lịch sử nhập ·
@@ -9987,12 +10065,12 @@ function khoTabNhapHtml() {
       <div style="display:grid;gap:8px;margin-top:10px">
       ${n ? `<button class="btn ghost wide" data-act="khoTenXuat" data-v="thieu">${IC.dl} ${t('khoTenXuatThieu', { n: fmtNum(n, 0) })}</button>` : ''}
       <button class="btn ghost wide" data-act="khoTenXuat" data-v="het">${IC.dl} ${t('khoTenXuatHet')}</button>
-      <label class="btn ghost wide filebtn">${IC.plus} ${t('khoTenNhap')}<input type="file" id="khoTenFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+      <label class="btn ghost wide filebtn">${IC.plus} ${t('khoTenNhap')}<input type="file" id="khoTenFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
       <div class="help" style="margin-top:6px">${t('khoTenHelp')}</div></div>`;
   }
   if (may && !srvOld('tonat')) o += sec('khoTonAT') + `<div class="card pad"><div style="display:grid;gap:8px">
     <button class="btn ghost wide" data-act="khoMauTon">${IC.dl} ${t('khoMauTonBtn')}</button>
-    <label class="btn ghost wide filebtn">${IC.dl} ${t('khoNapTonBtn')}<input type="file" id="khoMinFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+    <label class="btn ghost wide filebtn">${IC.dl} ${t('khoNapTonBtn')}<input type="file" id="khoMinFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
     <div class="help" style="margin-top:6px">${t('khoMauHelp')}</div></div>`;
   if (may && S.V) {
     const cm = cmDS().length;
@@ -10333,7 +10411,7 @@ function khoMucTongHtml() {
   });
   o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="khoLoai" data-v="all">${IC.list} ${esc(tv('khoMucXemHet', { n: fmtNum(vis.length, 0) }))}</button>
     <button class="btn ghost" data-act="khoMucXuat">${IC.dl} ${t('khoMucXuat')}</button></div>`;
-  if (can('may') && !srvOld('khodsmuc')) o += `<div class="btns" style="margin-top:8px"><label class="btn ghost filebtn">${IC.plus} ${t('khoDsMuc')}<input type="file" id="khoDsMucFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+  if (can('may') && !srvOld('khodsmuc')) o += `<div class="btns" style="margin-top:8px"><label class="btn ghost filebtn">${IC.plus} ${t('khoDsMuc')}<input type="file" id="khoDsMucFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
     <div class="help" style="margin-top:6px">${t('khoDsMucHelp')}</div>`;
   return o;
 }
@@ -10355,7 +10433,6 @@ function khoTenBlob(tatCa) {
 }
 async function docFileTenSN(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -10420,7 +10497,6 @@ async function khoChonFileTen(e) {
 const KHO_DS_COT = /^(ma linh kien|ma lk|ma erp|ma san pham|ma vat tu|ma hang|ma kho|ma vt|ma)$|品号|料号|物料编码|物料代码|零件编码/;
 async function docFileDsMuc(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -13344,7 +13420,6 @@ function timCotMin(rows) {
 }
 async function docFileMin(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -13876,7 +13951,7 @@ VIEWS.sp = {
     let o = `<div class="card pad"><div style="font-weight:700">${t('spN', { n: ds.length, c: ch.length })}</div>
       <div class="note" style="margin:8px 0 0;font-size:13px">${IC.lock || ''} ${t('spBaoMat')}</div>
       ${sua ? `<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="spThem">${IC.plus} ${t('spThem')}</button>
-        <label class="btn ghost sm filebtn">${IC.dl} ${t('spNhap')}<input type="file" id="spFile" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+        <label class="btn ghost sm filebtn">${IC.dl} ${t('spNhap')}<input type="file" id="spFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
         <button class="btn ghost sm" data-act="spXuat">${IC.dl} ${t('spXuat')}</button>
         <label class="btn ghost sm filebtn">${IC.cam} ${t('spAnhNhap')}<input type="file" id="spAnhNhieu" accept=".zip,application/zip,image/*" multiple></label></div>
         <div class="help" style="margin-top:6px">${t('spAnhNhapHelp')}</div>` : ''}
@@ -13985,7 +14060,6 @@ function spBlob() {
 }
 async function docFileSP(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else { const buf = await file.arrayBuffer(); try { sheets = await readXlsx(buf); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; } }
@@ -16229,7 +16303,6 @@ function kdNgayTxt(v) {
 }
 async function docFileKD(file) {
   const nm = String(file.name || '');
-  if (/\.xls$/i.test(nm)) throw { code: 'FILE_XLS' };
   let sheets;
   if (/\.csv$|\.txt$/i.test(nm) || /csv|text\/plain/.test(file.type || '')) sheets = await readCsv(file);
   else {
@@ -16326,7 +16399,7 @@ VIEWS.kd = {
         <button class="btn ghost sm" data-act="kdXuat">${IC.dl} ${t('kdXuat')}</button>
         <button class="btn ghost sm" data-act="kdMauTai">${IC.dl} ${t('kdMauTai')}</button>
         <button class="btn ghost sm" data-act="kdNhapFile">${IC.plus} ${t('kdNhap')}</button></div>
-      <input type="file" id="kdFile" accept=".xlsx,.csv,.txt" hidden>
+      <input type="file" id="kdFile" accept=".xlsx,.xls,.csv,.txt" hidden>
       ${che !== 'ds' ? '' : sec('kdMo', tv('kdTongN', { n: ds.length }))
       + `<div class="list">${ds.length ? ds.map(kdRow).join('') : `<div class="card empty">${t('kdTrong')}</div>`}</div>`}`;
   }
@@ -22107,7 +22180,7 @@ VIEWS.lkChoMa = {
     const ds = cmDS(); p.ma = p.ma || {};
     let o = `<div class="card pad"><p class="help" style="margin:0">${t('cmHelp')}</p>
       <div class="btns" style="margin-top:10px"><button class="btn sm" data-act="cmXuat"${ds.length ? '' : ' disabled'}>${IC.dl} ${t('cmXuat')}</button>
-        <label class="btn ghost sm filebtn">${IC.plus} ${t('cmNhap')}<input type="file" id="cmFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div></div>`;
+        <label class="btn ghost sm filebtn">${IC.plus} ${t('cmNhap')}<input type="file" id="cmFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
     if (!ds.length) return o + `<div class="card empty" style="margin-top:12px">${t('cmTrong')}</div>`;
     o += `<div class="list" style="margin-top:12px">${ds.map((g, i) => {
       return `<div class="row" style="display:block"><div class="nm" style="font-weight:700">${lkTenH(g.ten)}${g.qc ? ` <span class="mono qc">${esc(g.qc)}</span>` : ''}</div>
@@ -22147,7 +22220,6 @@ function cmXlsx(ds) {
 }
 // Đọc lại file đã điền mã: cần hai cột "Mã tạm" và "Mã ERP mới"
 async function cmDocFile(file) {
-  if (/\.xls$/i.test(file.name || '')) throw { code: 'FILE_XLS' };
   let sheets;
   try { sheets = await readXlsx(await file.arrayBuffer()); } catch (e) { if (e && e.code) throw e; throw { code: 'FILE_SAI' }; }
   for (const sh of sheets) {

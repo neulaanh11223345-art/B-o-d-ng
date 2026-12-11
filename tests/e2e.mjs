@@ -4588,6 +4588,78 @@ ok('Bản 2.88.1: ô Trực ca ở Chọn ca thêm người trong Lịch trực 
 }
 ok('Bản 2.89: chuông nhắc thiếu (mã kế hoạch chưa khớp danh mục ca này / ca tới); tự cập nhật 5 phút — sửa thẳng trong sheet thì app tự thấy, chưa đủ 5 phút không tải');
 
+// 81. Nhập file ERP không cần đặt tên sheet "Erp" (v2.90): file do phần mềm ERP tự ghi (thẻ có tiền tố x:, nháy đơn, đường dẫn tuyệt đối,
+//     mã liên kết khác hoa/thường, không có sharedStrings, có trang tham số đứng trước), file .xls thật ra là bảng HTML
+//     hoặc XML 2003 đều đọc được — app tự tìm trang có cột 品号 + 品名, tên trang là gì cũng được.
+{
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xFFFFFFFF; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  // Zip không nén (store), tên file có thể dùng dấu \ như vài phần mềm ghi
+  const zip = (files) => {
+    const loc = [], cen = []; let off = 0;
+    for (const [name, txt] of files) {
+      const nb = Buffer.from(name), d = Buffer.from(txt), c = crc(d);
+      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt32LE(c, 14); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(d.length, 22); h.writeUInt16LE(nb.length, 26);
+      const ce = Buffer.alloc(46); ce.writeUInt32LE(0x02014b50, 0); ce.writeUInt16LE(20, 4); ce.writeUInt16LE(20, 6); ce.writeUInt32LE(c, 16); ce.writeUInt32LE(d.length, 20); ce.writeUInt32LE(d.length, 24); ce.writeUInt16LE(nb.length, 28); ce.writeUInt32LE(off, 42);
+      loc.push(h, nb, d); cen.push(ce, nb); off += 30 + nb.length + d.length;
+    }
+    const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+    return Buffer.concat([...loc, cd, e]);
+  };
+  const NS = "xmlns:x='http://schemas.openxmlformats.org/spreadsheetml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'";
+  const o = (v, r) => `<x:c r='${r}' t='inlineStr'><x:is><x:t>${v}</x:t></x:is></x:c>`;
+  const erp = zip([
+    ['[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'],
+    ['_rels\\.rels', "<?xml version='1.0'?><Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument' Target='/xl/workbook.xml'/></Relationships>"],
+    ['xl\\workbook.xml', `<?xml version='1.0'?><x:workbook ${NS}><x:sheets><x:sheet name='Tham số' sheetId='1' r:id='RID7'/><x:sheet name='Báo cáo tồn kho' sheetId='2' r:id='RID8'/></x:sheets></x:workbook>`],
+    ['xl\\_rels\\workbook.xml.rels', "<?xml version='1.0'?><Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rid7' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='/xl/worksheets/thamso.xml'/><Relationship Id='rid8' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='/xl/worksheets/dulieu.xml'/></Relationships>"],
+    ['xl\\worksheets\\thamso.xml', `<?xml version='1.0'?><x:worksheet ${NS}><x:sheetData><x:row r='1'>${o('Ngày xuất', 'A1')}${o('2026-12-11', 'B1')}</x:row></x:sheetData></x:worksheet>`],
+    ['xl\\worksheets\\dulieu.xml', `<?xml version='1.0'?><x:worksheet ${NS}><x:sheetData>` +
+      `<x:row r='1'>${o('TEST báo cáo tồn kho', 'A1')}</x:row>` +
+      `<x:row r='3'>${o('品号', 'A3')}${o('品名', 'B3')}${o('规格', 'C3')}${o('单位', 'D3')}${o('库存数量', 'E3')}</x:row>` +
+      `<x:row r='4'>${o('TEST-ERP-81A', 'A4')}${o('TEST vòng bi 81', 'B4')}${o('6201', 'C4')}${o('PCS', 'D4')}<x:c r='E4'><x:v xml:space='preserve'>5</x:v></x:c></x:row>` +
+      `<x:row r='5'>${o('TEST-ERP-81B', 'A5')}${o('TEST dây curoa 81', 'B5')}${o('A-36', 'C5')}${o('PCS', 'D5')}<x:c r='E5'><x:v>2.5</x:v></x:c></x:row>` +
+      '</x:sheetData></x:worksheet>']
+  ]);
+  const html = '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body><table border="1">' +
+    '<tr><td colspan="4">TEST tồn kho</td></tr><tr><th>品号</th><th>品名</th><th>规格</th><th>库存数量</th></tr>' +
+    '<tr><td>TEST-ERP-81C</td><td>TEST lọc gió 81</td><td>F-81</td><td>7</td></tr></table></body></html>';
+  const xml03 = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+    '<Worksheet ss:Name="ERP xuất"><Table><Row><Cell><Data ss:Type="String">品号</Data></Cell><Cell><Data ss:Type="String">品名</Data></Cell><Cell ss:Index="4"><Data ss:Type="String">库存数量</Data></Cell></Row>' +
+    '<Row><Cell><Data ss:Type="String">TEST-ERP-81D</Data></Cell><Cell><Data ss:Type="String">TEST công tắc 81</Data></Cell><Cell ss:Index="4"><Data ss:Type="Number">3</Data></Cell></Row></Table></Worksheet></Workbook>';
+  const kq = await page.evaluate(async ([a, b, c]) => {
+    const doc = async (bytes, name, type) => { try { const r = await docFileKho(new File([new Uint8Array(bytes)], name, { type })); return [r.sheet, r.ds.map((x) => [x.ma, x.ten, x.qc, x.ton])]; } catch (e) { return ['LOI', e.code || String(e), e.message || '']; } };
+    const enc = (s) => Array.from(new TextEncoder().encode(s));
+    return [
+      await doc(a, 'ERP-xuat.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+      await doc(enc(b), 'ton-kho.xls', 'application/vnd.ms-excel'),
+      await doc(enc(c), 'ton-kho-2003.xls', 'application/vnd.ms-excel'),
+      await doc([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0, 0, 0], 'cu.xls', 'application/vnd.ms-excel'),
+      await doc(enc('<table><tr><td>Không</td><td>có cột</td></tr></table>'), 'sai.xls', 'application/vnd.ms-excel')
+    ];
+  }, [Array.from(erp), html, xml03]);
+  assert.deepEqual(kq[0], ['Báo cáo tồn kho', [['TEST-ERP-81A', 'TEST vòng bi 81', '6201', 5], ['TEST-ERP-81B', 'TEST dây curoa 81', 'A-36', 2.5]]], 'file ERP tự ghi: bỏ qua trang tham số, tìm đúng trang có cột');
+  assert.deepEqual(kq[1], ['Table1', [['TEST-ERP-81C', 'TEST lọc gió 81', 'F-81', 7]]], '.xls dạng bảng HTML');
+  assert.deepEqual(kq[2], ['ERP xuất', [['TEST-ERP-81D', 'TEST công tắc 81', '', 3]]], '.xls dạng XML 2003 (có ss:Index)');
+  assert.deepEqual(kq[3].slice(0, 2), ['LOI', 'FILE_XLS'], '.xls nhị phân thật: nhờ lưu lại .xlsx');
+  assert.deepEqual(kq[4], ['LOI', 'KHONG_COT_TRANG', 'Table1'], 'không thấy cột: báo đã xem những trang nào');
+  // Qua giao diện: chọn file ERP ở Kho → màn xem trước ghi đúng tên trang đã đọc
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror81: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console81: ' + m.text()); });
+  await pg.goto(URL_DEMO); await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV002');
+  for (const k of '222222') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await pg.waitForTimeout(600);
+  await pg.evaluate(() => { S.f.khoTab = 'nhap'; tab('kho'); }); await pg.waitForSelector('#khoFile', { state: 'attached' });
+  await pg.setInputFiles('#khoFile', { name: 'ERP-xuat.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: erp });
+  await pg.waitForFunction(() => topV().v === 'khoNhap', null, { timeout: 10000 });
+  assert.match(await pg.textContent('#main'), /Báo cáo tồn kho/);
+  if (SHOTS) { await pg.waitForTimeout(250); await pg.screenshot({ path: join(SHOTS, '81-nhap-erp-khong-can-ten-sheet.png') }); }
+  await ctx.close();
+}
+ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file ERP tự ghi (tiền tố x:, nháy đơn, đường dẫn lạ, có trang tham số), .xls dạng HTML / XML 2003; .xls nhị phân báo lưu lại .xlsx');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);
