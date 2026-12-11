@@ -1501,8 +1501,9 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
 .khdm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.khai{font-size:12.5px;color:var(--ink2)}
 .khviec{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font:inherit;font-size:13px;color:inherit;cursor:pointer;max-width:100%}
 .khviec svg{width:16px;height:16px;flex:none}
-.khtruc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
-.khtruc svg{width:16px;height:16px;flex:none}.khtruc a{margin-left:auto}
+.khtruc{margin:0 0 10px;padding:4px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13.5px}
+.khtr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}.khtr+.khtr{border-top:1px dashed var(--line)}
+.khtruc svg{width:16px;height:16px;flex:none}.khtr>a,.khtr>.mono{margin-left:auto}
 .khdungm{color:var(--teal);font-weight:600}.khgoiy{margin-top:8px}
 .lscr{margin-bottom:8px;padding:0}.lscr summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none}
 .lscr summary::-webkit-details-marker{display:none}.lscr .main{flex:1;min-width:0}
@@ -1853,7 +1854,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.88.0";
+const APP_VER = "2.88.1";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -2840,7 +2841,7 @@ Object.assign(TX, {
   khDmGiao: ['Giao việc đổi mã', '派换料工作'], khDmTD: ['Đổi mã chuyền {c} — {ca}', '{c} 产线换料 — {ca}'],
   khDoiLuc: ['Đổi xong {t}', '换料完成 {t}'], khDoiMat: ['mất {n} phút', '用时{n}分钟'],
   khChSec: ['Kế hoạch 3 ca', '三班计划'], khChChay: ['Chạy', '开机'], khChDung: ['Dừng', '停机'], khChLs: ['Lịch sử ca của chuyền', '该产线班次记录'],
-  khTrucCa: ['Trực ca', '值班'], cvLucBao: ['Lúc báo: {ca}, chuyền {c}', '报修时：{ca}，产线 {c}'],
+  khTrucCa: ['Trực ca', '值班'], khTrucLT: ['Lịch trực', '值班表'], cvLucBao: ['Lúc báo: {ca}, chuyền {c}', '报修时：{ca}，产线 {c}'],
   khDungNay: ['Chuyền dừng ca này — nên làm', '产线本班停机——建议保养'], khDungToi: ['Chuyền dừng ca tới — nên làm', '产线下班停机——建议保养'],
   khDungNgay: ['Chuyền dừng ca ngày', '产线白班停机'], khDungDem: ['Chuyền dừng ca đêm', '产线夜班停机'], khDungCaNgay2: ['Chuyền dừng cả ngày', '产线全天停机'],
   t_sxLs: ['Lịch sử ca', '班次记录'], lscDoiMa: ['Đổi mã', '换料'], mSxLs: ['Lịch sử ca', '班次记录'], mSxLsSub: ['Xem lại các ca đã chạy', '查看以往班次'],
@@ -14743,12 +14744,37 @@ function khChHtml(c) {
   }).join('');
   return sec('khChSec') + `<div class="card pad khch" id="chKH">${rows}${srvOld('sx86') ? '' : `<div class="btns" style="margin-top:8px"><button type="button" class="btn ghost sm" data-act="lscCh" data-ma="${esc(c.ma)}">${IC.clock} ${t('khChLs')}</button></div>`}</div>`;
 }
-// Người trực ca của Sản xuất (Phân ca trực, nhóm SX) cho ca đang xem
+// Người trong Lịch trực tháng có giờ trực chồng lên ca đang xem (v2.88.1).
+// Ca ngày 07:30–19:30 gặp khung trực 17:00–21:00 ngày thường và 07:30–17:00 Chủ nhật; ca đêm gặp phần 19:30–21:00.
+// Tính theo phút kể từ 00:00 ngày của ca; lượt trực qua 0 giờ vẫn đúng. Người điểm danh nghỉ hôm đó không tính (S.V.truc đã bỏ).
+function khTrucLich(o) {
+  const ph = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3, 5), gc = khGC();
+  const a = o.dem ? ph(gc.dem) : ph(gc.ngay), b = o.dem ? 1440 + ph(gc.ngay) : ph(gc.dem);
+  const ra = [];
+  [-1, 0, 1].forEach((k) => {
+    const d = addD(o.ngay, k);
+    trucNgayDS(d).forEach((x) => {
+      if (!x.uid) return;
+      const g = trucGioCua(x, d), tu = k * 1440 + ph(g.tu);
+      let den = k * 1440 + ph(g.den);
+      if (den <= tu) den += 1440;
+      if (tu < b && den > a) ra.push({ x, gio: g.tu + ' – ' + g.den });
+    });
+  });
+  return ra;
+}
+// Người trực của ca đang xem: Sản xuất (Phân công ca trực, nhóm SX) và người trong Lịch trực tháng
 function khTrucHtml(o) {
   if (!o || !o.ngay || srvOld('truc') || !xemDuoc('truc')) return '';
-  const x = pcO(tcThuHai(o.ngay), 'SX', o.dem ? 'DEM' : 'NGAY');
-  if (!x || !x.nguoiId) return '';
-  return `<div class="khtruc" id="khTruc">${IC.user}<span>${t('khTrucCa')}: <b>${esc(x.ten)}</b>${x.tenZh ? ` <span class="zi" lang="zh-CN">${esc(x.tenZh)}</span>` : ''}</span>${x.dienThoai ? `<a class="mono" href="tel:${esc(x.dienThoai.replace(/[^\d+]/g, ''))}">${esc(x.dienThoai)}</a>` : ''}</div>`;
+  const x = pcO(tcThuHai(o.ngay), 'SX', o.dem ? 'DEM' : 'NGAY'), rows = [];
+  if (x && x.nguoiId) {
+    rows.push(`<div class="khtr" id="khTrucSX">${IC.user}<span>${t('khTrucCa')}: <b>${esc(x.ten)}</b>${x.tenZh ? ` <span class="zi" lang="zh-CN">${esc(x.tenZh)}</span>` : ''}</span>${x.dienThoai ? `<a class="mono" href="tel:${esc(x.dienThoai.replace(/[^\d+]/g, ''))}">${esc(x.dienThoai)}</a>` : ''}</div>`);
+  }
+  khTrucLich(o).forEach((y) => {
+    const nv = (S.V.nvById || {})[y.x.uid] || {}, ten = y.x.ten || nv.ten || '', zh = nv.tenZh && nv.tenZh !== ten ? nv.tenZh : '';
+    rows.push(`<div class="khtr khtrlt">${IC.cal}<span>${t('khTrucLT')}: <b>${esc(ten)}</b>${zh ? ` <span class="zi" lang="zh-CN">${esc(zh)}</span>` : ''}</span><span class="mono muted">${esc(y.gio)}</span></div>`);
+  });
+  return rows.length ? `<div class="khtruc" id="khTruc">${rows.join('')}</div>` : '';
 }
 // ---- Lịch sử ca: hỏi máy chủ theo tháng (bảng KeHoachCa giữ mọi ca); lọc một chuyền khi mở từ hồ sơ chuyền ----
 const LSC_GIU = 30 * 60000;

@@ -4477,6 +4477,65 @@ ok('Bản 2.87: bấm linh kiện của chuyền / máy → Đặt mua → sang 
 }
 ok('Bản 2.88: ca tự đổi đúng giờ — qua 19:30 app tự tải lại, máy chủ đổi ca và sản phẩm chuyền theo đầu ca, Chọn ca báo đã tự đổi; tắt được trong giờ ca');
 
+// 79. Ô Trực ca ở Chọn ca (v2.88.1): ngoài người trực Sản xuất (Phân công ca trực) còn có người trong Lịch trực tháng
+//     có giờ trực chồng lên ca đang xem. Lịch mẫu tuần 30/11: T2 NV004 (giờ mặc định 17:00–19:30) + NV005 17:30–21:00,
+//     T4 02/12 NV006 (mặc định), CN 06/12 NV003 (mặc định Chủ nhật 07:30–17:00); T5 03/12 không ai.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'Asia/Ho_Chi_Minh' });
+  await ctx.clock.setFixedTime(new Date('2026-12-02T03:00:00Z'));
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror79: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console79: ' + m.text()); });
+  const w = (ms) => pg.waitForTimeout(ms || 350);
+  await pg.goto(URL_DEMO); await w(600);
+  await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV002');
+  for (const k of '222222') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await w(600);
+  const t = await pg.evaluate(() => {
+    const ma = {}; S.V.nv.forEach((n) => { ma[n.id] = n.maNV; });
+    const ai = (ngay, dem) => khTrucLich({ ngay, dem }).map((y) => ma[y.x.uid] + ' ' + y.gio).sort();
+    return {
+      t2Ngay: ai('2026-11-30', false), t2Dem: ai('2026-11-30', true), t4Ngay: ai('2026-12-02', false), t4Dem: ai('2026-12-02', true),
+      t5Ngay: ai('2026-12-03', false), cnNgay: ai('2026-12-06', false), cnDem: ai('2026-12-06', true), t7Dem: ai('2026-12-05', true),
+    };
+  });
+  assert.deepEqual(t.t2Ngay, ['NV004 17:00 – 19:30', 'NV005 17:30 – 21:00'], 'ca ngày thứ Hai: cả hai người trực chiều');
+  assert.deepEqual(t.t2Dem, ['NV005 17:30 – 21:00'], 'ca đêm thứ Hai: chỉ người trực tới 21:00 (19:30 hết giờ thì không tính)');
+  assert.deepEqual(t.t4Ngay, ['NV006 17:00 – 19:30']);
+  assert.deepEqual(t.t4Dem, [], 'trực 17:00–19:30 không chồng ca đêm');
+  assert.deepEqual(t.t5Ngay, [], 'ngày không xếp ai');
+  assert.deepEqual(t.cnNgay, ['NV003 07:30 – 17:00'], 'Chủ nhật trực ban ngày');
+  assert.deepEqual(t.cnDem, []);
+  assert.deepEqual(t.t7Dem, [], 'ca đêm thứ Bảy: trực 17:00–19:30 thứ Bảy không chồng, Chủ nhật 07:30 là lúc ca đêm vừa hết');
+  // Giờ riêng qua 0 giờ: NV006 trực 22:00–02:00 thì thuộc ca đêm, không thuộc ca ngày
+  await pg.evaluate(async () => {
+    const u = S.V.nv.find((n) => n.maNV === 'NV006').id;
+    mergeResult(await api('dutySet', { ngay: '2026-12-02', ds: [{ uid: u, noiDung: 'Trực đêm', tu: '22:00', den: '02:00' }] })); rebuild();
+  });
+  const t2 = await pg.evaluate(() => [khTrucLich({ ngay: '2026-12-02', dem: false }).length, khTrucLich({ ngay: '2026-12-02', dem: true }).map((y) => y.gio).join()]);
+  assert.deepEqual(t2, [0, '22:00 – 02:00'], 'lượt trực qua 0 giờ tính vào ca đêm');
+  // Màn Chọn ca: ca ngày hôm nay có cả dòng Trực ca (Sản xuất) và dòng Lịch trực
+  await pg.evaluate(async () => {
+    const u = S.V.nv.find((n) => n.maNV === 'NV006').id;
+    mergeResult(await api('dutySet', { ngay: '2026-12-02', ds: [{ uid: u, noiDung: 'Trực chiều', tu: '17:00', den: '21:00' }] })); rebuild();
+    go('sxCa', { k: 0 });
+  });
+  await w(600);
+  assert.equal(await pg.evaluate(() => khKhoa(khBaCa()[topV().p.k])), '2026-12-02|ngay');
+  const sx = await pg.evaluate(() => { const x = pcO(tcThuHai('2026-12-02'), 'SX', 'NGAY'); return x && x.nguoiId ? x.ten : ''; });
+  assert.ok(sx, 'lịch mẫu có người trực Sản xuất tuần này');
+  assert.match(await pg.textContent('#khTrucSX'), new RegExp('Trực ca.*' + sx));
+  const ten6 = await pg.evaluate(() => S.V.nv.find((n) => n.maNV === 'NV006').ten);
+  assert.equal(await pg.locator('#khTruc .khtrlt').count(), 1);
+  assert.match(await pg.textContent('#khTruc .khtrlt'), new RegExp('Lịch trực.*值班表.*' + ten6 + '.*17:00 – 21:00'));
+  if (SHOTS) { await w(250); await pg.locator('#khTruc').screenshot({ path: join(SHOTS, '79-truc-ca-lich-truc.png') }); }
+  // Ca đêm hôm nay: trực tới 21:00 vẫn hiện
+  await pg.click('#khCaBtns [data-k="1"]'); await w(400);
+  assert.match(await pg.textContent('#khTruc .khtrlt'), new RegExp(ten6 + '.*17:00 – 21:00'), 'ca đêm vẫn thấy người trực tới 21:00');
+  await ctx.close();
+}
+ok('Bản 2.88.1: ô Trực ca ở Chọn ca thêm người trong Lịch trực tháng có giờ trực trong ca đang xem (ngày thường, Chủ nhật, qua 0 giờ)');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);

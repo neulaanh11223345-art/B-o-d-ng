@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.88.0
+# Credible Việt Nam CMMS · 设备管理 — v2.88.1
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,21 +11,21 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.88.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.88.1.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.88.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.88.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.88.1.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.88.1.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
-| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0, v2.86.1, v2.87.0…), giữ lại để đối chiếu hoặc quay lại khi cần |
-| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.86.1) |
+| `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0, v2.86.1, v2.87.0, v2.88.0…), giữ lại để đối chiếu hoặc quay lại khi cần |
+| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.87.0) |
 
 > Chỉ sửa trong `src/`, rồi chạy `node tools/build.mjs`. Không sửa trực tiếp các file đã tạo.
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.88.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.88.1.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Nâng cấp máy chủ từ bản cũ (giữ nguyên link)
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.88.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.88.1.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -60,7 +60,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.88.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.88.1.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -98,6 +98,21 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.88.1: ô Trực ca có thêm người trong Lịch trực
+
+Ô **Trực ca 值班** ở màn **Chọn ca** trước đây chỉ có người trực Sản xuất (**Phân công ca trực**, nhóm SX). Nay ô có thêm một dòng **Lịch trực 值班表** cho mỗi người xếp trong **Lịch trực tháng** có giờ trực rơi vào ca đang xem, kèm tên tiếng Trung và giờ trực (ví dụ *17:00 – 21:00*).
+- Tính theo giờ trực thật của từng người: giờ riêng của lượt trực nếu có, không thì giờ mặc định (ngày thường, Chủ nhật) ở **Lịch trực → Sửa giờ mặc định**.
+  - Giờ ngày thường 17:00 – 21:00 thì người đó hiện ở cả ca ngày (17:00 – 19:30) và ca đêm (19:30 – 21:00).
+  - Chủ nhật 07:30 – 17:00 thì chỉ hiện ở ca ngày.
+  - Lượt trực qua 0 giờ (ví dụ 22:00 – 02:00) thuộc ca đêm.
+- Người điểm danh nghỉ hôm đó không hiện.
+- Ngày chưa xếp ai thì ô chỉ còn dòng người trực Sản xuất, như trước.
+- Số điện thoại: người trong Lịch trực là tài khoản trong app, tài khoản chưa có ô số điện thoại nên dòng này chỉ có tên và giờ trực.
+
+Nâng cấp:
+1. Đăng lại `app-v2.88.1.html` (hoặc thư mục `docs/`).
+2. Máy chủ: chưa dán bản 2.88.0 thì dán `Code.gs-v2.88.1.txt` (gồm cả phần ca tự đổi của 2.88.0). Đã dán 2.88.0 rồi thì dán lại hay không đều được, vì 2.88.1 chỉ đổi số phiên bản ở máy chủ.
+
 ## Điểm mới của v2.88.0: ca sản xuất tự đổi đúng giờ
 
 Trước đây đến giờ đổi ca phải có người vào **Chọn ca** bấm xác nhận thì ca mới mới thành ca đang chạy và sản phẩm các chuyền mới đổi. Nay ca tự đổi theo giờ thật:
@@ -117,27 +132,11 @@ Nâng cấp:
 2. Đăng lại `app-v2.88.0.html` (hoặc thư mục `docs/`).
 3. Lần tải dữ liệu đầu tiên sau khi nâng cấp, máy chủ tự đặt lịch 5 phút (hàm `tuDongDoiCaLich`, xem ở **Apps Script → Trình kích hoạt**). Nhập kế hoạch hoặc xác nhận ca cũng tự đặt lịch nếu chưa có. Không phải làm gì thêm.
 
-## Điểm mới của v2.87.0: đặt mua ngay từ linh kiện của chuyền
-
-Ở hồ sơ chuyền → **Linh kiện của chuyền 产线零件**, bấm một linh kiện: hộp linh kiện có nút **Đặt mua linh kiện này 请购此零件** (biểu tượng giỏ hàng) ở trên cùng. Bấm nút thì:
-- App sang **Phiếu đề nghị mua hàng**. Linh kiện đã nằm trong phiếu đang soạn, **ô số lượng để trống, viền cam, con trỏ đứng sẵn**: chỉ cần gõ số lượng. Gõ đến đâu lưu đến đó (phiếu đang soạn lưu trên máy này).
-- Linh kiện có mã ERP thành *hàng có mã* (kèm tồn kho, tồn an toàn). Linh kiện chưa có mã ERP (mã tự đặt APP-…) vẫn đặt được, Excel ghi *Chưa có mã ERP*. Ô **Dùng cho máy** điền sẵn chuyền hoặc máy của linh kiện.
-- Linh kiện đã có trong phiếu đang soạn thì nút đổi thành **Đã trong phiếu đặt mua · sửa số lượng**. Bấm vào chỉ đưa tới đúng dòng đó, không thêm trùng.
-- Linh kiện đã đặt ở phiếu trước mà chưa về thì hộp linh kiện nhắc ngay dưới nút (ngày đặt, số phiếu, số lượng), tránh đặt hai lần.
-- Đang sửa tên / quy cách / mã ERP trong hộp mà chưa lưu thì app hỏi trước khi sang phiếu.
-- Chưa ghi số lượng thì chưa lưu / xuất phiếu được; app báo đúng tên hàng còn thiếu số lượng.
-- Màn **Thiết bị → một máy → tab Linh kiện**: bấm một linh kiện cũng có nút này.
-- Nút chỉ có với tài khoản lập được phiếu đặt mua (Quản lý, Quản trị).
-
-Nâng cấp:
-1. Đăng lại `app-v2.87.0.html` (hoặc thư mục `docs/`).
-2. `Code.gs-v2.87.0.txt` chỉ đổi số phiên bản so với 2.86.1: dán lại hay không đều được.
-
 ---
 
 ## Các bản trước
 
-Điểm mới của các bản v2.0.0 → v2.86.1 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
+Điểm mới của các bản v2.0.0 → v2.87.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
 
 ## Đối chiếu checklist nghiệm thu
 
@@ -180,5 +179,5 @@ Nâng cấp:
 ```bash
 node tools/build.mjs                    # tạo lại các file từ src/
 npm test                                # 114 bài kiểm thử máy chủ (chạy Code.gs với Apps Script giả lập)
-node tests/e2e.mjs                      # 78 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
+node tests/e2e.mjs                      # 79 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
 ```
