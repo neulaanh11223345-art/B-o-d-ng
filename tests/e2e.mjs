@@ -4536,6 +4536,58 @@ ok('Bản 2.88: ca tự đổi đúng giờ — qua 19:30 app tự tải lại, 
 }
 ok('Bản 2.88.1: ô Trực ca ở Chọn ca thêm người trong Lịch trực tháng có giờ trực trong ca đang xem (ngày thường, Chủ nhật, qua 0 giờ)');
 
+// 80. Chuông nhắc thiếu + tự cập nhật 5 phút (v2.89): sửa thẳng kế hoạch trong Google Sheet (không qua app) cho một mã không có
+//     trong danh mục; chưa đủ 5 phút thì app không tải, đủ 5 phút thì tự tải và chuông báo; bấm Khớp → Chọn ca đúng ca, chọn tay xong mục mất.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'Asia/Ho_Chi_Minh' });
+  await ctx.clock.setFixedTime(new Date('2026-12-02T03:00:00Z'));
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (er) => errs.push('pageerror80: ' + er.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errs.push('console80: ' + m.text()); });
+  const w = (ms) => pg.waitForTimeout(ms || 350);
+  await pg.goto(URL_DEMO); await w(600);
+  await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV002');
+  for (const k of '222222') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await w(600);
+  // Đủ dữ liệu: chuông hiện, không có số; bấm ra "Không thiếu gì"
+  assert.deepEqual(await pg.evaluate(() => [$('#chuongBtn').hidden, $('#chuongBtn .cbdg').hidden, chuongDS().length]), [false, true, 0]);
+  await pg.click('#chuongBtn'); await w();
+  assert.match(await pg.textContent('#chuongKhong'), /Không thiếu gì/);
+  await pg.click('#sheetBg [data-act="closeSheet"]'); await w(200);
+  // Sửa thẳng trong sheet: ca này VKY03 → TM888, ca tới VKY02 → TM999 (không có trong danh mục)
+  await pg.evaluate(() => {
+    const sh = DemoBackend.bang('KeHoachCa'), v = sh.getDataRange().getValues();
+    const sua = (id, m, ma, ten) => {
+      const i = v.findIndex((r) => r[0] === id), theo = JSON.parse(v[i][4]);
+      theo[m][0] = { ma, ten, sl: 20, vang: false };
+      sh.getRange(i + 1, 5).setValue(JSON.stringify(theo));
+    };
+    sua('2026-12-02|ngay', 'VKY03', 'TM888', 'TEST-KHONG-CO-888');
+    sua('2026-12-02|dem', 'VKY02', 'TM999', 'TEST-KHONG-CO-999');
+  });
+  // Mới tải 1 phút trước: chưa tải lại
+  await pg.evaluate(() => { S.lastLoad = Date.now() - 60000; S.thuCN = 0; tuCapNhatTick(); });
+  assert.deepEqual(await pg.evaluate(() => [S.thuCN, chuongDS().length]), [0, 0], 'chưa đủ 5 phút thì không tải');
+  // Đủ 5 phút: tự tải, chuông báo 2 mục
+  await pg.evaluate(() => { S.lastLoad = Date.now() - 5 * 60000 - 1000; tuCapNhatTick(); });
+  await pg.waitForFunction(() => chuongDS().length === 2, null, { timeout: 15000 }); await w(300);
+  assert.deepEqual(await pg.evaluate(() => [$('#chuongBtn .cbdg').hidden, $('#chuongBtn .cbdg').textContent, $('#chuongBtn').classList.contains('co')]), [false, '2', true]);
+  await pg.click('#chuongBtn'); await w();
+  const tx = await pg.textContent('#sheetBg');
+  assert.match(tx, /Kế hoạch ca → danh mục sản phẩm/);
+  assert.match(tx, /VKY03.*ca này: mã TM888 TEST-KHONG-CO-888 chưa khớp sản phẩm trong danh mục/);
+  assert.match(tx, /VKY02.*ca tới: mã TM999 TEST-KHONG-CO-999 chưa khớp/);
+  assert.equal(await pg.locator('#sheetBg .bel-r').count(), 2);
+  if (SHOTS) { await w(250); await pg.screenshot({ path: join(SHOTS, '80-chuong-nhac-thieu.png') }); }
+  // Bấm Khớp ở mục ca tới → Chọn ca mở đúng ca tới; chọn tay sản phẩm → mục đó mất
+  await pg.click('#sheetBg .bel-r:nth-child(2) [data-act="chuongDi"]'); await w(600);
+  assert.deepEqual(await pg.evaluate(() => [topV().v, khKhoa(khBaCa()[topV().p.k])]), ['sxCa', '2026-12-02|dem']);
+  await pg.selectOption('#main select[data-khsp="VKY02"][data-ma="TM999"]', { index: 1 }); await w(600);
+  assert.deepEqual(await pg.evaluate(() => [chuongDS().length, $('#chuongBtn .cbdg').textContent]), [1, '1'], 'khớp xong thì còn 1 mục');
+  await ctx.close();
+}
+ok('Bản 2.89: chuông nhắc thiếu (mã kế hoạch chưa khớp danh mục ca này / ca tới); tự cập nhật 5 phút — sửa thẳng trong sheet thì app tự thấy, chưa đủ 5 phút không tải');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);

@@ -605,5 +605,6 @@ function mauKiemDinh() {
 
 return {
   call: function (req) { return JSON.parse(JSON.stringify(xuLy(JSON.parse(JSON.stringify(req))))); },
-  net: __net                            // nhật ký gọi mạng giả, dùng cho bài kiểm thử toàn luồng
+  net: __net,                           // nhật ký gọi mạng giả, dùng cho bài kiểm thử toàn luồng
+  bang: function (ten) { return SpreadsheetApp.getActive().getSheetByName(ten); }   // kiểm thử: ghi thẳng vào sheet như máy khác / sửa tay trong sheet
 };

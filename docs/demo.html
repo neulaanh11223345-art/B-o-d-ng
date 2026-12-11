@@ -91,6 +91,15 @@ button{cursor:pointer}
 /* Nút cập nhật dữ liệu: ở ngay thanh trên cùng nên màn nào cũng bấm được */
 .bar .barbtn{border:1px solid var(--line);background:var(--card);color:var(--ink2);height:38px;width:38px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
 .bar .barbtn:active{background:var(--soft)}
+/* Chuông nhắc thiếu (v2.89): có mục thiếu thì viền cam + số đỏ */
+.bar .chuong{position:relative}
+.bar .chuong.co{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 45%,var(--line));background:color-mix(in srgb,var(--orange) 8%,var(--card))}
+.chuong .cbdg{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;border:2px solid var(--card)}
+.bel-g{margin:12px 2px 6px;font-weight:700;display:flex;gap:8px;align-items:baseline}.bel-g>span:first-child{flex:1;min-width:0}.bel-g .zi{margin-left:6px;font-weight:600;color:var(--ink2)}.bel-g .cnt{margin-left:auto;color:var(--ink2);font-weight:600}
+.bel-l{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.bel-r{display:flex;gap:10px;align-items:center;padding:11px 12px}.bel-r+.bel-r{border-top:1px dashed var(--line)}
+.bel-r .bel-x{flex:1;min-width:0;font-size:14px;line-height:1.4}.bel-r .bel-x .zi{display:block;font-size:12px;color:var(--ink2)}
+.bel-r .btn{flex:none}
 .sync.s-off i{background:var(--ink3)} .sync.s-cho i{background:var(--orange)} .sync.s-loi i{background:var(--red)}
 .sync.s-cho{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 40%,var(--line))}
 .sync.s-loi{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line));background:var(--red-bg)}
@@ -1854,7 +1863,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.88.1";
+const APP_VER = "2.89.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2253,7 +2262,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.88.1';
+var PHIEN_BAN = '2.89.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -9940,7 +9949,8 @@ function mauKiemDinh() {
 
 return {
   call: function (req) { return JSON.parse(JSON.stringify(xuLy(JSON.parse(JSON.stringify(req))))); },
-  net: __net                            // nhật ký gọi mạng giả, dùng cho bài kiểm thử toàn luồng
+  net: __net,                           // nhật ký gọi mạng giả, dùng cho bài kiểm thử toàn luồng
+  bang: function (ten) { return SpreadsheetApp.getActive().getSheetByName(ten); }   // kiểm thử: ghi thẳng vào sheet như máy khác / sửa tay trong sheet
 };
 
 })();
@@ -10735,6 +10745,7 @@ function shell() {
     <span id="barLead"></span>
     <div class="ttl"><b id="barTitle"></b><small id="barSub"></small></div>
     <div class="search-g">${IC.search}<input class="inp" id="gq" type="search" placeholder="${esc(tp(xemHet() ? 'timChung' : 'timChungHC'))}" autocomplete="off" enterkeyhint="search"></div>
+    <button class="barbtn chuong" id="chuongBtn" data-act="chuong" hidden>${IC.bell}<span class="cbdg" hidden></span></button>
     <button class="sync" id="syncBtn" data-act="go" data-v="sync"></button>
     <button class="barbtn" id="rfBtn" data-act="doRefresh" aria-label="${esc(tp('refresh'))}" title="${esc(tp('refresh'))}">${IC.refresh}</button>
     <button class="me" data-act="tab" data-v="me" id="meBtn"></button>
@@ -10826,6 +10837,7 @@ const SYNC_TX = { ok: 'syncOk', off: 'syncOff', cho: 'syncCho', loi: 'syncLoi' }
 const SYNC_SHORT = { ok: 'syncOkS', off: 'syncOffS', cho: 'syncChoS', loi: 'syncLoiS' };
 function lucTxt(ms) { if (!ms) return '—'; const d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' · ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1); }
 function renderSync() {
+  chuongVe();
   const b = $('#syncBtn'); if (!b) return;
   const st = syncState();
   b.className = 'sync s-' + st.k;
@@ -10916,6 +10928,13 @@ Object.assign(TX, {
   aSxThieuKhi: ['Ca này thiếu khí nén: cần {n} máy, đang có {c} máy (thiếu {q} m³/phút)', '本班压缩空气不足：需{n}台，现有{c}台（缺{q} m³/分钟）'],
   aSxDoi: ['Đổi mã ca này chưa xong', '本班换料未完成'], aSxXN: ['Ca này chưa xác nhận đổi chuyền', '本班尚未确认换线'],
   aSxThieu: ['Ca tự đổi: chuyền chưa khớp sản phẩm — chọn tay', '自动换班：产线产品未匹配——请手动选择'],
+  chuongTieuDe: ['Cần bổ sung', '需补充'], chuongKhong: ['Không thiếu gì. Sản phẩm đã đi đủ từ kế hoạch ca tới chuyền.', '无缺项。产品已从班次计划贯通到产线。'],
+  chuongGiai: ['Sản phẩm đi xuyên suốt: kế hoạch ca → danh mục sản phẩm → chuyền đang chạy. Chỗ nào còn thiếu thì hiện ở đây; bổ sung xong mục tự mất.', '产品贯穿：班次计划 → 产品目录 → 运行产线。缺什么就显示在这里，补充后自动消失。'],
+  chuongNhomKH: ['Kế hoạch ca → danh mục sản phẩm', '班次计划 → 产品目录'], chuongNhomCh: ['Chuyền đang chạy', '运行产线'],
+  chuongKhop: ['{c} · ca này: mã {ma} chưa khớp sản phẩm trong danh mục', '{c} · 本班：代码 {ma} 未匹配产品目录'],
+  chuongKhopSau: ['{c} · ca tới: mã {ma} chưa khớp sản phẩm trong danh mục', '{c} · 下一班：代码 {ma} 未匹配产品目录'],
+  chuongChuaChay: ['{c} · ca tự đổi nhưng chuyền chưa chạy đúng sản phẩm đầu ca', '{c} · 已自动换班，但产线未运行班初产品'],
+  chuongNutKhop: ['Khớp', '匹配'], chuongNutXem: ['Xem', '查看'], chuongNutNhap: ['Nhập', '导入'],
   aSxChuaKHNgay: ['Ca ngày {d} chưa có kế hoạch', '{d} 白班暂无计划'], aSxChuaKHDem: ['Ca đêm {d} chưa có kế hoạch', '{d} 夜班暂无计划'],
   aMnkQua: ['Máy nén khí quá giờ bảo dưỡng', '空压机保养超时'], aMnkSap: ['Máy nén khí sắp đến giờ bảo dưỡng', '空压机即将到保养时间'],
   doneSX: ['Tin nhắc hằng ngày có phần Sản xuất: số chuyền chạy, đổi mã, máy nén khí cần mở (không có tên sản phẩm)', '每日提醒包含生产：开线数、换料、需开空压机（不含产品名称）'],
@@ -13858,6 +13877,8 @@ const ACT = {
   },
   setNote: (el) => { const i = $('#fGhiChu'); i.value = i.value ? i.value + ' ' + el.dataset.n : el.dataset.n; },
   closeSheet: () => closeSheet(),
+  chuong: () => chuongMo(),
+  chuongDi: (el) => go(el.dataset.v, el.dataset.k !== undefined ? { k: +el.dataset.k } : {}),
   hdetail: (el) => openHist(el.dataset.id),
   doUndo: (el) => doUndo(el),
   dropQ: (el) => { S.Q = S.Q.filter((q) => q.opId !== el.dataset.op); saveQ(); rebuild(); closeSheet(); render(); if (!S.offline) refresh(true); },
@@ -14944,6 +14965,57 @@ function khDongHo() {
   refresh(true).then((ok) => { if (ok) khVeLai(); });
 }
 setInterval(khDongHo, 10000);
+// Tự cập nhật (v2.89): mở app là tải (boot), quay lại app sau hơn 1 phút tải lại (visibilitychange), đang mở thì cứ 5 phút tải lại một lần.
+// Dữ liệu ghi thẳng vào Google Sheet hoặc từ máy khác hiện lên mà không phải bấm Cập nhật. Vẽ lại bằng softRender: màn đang nhập
+// liệu và ô đang gõ giữ nguyên. Tải hỏng (mất mạng) thì 5 phút sau mới thử lại, không gọi dồn.
+const TU_CN_MS = 5 * 60000;
+function tuCapNhatTick() {
+  if (!S.tk || !S.base || document.visibilityState === 'hidden' || S.offline) return;
+  const now = Date.now();
+  if (now - Math.max(S.lastLoad || 0, S.thuCN || 0) < TU_CN_MS) return;
+  S.thuCN = now;
+  refresh(true);
+}
+setInterval(tuCapNhatTick, 30000);
+// ----- Chuông nhắc thiếu (v2.89): sản phẩm đi xuyên suốt kế hoạch ca → danh mục sản phẩm → chuyền đang chạy -----
+// Mã trên biểu kế hoạch (ca này, ca tới) chưa khớp sản phẩm nào; chuyền máy chủ đã tự đổi ca mà chưa chạy đúng sản phẩm đầu ca;
+// ca tới chưa có kế hoạch. Tài khoản không xem kế hoạch thì không có chuông.
+function chuongDS() {
+  const out = [];
+  if (!S.V || !S.base || !khXem()) return out;
+  const ba = khBaCa(), da = new Set(), khopNay = new Set();
+  if (can('xemsp')) [ba[0], ba[1]].forEach((o, i) => {
+    if (!o.kh) return;
+    khDongCa(o).forEach((d) => {
+      if (d.h.sp) return;
+      const key = d.m + '|' + (d.x.ma || d.x.ten); if (da.has(key)) return; da.add(key);
+      if (!i) khopNay.add(d.m);
+      out.push({ nhom: 'kh', k: i ? 'chuongKhopSau' : 'chuongKhop', v: { c: mh(d.c.ma), ma: ((d.x.ma || '') + ' ' + (d.x.ten || '')).trim() }, nut: 'chuongNutKhop', v2: 'sxCa', k2: i });
+    });
+  });
+  khThieu().forEach((c) => { if (!khopNay.has(khLine(c.ma))) out.push({ nhom: 'ch', k: 'chuongChuaChay', v: { c: mh(c.ma) }, nut: 'chuongNutXem', v2: 'sxCa', k2: 0 }); });
+  if (khSua() && !ba[1].kh) out.push({ nhom: 'kh', k: ba[1].dem ? 'aSxChuaKHDem' : 'aSxChuaKHNgay', v: { d: fmtDM(ba[1].ngay) }, nut: 'chuongNutNhap', v2: 'khNhap' });
+  return out;
+}
+function chuongVe() {
+  const b = $('#chuongBtn'); if (!b) return;
+  let n = 0, xem = false;
+  try { xem = !!(S.V && S.base && khXem()); n = xem ? chuongDS().length : 0; } catch (e) { /* dữ liệu chưa đủ thì bỏ qua */ }
+  b.hidden = !xem; b.classList.toggle('co', n > 0);
+  const d = b.querySelector('.cbdg'); d.hidden = !n; d.textContent = n > 99 ? '99+' : n;
+  b.setAttribute('aria-label', tp('chuongTieuDe') + (n ? ' (' + n + ')' : '')); b.title = tp('chuongTieuDe');
+}
+function chuongMo() {
+  const ds = chuongDS();
+  const nhom = [['kh', 'chuongNhomKH'], ['ch', 'chuongNhomCh']].map(([k, lb]) => [lb, ds.filter((x) => x.nhom === k)]).filter((x) => x[1].length);
+  openSheet(`<div class="grab"></div><h3>${IC.bell} ${tv('chuongTieuDe')}<span class="zi">${tz('chuongTieuDe')}</span></h3>
+    <p class="help" id="chuongGiai">${t('chuongGiai')}</p>
+    ${ds.length ? nhom.map(([lb, xs]) => `<div class="bel-g"><span>${t(lb)}</span><span class="cnt">${xs.length}</span></div><div class="bel-l">${xs.map((x) => `<div class="bel-r">
+      <div class="bel-x">${esc(tv(x.k, x.v))}<span class="zi" lang="zh-CN">${esc(tz(x.k, x.v))}</span></div>
+      <button class="btn sm" data-act="chuongDi" data-v="${x.v2}"${x.k2 !== undefined ? ` data-k="${x.k2}"` : ''}>${t(x.nut)}</button></div>`).join('')}</div>`).join('')
+    : `<div class="card empty" id="chuongKhong">${t('chuongKhong')}</div>`}
+    <div class="btns" style="margin-top:14px"><button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`);
+}
 window.addEventListener('afterprint', () => { const p = $('#printArea'); if (p) p.innerHTML = ''; });
 
 
