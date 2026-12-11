@@ -1,8 +1,27 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.87.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.88.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.88.0: ca sản xuất tự đổi đúng giờ
+
+Trước đây đến giờ đổi ca phải có người vào **Chọn ca** bấm xác nhận thì ca mới mới thành ca đang chạy và sản phẩm các chuyền mới đổi. Nay ca tự đổi theo giờ thật:
+- **Đến giờ bắt đầu ca** (giờ ca chung ở **Nhập kế hoạch → Giờ bắt đầu ca**, mặc định 07:30 / 19:30), nếu ca đó có trong kế hoạch thì máy chủ tự đặt ca đó là **ca đang chạy** và đổi **sản phẩm đang chạy** của từng chuyền theo sản phẩm đầu ca trên biểu (mã tô vàng là đổi trong ca, không tính). Không cần ai bấm, kể cả lúc không ai mở app: máy chủ có lịch chạy 5 phút một lần.
+- **App đang mở** tự thấy sang ca: qua giờ ca thì các màn Sản xuất vẽ lại theo ca mới, sau vài giây app tự tải lại dữ liệu (mỗi máy chờ một khoảng ngẫu nhiên ngắn để không gọi máy chủ cùng lúc) và hiện ca đã đổi.
+- Khớp sản phẩm như khi bấm tay: mã đã chọn tay trước đây → trùng tên → gần đúng trong các sản phẩm của chuyền. Mới (cả khi bấm tay): tên trên biểu trùng hẳn một sản phẩm đang gắn ở chuyền khác thì lấy sản phẩm đó, không lấy sản phẩm gần đúng.
+- Chuyền **không khớp được** sản phẩm thì giữ sản phẩm cũ. **Chọn ca** ghi rõ chuyền nào, **Việc cần làm** nhắc *Ca tự đổi: chuyền chưa khớp sản phẩm — chọn tay*. Chọn tay rồi bấm xác nhận như trước.
+- Chuyền **dừng** ở ca mới (không có trên biểu) giữ nguyên sản phẩm.
+- **Chọn ca** báo trước *Đến 19:30 02/12 app tự đổi sang ca này…*, đổi xong thì *Ca tự đổi lúc 02/12 19:30 theo giờ ca*. Màn **Chuyền sản xuất** ghi *Tự đổi lúc …*; hồ sơ chuyền ghi người đổi sản phẩm là *Tự động*, nhật ký ghi *Hệ thống*.
+- **Vẫn bấm tay được:** muốn đổi sớm thì bấm xác nhận ở Chọn ca như cũ; ca đã xác nhận sớm thì đến giờ app không đổi ngược lại. Trong ca vẫn bấm xác nhận lại để sửa chuyền nào cũng được.
+- Đang bật tự đổi thì **Việc cần làm** không còn dòng *Ca này chưa xác nhận đổi chuyền*.
+- **Tắt được:** **Nhập kế hoạch → Giờ bắt đầu ca → Tự đổi ca đúng giờ** (người có quyền Điều hành sản xuất). Tắt thì như bản cũ: ca chỉ đổi khi bấm xác nhận.
+- App **Ghi chú & Tài liệu** dùng chung bảng kế hoạch ca nên cũng thấy ca mới đang chạy. Sản phẩm của chuyền PLC / máy in vẫn kéo theo app Bảo dưỡng mỗi lần app Ghi chú tải dữ liệu (mở app, tải lại). Không phải sửa app Ghi chú.
+
+Nâng cấp:
+1. Dán `Code.gs-v2.88.0.txt` vào Apps Script, bấm **Lưu**, rồi **Triển khai → Quản lý triển khai → bút chì → Phiên bản mới → Triển khai** (giữ nguyên link).
+2. Đăng lại `app-v2.88.0.html` (hoặc thư mục `docs/`).
+3. Lần tải dữ liệu đầu tiên sau khi nâng cấp, máy chủ tự đặt lịch 5 phút (hàm `tuDongDoiCaLich`, xem ở **Apps Script → Trình kích hoạt**). Nhập kế hoạch hoặc xác nhận ca cũng tự đặt lịch nếu chưa có. Không phải làm gì thêm.
 
 ## Điểm mới của v2.87.0: đặt mua ngay từ linh kiện của chuyền
 
