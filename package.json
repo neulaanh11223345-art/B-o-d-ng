@@ -5,7 +5,7 @@
   "description": "Credible Việt Nam CMMS — PWA cho iPhone và máy tính, lưu dữ liệu trên Google Sheet (Apps Script)",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test tests/backend.test.mjs",
+    "test": "node --test tests/backend.test.mjs tests/tu-cap-nhat.test.mjs",
     "e2e": "node tools/build.mjs && node tests/e2e.mjs"
   }
 }
