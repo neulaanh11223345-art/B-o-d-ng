@@ -38,6 +38,11 @@ async function chonTB(id, ma) {
   await page.click(`#tbDs .row[data-ma="${ma}"]`);
   await wait(400);
 }
+// Đoạn giải thích dài nằm sau nút ? (từ 2.91): bấm nút ? trong vùng sel, đọc hộp hướng dẫn rồi đóng
+async function hoiDoc(sel, k) {
+  await page.click(`${sel} [data-act="hoi"][data-k^="${k}"]`); await page.waitForSelector('#hoiBg');
+  const s = await text('#hoiBg .hoitxt'); await page.click('#hoiBg [data-act="hoiTat"]'); await wait(200); return s;
+}
 // Mở một mục qua màn "Thêm" — đúng đường người dùng bấm trên điện thoại
 async function moThem(v) {
   await page.click('.tabs .tab[data-v="them"]'); await wait(500);
@@ -445,7 +450,7 @@ await page.evaluate(() => go('cvLapEdit', {})); await wait(600);
 await page.fill('#vlTD', 'Kiểm tra máy đầu ca');
 await page.click('[data-act="vlSet"][data-k="kieu"][data-v="ngay"]'); await wait(400);
 await page.click('[data-act="vlSet"][data-k="kieuGiao"][data-v="rieng"]'); await wait(400);
-assert.match(await text('#main'), /Mỗi người một việc/);
+assert.match(await hoiDoc('#main', 'lapGiaoRiengHelp'), /Mỗi người một việc/);
 await page.click('[data-act="vlGiaoThem"]'); await wait(300);
 await page.click('[data-act="vlGiaoThem"]'); await wait(300);
 const nvId10 = await page.evaluate(() => nvDS().map((n) => n.id));
@@ -1638,7 +1643,7 @@ await shot('42-may-nen-khi-lich-tuan');
 await page.evaluate(() => { S.base.keHoach = window.__kh21; rebuild(); render(); }); await wait(300);
 // Tổng hợp tháng + Excel hai sheet, máy quá hạn tô đỏ
 await page.click('[data-act="mnkSeg"][data-m="thang"]'); await wait(600);
-assert.match(await text('#main'), /Giờ chạy trong tháng/);
+assert.match(await hoiDoc('#main', 'mnkThangHelp'), /Giờ chạy trong tháng/);
 const xlMNK = await page.evaluate(async () => {
   const blob = mnkXlsx(TODAY().slice(0, 7));
   const sh = await readXlsx(await blob.arrayBuffer());
@@ -2551,7 +2556,7 @@ assert.match(ngt39.ten, /Quạt gió chuyền VKY02 · Quạt số 3 \(ĐC YE3-1
 assert.equal(ngt39.sau, ngt39.ten, 'mặt sau sửa cũng điền');
 assert.equal(await page.inputValue('#ngtDv'), 'Quạt số 3', 'ô "Quạt nào" chọn sẵn');
 await page.click('[data-act="ngtLoai"][data-v="dc"]'); await wait(300);
-assert.match(await text('#ngtF'), /Ghi tay tên, công suất/, 'chọn động cơ thì hướng dẫn ghi tay');
+assert.match(await hoiDoc('#ngtF', 'ngtDCHelp'), /Ghi tay tên, công suất/, 'chọn động cơ thì hướng dẫn ghi tay');
 await shot('75-nghiem-thu-chon-quat');
 
 // 40. Kho: phiếu đề nghị mua hàng — chọn hàng, số lượng, ghi chú, xuất Excel
@@ -3049,6 +3054,9 @@ ok('Bản 2.67.1: gợi ý mã ERP trong bảng chờ tạo mã hiện kèm quy 
 // app tự xếp theo tên, Quản lý chọn tay được; mã hết hàng vẫn giữ nguyên trong kho
 await page.evaluate(() => { while (S.stack.length > 1) back(); S.f.khoTab = 'ton'; S.f.khoQ = ''; S.f.khoF = ''; S.f.khoLoai = ''; tab('kho'); }); await wait(700);
 assert.equal(await page.locator('.kmucg').count() >= 2, true, 'tổng quan theo nhóm lớn');
+// Đoạn "App tự xếp theo tên hàng…" không còn nằm trên màn, mà ở nút ? cạnh chip Theo mục
+assert.doesNotMatch(await text('#main'), /App tự xếp theo tên hàng/, 'màn kho không còn đoạn giải thích dài');
+assert.match(await hoiDoc('#main .hscroll', 'khoMucHelp'), /App tự xếp theo tên hàng[\s\S]*系统按物料名称自动分类/, 'nút ? mở đúng lời giải thích hai thứ tiếng');
 const mu54 = await page.evaluate(() => {
   const by = (ma) => khoMucOf(khoGet(ma));
   const tim = (re) => (S.kho.ds.find((x) => re.test(x.ten)) || {}).ma;

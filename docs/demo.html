@@ -212,6 +212,15 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px calc(var(--tab-h) + 28px +
 textarea.inp{min-height:76px;resize:vertical}
 .inp:focus{outline:2px solid var(--focus);outline-offset:0;border-color:transparent}
 .help{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.hoibtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--brand);font-weight:700;font-size:15px;line-height:1;vertical-align:middle}
+.hoidong{display:flex;margin-top:6px}
+.hoil{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px 3px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12.5px;font-weight:500;text-align:left}
+.hoil .hq{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand-bg);color:var(--brand);font-weight:700;font-size:13px}
+.hoil .zi{margin-left:.35em;font-size:12px}
+.sec h2 .hoibtn{width:24px;height:24px;font-size:13px;margin-left:6px;vertical-align:-3px}
+.sheet-bg.hoibg{z-index:75}
+.hoitxt{font-size:14.5px;line-height:1.55;color:var(--ink);margin:6px 0 16px;white-space:pre-line}
+.hoitxt .zi{display:block;margin:10px 0 0;font-size:13.5px;color:var(--ink2)}
 .err{color:var(--red);font-size:13.5px;font-weight:600;margin:4px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;white-space:nowrap}
@@ -2003,7 +2012,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.90.0";
+const APP_VER = "2.91.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2402,7 +2411,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.90.0';
+var PHIEN_BAN = '2.91.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -10850,6 +10859,28 @@ function openSheet(html, after) {
   if (after) after(bg);
 }
 function closeSheet() { const b = $('#sheetBg'); if (b) b.remove(); }
+// ----- Nút ? (v2.91.0): đoạn giải thích dài ẩn vào nút ?, bấm mới hiện -----
+// Hộp hướng dẫn mở đè lên trên (kể cả lên hộp đang mở), không đóng hộp bên dưới.
+Object.assign(TX, { hoiNhan: ['Hướng dẫn', '说明'] });
+const HOI = {};
+function hoiId(k, v) { const ks = [].concat(k), id = ks.join('+') + (v ? ':' + JSON.stringify(v) : ''); HOI[id] = ks.map((x) => t(x, v)).join('<br><br>'); return id; }
+// Nút tròn ? (đặt cạnh tiêu đề, cạnh hàng nút lọc)
+function hoiNut(k, v) { return `<button type="button" class="hoibtn" data-act="hoi" data-k="${esc(hoiId(k, v))}" aria-label="${esc(tv('hoiNhan'))} · ${esc(tz('hoiNhan'))}" title="${esc(tv('hoiNhan'))}">?</button>`; }
+// Một dòng nhỏ "? Hướng dẫn 说明" thay cho cả đoạn giải thích
+function hoiDong(k, v, st) {
+  return `<div class="hoidong"${st ? ` style="${st}"` : ''}><button type="button" class="hoil" data-act="hoi" data-k="${esc(hoiId(k, v))}"><span class="hq" aria-hidden="true">?</span>${esc(tv('hoiNhan'))}<span class="zi" lang="zh-CN">${esc(tz('hoiNhan'))}</span></button></div>`;
+}
+function hoiTat() { const b = $('#hoiBg'); if (b) { b.remove(); return true; } return false; }
+function hoiMo(id) {
+  hoiTat();
+  const h = HOI[id]; if (!h) return;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg hoibg'; bg.id = 'hoiBg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3>${esc(tv('hoiNhan'))}<span class="zi">${esc(tz('hoiNhan'))}</span></h3>
+    <div class="hoitxt">${h}</div><div class="btns"><button type="button" class="btn" data-act="hoiTat">${t('close')}</button></div></div>`;
+  bg.addEventListener('click', (e) => { if (e.target === bg) hoiTat(); });
+  document.body.appendChild(bg);
+  const b = $('#hoiBg .btn'); if (b) b.focus();
+}
 const sec = (k, extra, v) => `<div class="sec"><h2>${t(k, v)}${extra !== undefined && extra !== '' ? `<span class="cnt">${extra}</span>` : ''}</h2></div>`;
 
 // ----- Phân quyền xem -----
@@ -11763,7 +11794,7 @@ function tbDsHtml(forId, q, kc, buoc) {
     const gd = tbGanDay();
     if (gd.length) o += sec('tbGanDay', gd.length) + `<div class="list">${gd.map((ma) => tbDongHtml(ma, forId)).join('')}</div>`;
     if (chs.length) o += sec('scNhomChuyen', chs.length) + `<div class="list">${chs.map((c) => tbDongHtml(c.ma, forId)).join('')}</div>`;
-    return o + `<p class="help" style="margin:12px 2px 0">${t('tbChonHelp')}</p>`;
+    return o + `${hoiDong('tbChonHelp', null, 'margin:12px 2px 0')}`;
   }
   if (!chs.length && !may.length) return o + `<div class="card empty">${t('notFound')}</div>`;
   if (chs.length) o += sec('scNhomChuyen', chs.length) + `<div class="list">${chs.map((c) => tbDongHtml(c.ma, forId)).join('')}</div>`;
@@ -12154,7 +12185,7 @@ function chBangHtml(today) {
     return `<tr><td><button class="cellnm" data-act="chuyen" data-ma="${esc(c.ma)}"><b class="mono">${esc(mh(c.ma))}</b>${c.tenZh ? `<span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</button></td>${coSp ? `<td class="chbsp">${sp ? `<button class="cellnm mono" data-act="spMo" data-id="${esc(sp.id)}">${esc(sp.ma)}</button>` : '<span class="muted">—</span>'}</td>` : ''}${o}</tr>`;
   }).join('');
   return `<div class="dtwrap chbang"><table class="dt"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>
-    <p class="help" style="margin:6px 2px 0">${t('chBangHelp')}</p>`;
+    ${hoiDong('chBangHelp', null, 'margin:6px 2px 0')}`;
 }
 VIEWS.chBang = { html() { return chBangHtml(TODAY()); } };
 // Lưới module của một chuyền + phần mở ra của module đang chọn + thiết bị theo sản phẩm / thiết bị khác
@@ -12182,7 +12213,7 @@ function chModHtml(c, today) {
   // Máy dán thùng, dò kim loại: đổi theo mã sản phẩm — ghi chuyền đang đặt, không tính là module thiếu
   const dong = (arr) => `<div class="list">${arr.map((m) => mRow(m, stOf(m, today), true)).join('')}</div>`;
   if (d.sp.may.length) o += gap('chsp:' + c.ma, esc(tv('chm_sp')) + ` <span class="zi">${esc(tz('chm_sp'))}</span>`, d.sp.n, '',
-    () => `<p class="help" style="margin:0 0 8px">${t('chmSpHelp')}</p>` + dong(d.sp.may));
+    () => `${hoiDong('chmSpHelp', null, 'margin:0 0 8px')}` + dong(d.sp.may));
   if (d.khac.may.length) o += gap('chkh:' + c.ma, esc(tv('chm_khac')) + ` <span class="zi">${esc(tz('chm_khac'))}</span>`, d.khac.n, '', () => dong(d.khac.may));
   if (can('may')) {
     const tat = CH_MOD.map((m) => m.k).concat(['sp', 'khac']).flatMap((k) => chModQRKeys(d[k]));
@@ -12411,11 +12442,11 @@ async function lkChXuat(ma) {
 VIEWS.lkChuyen = {
   html() {
     const chs = chDangDung();
-    let o = `<div class="card pad"><div class="help">${t('lkChHelp')}</div>${!S.kho.ds.length ? `<div class="note" style="margin-top:8px">${t('dcChuaERP')}</div>` : ''}
+    let o = `<div class="card pad">${hoiDong('lkChHelp')}${!S.kho.ds.length ? `<div class="note" style="margin-top:8px">${t('dcChuaERP')}</div>` : ''}
       <div class="btns" style="margin-top:10px"><button class="btn sm" data-act="lktMo">${IC.plus} ${t('lktMo')}</button>
         <button class="btn ghost sm" data-act="cmMo">${IC.list} ${esc(tv('cmMo', { n: cmDS().length }))}</button>
         <button class="btn ghost sm" data-act="lkChXuat" data-ma="">${IC.dl} ${t('lkChXuatAll')}</button></div>
-      ${can('may') ? `<div class="sec" style="margin-top:14px"><h2>${t('lkNhapSec')}</h2></div><div class="help">${t('lkNhapHelp')}</div>
+      ${can('may') ? `<div class="sec" style="margin-top:14px"><h2>${t('lkNhapSec')}</h2></div>${hoiDong('lkNhapHelp')}
       <div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="lkMau">${IC.dl} ${t('lkMauBtn')}</button>
       <label class="btn ghost sm filebtn">${IC.plus} ${t('lkNhapBtn')}<input type="file" id="lkFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div>` : ''}</div>`;
     o += `<div class="list" style="margin-top:12px">${chs.map((c) => {
@@ -12439,7 +12470,7 @@ VIEWS.lkChuyen = {
 // Hai nút Excel dùng chung cho các màn thêm / sửa linh kiện: xuất đúng bảng mẫu (đã điền linh kiện hiện có) và nhập lại
 function lkXlBtns(opt) {
   const d = opt.ma ? 'data-ma="' + esc(opt.ma) + '"' : 'data-ch="' + esc(opt.ch || '') + '"';
-  return `<div class="card pad lkxl" style="margin:0 0 12px"><div class="help" style="margin:0 0 8px">${t('lkXlHelp')}</div>
+  return `<div class="card pad lkxl" style="margin:0 0 12px">${hoiDong('lkXlHelp', null, 'margin:0 0 8px')}
     <div class="btns"><button type="button" class="btn ghost sm" data-act="lkMauMot" ${d}>${IC.dl} ${t('xlXuatBtn')}</button>
     <label class="btn ghost sm filebtn">${IC.plus} ${t('xlNhapBtn')}<input type="file" data-chg="lkFileNhap" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
 }
@@ -13134,7 +13165,7 @@ VIEWS.tbNhap = {
         <div class="help">${esc(tz('tbNhapCoLoi', { a: k.them, b: k.capNhat, n: k.loi.length }))}</div>
         <ul style="margin:8px 0 0;padding-left:18px">${k.loi.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul></div>`;
     }
-    o += `<div class="card pad"><p class="help" style="margin:0 0 12px;font-size:13.5px">${t('tbNhapHelp')}</p>
+    o += `<div class="card pad">${hoiDong('tbNhapHelp', null, 'margin:0 0 12px')}
       <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
       <div class="err" id="tbErr" hidden></div></div>`;
     if (p.dangDoc) return o + `<div class="card pad empty">${t('tbNhapDoc')}</div>`;
@@ -13344,10 +13375,10 @@ VIEWS.tbXuat = {
     const dem = {};
     activeMay().forEach((m) => { const k = khoiCua(m) + '|' + (m.nhom || ''); dem[k] = (dem[k] || 0) + 1; });
     let o = `<div class="card pad"><button class="btn wide" data-act="tbXuatMot">${IC.dl} ${t('tbXuatMot')}</button>
-      <p class="help" style="margin:8px 0 0">${t('tbXuatMotHelp')}</p>
+      ${hoiDong('tbXuatMotHelp', null, 'margin:8px 0 0')}
       ${S.V.ch.length ? `<button class="btn ghost wide" style="margin-top:12px" data-act="tbXuatCh">${IC.dl} ${t('tbXuatCh')}</button>
-      <p class="help" style="margin:8px 0 0">${t('tbXuatChHelp')}</p>` : ''}</div>
-      <div class="card pad" style="margin-top:12px"><p class="help" style="margin:0;font-size:13.5px">${t('tbXuatHelp')}</p>
+      ${hoiDong('tbXuatChHelp', null, 'margin:8px 0 0')}` : ''}</div>
+      <div class="card pad" style="margin-top:12px">${hoiDong('tbXuatHelp', null, 'margin:0')}
       ${can('may') && can('suatb') ? `<div class="btns" style="margin-top:10px"><button class="btn ghost sm" data-act="go" data-v="maLoai">${IC.qr} ${t('t_maLoai')}</button></div>` : ''}</div>`;
     KHOI_DS.forEach((kh) => {
       const gs = Object.keys(dem).filter((k) => k.indexOf(kh + '|') === 0).sort();
@@ -13369,7 +13400,7 @@ VIEWS.mayEdit = {
     const v = m || { ten: '', tenPhu: '', nhom: p.nhom || (S.f.grp && S.f.grp.indexOf('__') !== 0 ? S.f.grp : ''), viTri: '', chuKy: 30, hanKeTiep: TODAY(), noiDung: '', hoatDong: true, phuTrach: '', ngayDuaVao: '', chuyen: p.chuyen || '' };
     if (p.bdOff === undefined) p.bdOff = !!(m && !(m.chuKy > 0));
     const chOpt = (S.V.ch || []).length ? `<label class="fld"><span>${t('chuyen')}</span><select class="inp" id="eCh"><option value="">${esc(tp('chKhong'))}</option>${S.V.ch.map((c) => `<option value="${esc(c.ma)}"${(v.chuyen || '') === c.ma ? ' selected' : ''}>${esc(mh(c.ma) + (c.tenZh ? ' · ' + c.tenZh : ''))}</option>`).join('')}</select></label>` : '';
-    const xlMoi = !m && can('suatb') ? `<div class="card pad" style="margin-bottom:12px"><div class="help" style="margin:0 0 8px">${t('mayXlHelp')}</div>
+    const xlMoi = !m && can('suatb') ? `<div class="card pad" style="margin-bottom:12px">${hoiDong('mayXlHelp', null, 'margin:0 0 8px')}
       <div class="btns"><button type="button" class="btn ghost sm" data-act="mayMauXuat">${IC.dl} ${t('mayMauXuat')}</button>
       <button type="button" class="btn ghost sm" data-act="mayXlNhap">${IC.plus} ${t('xlNhapBtn')}</button></div></div>` : '';
     return `${xlMoi}<form id="mayForm" class="card pad" autocomplete="off">
@@ -13515,7 +13546,7 @@ VIEWS.labels = {
       <div class="seg"><button class="${f.lblSize === 's24' ? 'on' : ''}" data-act="lblSize" data-s="s24">${esc(tp('s24'))}</button><button class="${f.lblSize === 's8' ? 'on' : ''}" data-act="lblSize" data-s="s8">${esc(tp('s8'))}</button></div></div>
       <div class="fld" style="margin:12px 0 0"><span>${t('lblQr')}</span>
       <div class="seg">${[['tt', 'lblQrTT'], ['link', 'lblQrLink']].map(([k, lb]) => `<button class="${lblQrChe() === k ? 'on' : ''}" data-act="lblQr" data-s="${k}">${tv(lb)}<small>${tz(lb)}</small></button>`).join('')}</div>
-      <div class="help">${t('lblQrHelp')}</div></div></div>
+      ${hoiDong('lblQrHelp')}</div></div>
       <div class="btns" style="margin:14px 0"><button class="btn y" data-act="doPrint" ${sel.size ? '' : 'disabled'}>${IC.print}<span class="stk">${tv('print')} (${sel.size})<span class="zi">${tz('print')}</span></span></button></div>
       ${IS_DEMO ? `<p class="help">${t('printDemo')}</p>` : ''}
       ${sec('preview')}<div class="lblprev" id="lblPrev"><div class="empty">${t('loading')}</div></div>
@@ -13658,8 +13689,8 @@ VIEWS.saoLuu = {
       ${x.bat && !x.lich ? `<div class="note" style="margin-top:10px">${t('slChuaLich')}</div>` : ''}
       <div class="btns" style="margin-top:12px"><button class="btn" data-act="slNgay">${IC.dl} ${t('slNgayBtn')}</button>${IS_DEMO ? '' : `<a class="btn ghost" href="${esc(x.thuMuc)}" target="_blank" rel="noopener">${t('slThuMuc')}</a>`}</div></div>`;
     o += sec('slDS', x.ds.length) + (x.ds.length ? `<div class="list">${x.ds.slice(0, 5).map(row).join('')}</div>` + (cu.length ? gap('sl:cu', t('slCuHon'), cu.length, '', () => `<div class="list">${cu.map(row).join('')}</div>`) : '') : `<div class="card empty">${t('slChuaCo')}</div>`);
-    o += `<p class="help">${t('slKhoiPhucHelp')}</p>`;
-    o += sec('ltTitle') + `<p class="help" style="margin-top:0">${t('ltHelp')}</p>` + (p.lt ? slLtNam(p.lt) : `<div class="card empty" id="ltLoad">${t('loading')}</div>`);
+    o += `${hoiDong('slKhoiPhucHelp')}`;
+    o += sec('ltTitle') + `${hoiDong('ltHelp', null, 'margin-top:0')}` + (p.lt ? slLtNam(p.lt) : `<div class="card empty" id="ltLoad">${t('loading')}</div>`);
     return o;
   },
   after(p) {
@@ -13775,7 +13806,7 @@ VIEWS.notify = {
       <div class="sec"><h2>Telegram</h2></div><div class="card pad">
         <label class="switch"><span class="t">${t('tgOn')}</span><input type="checkbox" id="nTg" ${c.tgBat ? 'checked' : ''}></label>
         <label class="fld" style="margin-top:8px"><span>${t('tgToken')}</span><input class="inp mono" id="nToken" placeholder="${c.tgCo ? '••••••' + esc(c.tgDuoi) : '123456:ABC…'}"></label>
-        <div class="help" style="margin:-6px 0 12px">${t('tgSteps')}</div>
+        ${hoiDong('tgSteps', null, 'margin:-6px 0 12px')}
         <button type="button" class="btn ghost sm" data-act="tgFind">${IC.search} ${t('tgFind')}</button>
         <div class="fld" style="margin:14px 0 0"><span>${t('tgPick')}</span>
         ${chats.length ? `<div class="list">${chats.map((ch) => `<label class="checkrow"><input type="radio" name="nChat" value="${esc(ch.id)}" data-ten="${esc(ch.ten)}" ${ch.id === c.tgChat ? 'checked' : ''}><span>${esc(ch.ten)} <span class="mono muted" style="font-size:12px">${esc(ch.id)}</span></span></label>`).join('')}</div>` : `<div class="help">${p.chats ? t('tgNoChat') : '—'}</div>`}</div>
@@ -13787,7 +13818,7 @@ VIEWS.notify = {
         <label class="switch"><span class="t">${t('wwOn')}</span><input type="checkbox" id="nWw" ${c.wwBat ? 'checked' : ''}></label>
         <label class="fld" style="margin-top:8px"><span>${t('wwUrl')}</span><input class="inp mono" id="nWwUrl" placeholder="${c.wwCo ? '••••••' + esc(c.wwDuoi) : 'https://qyapi.weixin.qq.com/…key=…'}"></label>
         <label class="fld" style="margin:0"><span>${t('wwTen')}</span><input class="inp" id="nWwTen" maxlength="80" value="${esc(c.wwTen || '')}" placeholder="${esc(tp('wwTenPh'))}"></label>
-        <div class="help">${t('wwSteps')}</div>
+        ${hoiDong('wwSteps')}
         ${c.wwCo ? `<button type="button" class="btn ghost sm" style="margin-top:10px" data-act="wwXoa">${t('wwXoa')}</button>` : ''}
       </div>`}
       <div class="sec"><h2>Email</h2></div><div class="card pad">
@@ -14159,6 +14190,8 @@ function boot() {
 
 // ===================== Sự kiện =====================
 const ACT = {
+  hoi: (el) => hoiMo(el.dataset.k),
+  hoiTat: () => hoiTat(),
   tab: (el) => tab(el.dataset.v),
   back: () => back(),
   go: (el) => go(el.dataset.v),
@@ -14968,12 +15001,12 @@ VIEWS.tlCfg = {
       : `<div class="help">${t('tlChuaNoi', { e: esc(x.taiKhoan || '?') })}</div>`}
       <label class="fld" style="margin-top:12px"><span>${t('tlLinkThuMuc')}</span>
         <input class="inp mono" id="tlLink" placeholder="https://drive.google.com/drive/folders/…" value=""></label>
-      <div class="help" style="margin-top:6px">${t('tlLinkTM')}</div>
+      ${hoiDong('tlLinkTM', null, 'margin-top:6px')}
       <div id="tlCfgErr" class="err" hidden></div>
       <div class="btns" style="margin-top:12px"><button class="btn pri" id="tlNoiOk">${IC.link} ${t('tlNoiBtn')}</button>
         ${x.id ? `<button class="btn ghost" id="tlKtra">${t('tlKtraBtn')}</button>` : ''}</div></div>`;
     if (x.id && x.doc) {
-      o += sec('tlNhomThuMuc') + `<div class="card pad"><div class="help" style="margin-bottom:10px">${t('tlNhomTMHelp')}</div>
+      o += sec('tlNhomThuMuc') + `<div class="card pad">${hoiDong('tlNhomTMHelp', null, 'margin-bottom:10px')}
         ${x.con.length
     ? `<div class="list">${x.con.map((c) => `<div class="row tmrow"><div class="main"><div class="nm">${esc(c.ten)}</div></div>
           <div class="end"><select class="inp" data-tm="${esc(c.id)}">
@@ -14982,7 +15015,7 @@ VIEWS.tlCfg = {
           </select></div></div>`).join('')}</div>
           <div class="btns" style="margin-top:12px"><button class="btn" id="tlMapOk">${IC.check} ${t('save')}</button></div>`
     : `<div class="card empty">${t('tlKhongThuMucCon')}</div>`}</div>`;
-      o += sec('tlQuet') + `<div class="card pad"><div class="help">${t('tlQuetHelp')}</div>
+      o += sec('tlQuet') + `<div class="card pad">${hoiDong('tlQuetHelp')}
         <dl class="kv" style="margin-top:10px"><dt>${t('tlDemTong')}</dt><dd>${fmtNum(d.tong || 0, 0)}</dd>
         <dt>${t('tlDemDrive')}</dt><dd>${fmtNum(d.drive || 0, 0)}</dd>
         <dt>${t('tlDemChuaGan')}</dt><dd class="${d.chuaGanMay ? 'bad' : ''}">${fmtNum(d.chuaGanMay || 0, 0)}</dd>
@@ -15086,7 +15119,7 @@ VIEWS.tlDS = {
       && (!k || [x.ten, x.duongDan, x.ma, mh(x.ma), tlTenMa(x.ma)].some((v) => String(v || '').toLowerCase().includes(k))));
     const themDuoc = can('tailieu') && !srvOld('saoluu');
     let o = themDuoc ? `<div class="btns" style="margin-bottom:12px"><button class="btn pri" data-act="tlThemMoi">${IC.plus} ${t('tlThemMoi')}</button></div>
-      <p class="help" style="margin:-6px 0 12px">${t('tlThemMoiHelp')}</p>` : '';
+      ${hoiDong('tlThemMoiHelp', null, 'margin:-6px 0 12px')}` : '';
     o += `<label class="fld"><span>${t('search')}</span><input class="inp" id="tlDSQ" value="${esc(p.q)}" placeholder="${esc(tp('tlTimPH'))}"></label>
       <div class="chips" style="margin-top:10px"><button type="button" class="chip${p.nhom ? '' : ' on'}" data-act="tlDSNhom" data-g="">${t('tlLoc_tatCa')}</button>
       ${TL_NHOM.map((g) => `<button type="button" class="chip${p.nhom === g ? ' on' : ''}" data-act="tlDSNhom" data-g="${g}">${t('tl_' + g)}</button>`).join('')}</div>`;
@@ -15245,7 +15278,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row[role="button"]')) { e.preventDefault(); e.target.click(); }
-  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Escape') { if (!hoiTat()) closeSheet(); }
   const inInput = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
   if ($('.login #dots') && !inInput && /^[0-9]$/.test(e.key)) keyPress(e.key);
   if ($('.login #dots') && !inInput && e.key === 'Backspace') keyPress('b');
@@ -15748,7 +15781,7 @@ function dienGhi() {
   o += `<div class="hscroll" style="margin-bottom:12px">${LOC_D.map(([v, l]) => `<button class="chip${(f.dLoc || '') === v ? ' on' : ''}" data-act="dLocSet" data-v="${v}">${t(l)}${v && dem[v] ? ` <b class="mono">${dem[v]}</b>` : ''}</button>`).join('')}</div>`;
   // Mỗi kỳ thường có cả chục công tơ bất thường vì máy dừng kỳ trước rồi chạy lại: Quản lý xác nhận cả loạt
   if (f.dLoc === 'bt' && dem.bt && can('huy')) {
-    o += `<div class="card pad" style="margin-bottom:12px"><div class="help">${t('btHetHelp')}</div>
+    o += `<div class="card pad" style="margin-bottom:12px">${hoiDong('btHetHelp')}
       <div class="btns" style="margin-top:10px"><button class="btn g sm" data-act="btXacNhanHet" data-ky="${k}">${IC.check} ${t('btXacNhanHet', { n: dem.bt })}</button></div></div>`;
   }
   if (isWide()) {
@@ -16072,7 +16105,7 @@ function dienTien() {
   o += sec('tienBang', '', { y }) + `<div class="tblwrap"><table class="ttab"><thead><tr>${th.map((k, i) => `<th${i ? ' class="num"' : ''}>${esc(tv(k, { dv: dvSL }))}<small>${esc(tz(k, { dv: dvSL }))}</small></th>`).join('')}</tr></thead>
     <tbody>${co.map(row).join('')}</tbody><tfoot><tr><th>${t('total')}</th><td class="num">${fmtNum(sum.kwh, 0)}</td><td class="num">${tienD(sum.ta)}</td><td></td><td class="num">${tienD(sum.tq)}</td><td class="num">${tienD(sum.vat)}</td><td class="num"><b>${tienD(sum.tong)}</b></td>
     <td class="num">${sum.kwh ? tienD(sum.ta / sum.kwh) : '—'}</td><td class="num">${sum.kwh ? fmtNum(sum.cd / sum.kwh * 100, 1) + '%' : '—'}</td><td></td><td></td></tr></tfoot></table></div>
-    <p class="help">${t('tienNote')}</p>`;
+    ${hoiDong('tienNote')}`;
   return o;
 }
 const tienThangCo = (y) => Array.from({ length: 12 }, (_, i) => tienThang(y, i + 1)).some(Boolean);
@@ -16110,7 +16143,7 @@ function tienSheet(y) {
 VIEWS.giaDien = {
   html(p) {
     if (!p.ds) { p.ds = giaDienDS().map((x) => Object.assign({}, x)); p.vat = vatDien(); p.dv = (S.base.caiDat || {}).dvSanLuong || ''; }
-    return `<div class="card pad"><p class="help" style="margin-top:0">${t('giaHelp')}</p>
+    return `<div class="card pad">${hoiDong('giaHelp', null, 'margin-top:0')}
       <div id="giaRows">${p.ds.map((x, i) => `<div class="giaedit" data-i="${i}"><label class="fld"><span>${t('giaTuNgay')}</span><input class="inp" type="date" data-f="tu" value="${esc(x.tu)}"></label>
         <div class="tsgrid3">${['bt', 'cd', 'td'].map((k) => `<label class="fld"><span>${t('tou_' + k)} (đ/kWh)</span><input class="inp mono" inputmode="decimal" data-f="${k}" value="${esc(x[k])}"></label>`).join('')}</div>
         ${p.ds.length > 1 ? `<button type="button" class="lnkbtn red" data-act="giaXoa" data-i="${i}">${IC.out} ${t('giaXoaDong')}</button>` : ''}</div>`).join('')}</div>
@@ -16831,7 +16864,7 @@ VIEWS.nhatKy = {
 VIEWS.dienCfg = {
   html() {
     const cd = (S.base && S.base.caiDat) || {};
-    return `<form id="cfgF" class="card pad" autocomplete="off"><p class="help" style="margin:0 0 12px">${t('nguongHelp')}</p>
+    return `<form id="cfgF" class="card pad" autocomplete="off">${hoiDong('nguongHelp', null, 'margin:0 0 12px')}
       <div class="tsgrid"><label class="fld"><span>${t('nguongTang')}</span><input class="inp mono" id="cfgA" inputmode="decimal" value="${esc(cd.nguongTang || 50)}"></label>
       <label class="fld"><span>${t('nguongGiam')}</span><input class="inp mono" id="cfgB" inputmode="decimal" value="${esc(cd.nguongGiam || 50)}"></label></div>
       <div class="err" id="cfgErr" hidden></div>
@@ -16898,7 +16931,7 @@ VIEWS.ctEdit = {
       ${c ? `<label class="checkrow" style="padding:0 0 14px;border:0"><input type="checkbox" id="cApDung"><span>${t('apDungHS')}<span class="help" style="display:block;margin:0">${t('apDungHSHelp')}</span></span></label>` : ''}
       <div class="tsgrid"><label class="fld"><span>${t('ctCha')}</span><select class="inp" id="cCha"><option value="">${esc(tp('khongCo'))}</option>${S.V.ct.filter((x) => (!c || x.ma !== c.ma) && x.hoatDong).map((x) => `<option value="${esc(x.ma)}" ${v.cha === x.ma ? 'selected' : ''}>${esc(x.ma + ' · ' + splitTen(x.ten)[0])}</option>`).join('')}</select></label>
       <label class="fld"><span>${t('nhomCT')}</span><input class="inp" id="cNhom" value="${esc(v.nhom || '')}" maxlength="60" list="ctNhomList"><datalist id="ctNhomList">${Array.from(new Set(S.V.ct.map((x) => x.nhom).filter(Boolean))).map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist></label></div>
-      <div class="help" style="margin:-8px 0 14px">${t('ctChaHelp')}</div>
+      ${hoiDong('ctChaHelp', null, 'margin:-8px 0 14px')}
       <div class="fld"><span>${t('nguongRieng')}</span><div class="tsgrid"><input class="inp mono" id="cNgA" inputmode="decimal" value="${esc(v.nguongTang === '' || v.nguongTang === undefined ? '' : v.nguongTang)}" placeholder="+${esc((S.base.caiDat || {}).nguongTang || 50)}%" aria-label="${esc(tp('nguongTang'))}">
         <input class="inp mono" id="cNgB" inputmode="decimal" value="${esc(v.nguongGiam === '' || v.nguongGiam === undefined ? '' : v.nguongGiam)}" placeholder="−${esc((S.base.caiDat || {}).nguongGiam || 50)}%" aria-label="${esc(tp('nguongGiam'))}"></div></div>
       <label class="fld"><span>${t('soChuSo')}</span><input class="inp mono" id="cSoCS" inputmode="numeric" maxlength="2" value="${esc(v.soChuSo || '')}"><div class="help">${t('soChuSoHelp')}</div></label>
@@ -16936,7 +16969,7 @@ async function ctSave(p) {
 VIEWS.thongSo = {
   html(p) {
     if (!p.list) p.list = S.V.ts.map((x) => Object.assign({}, x));
-    return `<p class="help" style="margin:0 0 12px">${t('tsHelp')}</p><form id="tsForm" autocomplete="off">${p.list.map((x, i) => `
+    return `${hoiDong('tsHelp', null, 'margin:0 0 12px')}<form id="tsForm" autocomplete="off">${p.list.map((x, i) => `
       <div class="card pad tsrow" data-i="${i}">
         <div class="tsgrid"><label class="fld"><span>${t('tsCode')}</span><input class="inp mono" data-f="ma" value="${esc(x.ma)}" maxlength="12"></label>
         <label class="fld"><span>${t('tsUnit')}</span><input class="inp mono" data-f="dv" value="${esc(x.dv)}" maxlength="10"></label></div>
@@ -18441,7 +18474,7 @@ function khoTabTonHtml() {
       <input class="inp mono" id="khoPt" inputmode="decimal" maxlength="5" value="${esc(soG(khoPhanTramN()))}" style="max-width:80px;min-height:38px;padding:6px 10px">
       <span class="help" style="margin:0">%</span>
       <button class="btn ghost sm" data-act="khoPtLuu">${t('save')}</button></div>
-    <div class="help" style="margin:6px 0 14px">${t('khoPtHelp', { p: soG(khoPhanTramN()) })}</div>`}
+    ${hoiDong('khoPtHelp', { p: soG(khoPhanTramN()) }, 'margin:6px 0 14px')}`}
     <div class="inrow" style="align-items:center;gap:8px;flex-wrap:wrap">
       <span class="help" style="margin:0;flex:1;min-width:140px">${t('khoNguongDat')}</span>
       <input class="inp mono" id="khoNg" inputmode="decimal" maxlength="6" value="${esc(soG(khoGanHetN()))}" style="max-width:80px;min-height:38px;padding:6px 10px">
@@ -18451,7 +18484,7 @@ function khoTabTonHtml() {
   if (!k.ds.length) return o + `<div class="card empty" style="margin-top:14px">${S.khoLoading ? t('khoChoTai') : t(can('may') ? 'khoTrong' : 'khoTrongKT')}</div>`;
   const chip = (v, k2) => `<button class="chip${f.khoF === v && (v || norm(f.khoQ) || f.khoLoai) ? ' on' : ''}" data-act="khoF" data-v="${v}">${t(k2)}</button>`;
   o += `<div class="searchbox" style="margin-top:14px">${IC.search}<input class="inp" id="khoQ" type="search" value="${esc(f.khoQ)}" placeholder="${esc(tp('khoSearch'))}" autocomplete="off"></div>
-    <div class="hscroll" style="margin:12px 0 0"><button class="chip${!norm(f.khoQ) && !f.khoF && !f.khoLoai ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>${chip('', 'all')}${chip('thap', 'kfThap')}${chip('chuaAT', 'kfChuaAT')}${chip('con', 'kfCon')}${chip('het', 'kfHet')}${chip('may', 'kfMay')}${chip('app', 'kfApp')}</div>
+    <div class="hscroll" style="margin:12px 0 0"><button class="chip${!norm(f.khoQ) && !f.khoF && !f.khoLoai ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>${hoiNut('khoMucHelp')}${chip('', 'all')}${chip('thap', 'kfThap')}${chip('chuaAT', 'kfChuaAT')}${chip('con', 'kfCon')}${chip('het', 'kfHet')}${chip('may', 'kfMay')}${chip('app', 'kfApp')}</div>
     <div id="khoBody">${khoBody()}</div>`;
   return o;
 }
@@ -18475,12 +18508,12 @@ function khoTabNhapHtml() {
       ${n ? `<button class="btn ghost wide" data-act="khoTenXuat" data-v="thieu">${IC.dl} ${t('khoTenXuatThieu', { n: fmtNum(n, 0) })}</button>` : ''}
       <button class="btn ghost wide" data-act="khoTenXuat" data-v="het">${IC.dl} ${t('khoTenXuatHet')}</button>
       <label class="btn ghost wide filebtn">${IC.plus} ${t('khoTenNhap')}<input type="file" id="khoTenFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
-      <div class="help" style="margin-top:6px">${t('khoTenHelp')}</div></div>`;
+      ${hoiDong('khoTenHelp', null, 'margin-top:6px')}</div>`;
   }
   if (may && !srvOld('tonat')) o += sec('khoTonAT') + `<div class="card pad"><div style="display:grid;gap:8px">
     <button class="btn ghost wide" data-act="khoMauTon">${IC.dl} ${t('khoMauTonBtn')}</button>
     <label class="btn ghost wide filebtn">${IC.dl} ${t('khoNapTonBtn')}<input type="file" id="khoMinFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
-    <div class="help" style="margin-top:6px">${t('khoMauHelp')}</div></div>`;
+    ${hoiDong('khoMauHelp', null, 'margin-top:6px')}</div>`;
   if (may && S.V) {
     const cm = cmDS().length;
     o += `<div class="list" style="margin-top:12px"><button class="row" data-act="cmMo"><span class="aic">${IC.list}</span><div class="main"><div class="nm">${esc(tv('t_lkChoMa'))}</div>
@@ -18519,7 +18552,7 @@ function khoVeHtml(nk, moiNhat) {
   if (moiNhat) {
     const khac = khoTangKhac(bo);
     if (khac.length) o += `<details class="kdet" style="margin-top:10px"><summary>${t('khoTangKhac')} <span class="cnt mono">${khac.length}</span></summary>
-      <div class="help" style="margin:0 0 8px">${t('khoTangKhacHelp')}</div>
+      ${hoiDong('khoTangKhacHelp', null, 'margin:0 0 8px')}
       <div class="list">${khac.slice(0, 200).map(({ x, d }) => `<button class="row khorow" data-act="khoItem" data-ma="${esc(x.ma)}"><div class="main"><div class="nm">${khoTenH(x)}</div>
         <div class="sub"><span class="code">${esc(x.ma)}</span>${x.qc ? ` <span class="qc">${esc(x.qc)}</span>` : ''}</div></div>
         <div class="end kchg"><b class="mono" style="color:var(--green)">+${esc(soG(d))}</b> ${tonHtml(x)}</div></button>`).join('')}</div></details>`;
@@ -18567,7 +18600,7 @@ function khoTheoDoiVeHtml() {
   if (srvOld('hangve')) return sec('dmTheoDoiVe') + srvWarn('hangve');
   let o = sec('dmTheoDoiVe') + `<div class="hscroll stchips">${[['cho', 'dmChoVe', cho.length], ['da', 'dmTT_DA_VE', da.length]].map(([k, lb, n]) =>
     `<button class="chip${loc === k ? ' on' : ''}" data-act="dmVeLoc" data-v="${k}">${t(lb)} (${n})</button>`).join('')}</div>
-    <p class="help" style="margin:8px 0 10px">${t('dmVeHelp')}</p>`;
+    ${hoiDong('dmVeHelp', null, 'margin:8px 0 10px')}`;
   if (!ds.length) return o + `<div class="card empty" style="padding:16px">${t(loc === 'da' ? 'dmVeChuaCo' : 'dmChoVeHet')}</div>`;
   const coMa = ds.filter((o2) => o2.r.erp), chua = ds.filter((o2) => !o2.r.erp);
   const nMa = tat.filter((o2) => o2.r.erp).length, nChua = tat.length - nMa;
@@ -18604,7 +18637,7 @@ function khoBody() {
     <button class="btn ghost sm" data-act="khoLoai" data-v="">${IC.x || '×'} ${esc(tv('khoMucBo'))}</button></div>`;
   o += sec('khoKQ', fmtNum(list.length, 0));
   if (f.khoF === 'chuaAT') {
-    o += `<p class="help" style="margin:-4px 0 10px">${t('kfChuaATHelp')}</p>`;
+    o += `${hoiDong('kfChuaATHelp', null, 'margin:-4px 0 10px')}`;
     if (list.length) o += `<div class="btns" style="margin-bottom:10px"><button class="btn ghost sm" data-act="go" data-v="khoMin">${IC.dl} ${t('khoMinMo')}</button></div>`;
   }
   if (!list.length) return o + `<div class="card empty">${t(f.khoF === 'chuaAT' ? 'kfChuaATDu' : 'khoKhongThay')}</div>`;
@@ -18807,7 +18840,7 @@ function khoMucTongHtml() {
     const id = khoMucOf(x), d = dem[id] = dem[id] || { n: 0, het: 0, thieu: 0 }, mu = khoMuc(x);
     d.n++; if (mu === 'het') d.het++; else if (mu === 'thieu') d.thieu++;
   });
-  let o = `<p class="help" style="margin:14px 2px 0">${t('khoMucHelp')}</p>`;
+  let o = '';
   KHO_NHOM.forEach((g) => {
     const ids = KHO_MUC_HIEN[g].filter((id) => dem[id]);
     if (!ids.length) return;
@@ -18821,7 +18854,7 @@ function khoMucTongHtml() {
   o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="khoLoai" data-v="all">${IC.list} ${esc(tv('khoMucXemHet', { n: fmtNum(vis.length, 0) }))}</button>
     <button class="btn ghost" data-act="khoMucXuat">${IC.dl} ${t('khoMucXuat')}</button></div>`;
   if (can('may') && !srvOld('khodsmuc')) o += `<div class="btns" style="margin-top:8px"><label class="btn ghost filebtn">${IC.plus} ${t('khoDsMuc')}<input type="file" id="khoDsMucFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label></div>
-    <div class="help" style="margin-top:6px">${t('khoDsMucHelp')}</div>`;
+    ${hoiDong('khoDsMucHelp', null, 'margin-top:6px')}`;
   return o;
 }
 // ---- Tên song ngữ Việt – Trung: xuất danh sách để dịch, nhập lại từ file ----
@@ -19988,7 +20021,7 @@ VIEWS.cvNew = {
       <div class="fld"><span>${t('cvLoai')}</span><div class="chips">${Object.keys(CV_LOAI).filter((k) => k !== 'DM' || p.loai === 'DM').map((k) => `<button type="button" class="chip${p.loai === k ? ' on' : ''}" data-act="cvLoaiChon" data-v="${k}">${t('lv_' + k)}</button>`).join('')}</div></div>
       <div class="fld"><span>${t('cvUu')}</span><div class="seg uuseg">${CV_UU.map((k) => `<button type="button" class="${p.uu === k ? 'on' : ''} uu-${k}" data-act="cvUuChon" data-v="${k}">${tv('uu_' + k)} ${tz('uu_' + k)}</button>`).join('')}</div></div>
       <div class="fld"><span>${t('cvHan')}</span>${hanChips(p.han)}<input class="inp" type="date" id="cvHanD" style="margin-top:8px" value="${esc(p.han)}"></div>
-      <div class="fld"><span>${t('cvMay')}</span>${tbChon('cvMa', p.ma, 'cvKhongMay', false)}${srvOld('scch') ? '' : `<span class="help">${t('scTbHelp')}</span>`}${chay ? `<div class="note khgoiy" id="cvChay">${t('cvChayGoiY', { c: mh(chay.ma) })}</div>` : ''}</div>
+      <div class="fld"><span>${t('cvMay')}</span>${tbChon('cvMa', p.ma, 'cvKhongMay', false)}${srvOld('scch') ? '' : `${hoiDong('scTbHelp')}`}${chay ? `<div class="note khgoiy" id="cvChay">${t('cvChayGoiY', { c: mh(chay.ma) })}</div>` : ''}</div>
       <label class="fld"><span>${t('cvMoTa')}</span><textarea class="inp" id="cvMT" rows="3" maxlength="1000">${esc(p.moTa)}</textarea></label>
       ${p.sua && (p.moTa || p.dMT) ? `<label class="fld dichfld"><span>${t('cvBanDich')}</span><textarea class="inp" id="cvMTd" rows="2" maxlength="2000">${esc(p.dMT)}</textarea></label>` : ''}
       <div class="fld"><span>${t('cvAnh')}</span><div id="scAnh">${scAnhHtml(p.anh, 'scb')}</div></div>
@@ -19999,7 +20032,7 @@ VIEWS.cvNew = {
         <label class="fld"><span>${t('cvNN')}</span><textarea class="inp" id="cvNN" rows="2" maxlength="1000">${esc(p.nn)}</textarea></label>
         ${p.nn || p.dNN ? `<label class="fld dichfld"><span>${t('cvBanDich')}</span><textarea class="inp" id="cvNNd" rows="2" maxlength="2000">${esc(p.dNN)}</textarea></label>` : ''}
         <label class="fld" style="margin-bottom:0"><span>${t('cvGioDung')}</span><input class="inp" id="cvGio" inputmode="decimal" maxlength="6" value="${esc(p.gio)}" placeholder="${esc(tp('cvGioDungPh'))}"></label>
-        <div class="help">${t('cvSuaXongHelp')}</div></div>` : ''}
+        ${hoiDong('cvSuaXongHelp')}</div>` : ''}
       ${ql ? `<div class="fld"><span>${t('cvGiaoCho')}</span><div id="nvBox">${nvChonHtml(p.sel, { trong: 'cvChuaGiao' })}</div></div>`
         : `${p.sua ? '' : `<label class="checkrow tulam"><input type="checkbox" id="cvTuLam"${p.tuLam ? ' checked' : ''}><span>${t('cvTuLam')}</span></label>`}${p.tuLam ? '' : `<div class="note">${t('cvKtGhi')}</div>`}`}
       <div class="err" id="cvErr" hidden></div>
@@ -20210,7 +20243,7 @@ VIEWS.scGhi = {
     const ta = (id, k, rows, ph) => `<label class="fld"><span>${t(k)}</span><textarea class="inp" id="${id}" rows="${rows}" maxlength="1000"${ph ? ` placeholder="${esc(tp(ph))}"` : ''}>${esc(p[id] || '')}</textarea></label>`;
     return `<form id="scF" class="card pad" autocomplete="off">
       <div class="help" style="margin-bottom:10px">${t('scGhiHelp')}</div>
-      <div class="row2f"><div class="fld"><span>${t('thMay')}</span>${tbChon('scMa', p.scMa, 'scChonMay', true)}${srvOld('scch') ? '' : `<span class="help">${t('scTbHelp')}</span>`}<div id="scDvBox">${dvChonHtml('scDv', p.scMa, p.dvMay)}</div></div>
+      <div class="row2f"><div class="fld"><span>${t('thMay')}</span>${tbChon('scMa', p.scMa, 'scChonMay', true)}${srvOld('scch') ? '' : `${hoiDong('scTbHelp')}`}<div id="scDvBox">${dvChonHtml('scDv', p.scMa, p.dvMay)}</div></div>
         <label class="fld"><span>${t('scNgay')}</span><input class="inp" id="scNgay" type="date" max="${esc(TODAY())}" value="${esc(p.ngay)}"></label></div>
       ${ta('scMT', 'scMT', 2, '')}
       <div id="scGoiY">${gyHtml(scGoiY(p.scMa, p.scMT), 'sc', p.scMa)}</div>
@@ -20221,7 +20254,7 @@ VIEWS.scGhi = {
       <div class="fld"><span>${t('scNguoi')}</span><div id="nvBox">${nvChonHtml(p.sel, { trong: 'scChuaChon' })}</div></div>
       <label class="fld" style="margin-top:12px"><span>${t('cvGioDung')}</span><input class="inp" id="scGio" inputmode="decimal" maxlength="6" value="${esc(p.scGio || '')}" placeholder="${esc(tp('cvGioDungPh'))}"></label>
       <div class="ctsec" id="ctLK" style="margin-top:12px"><div class="cth"><b>${tv('scLK')}<span class="zi">${tz('scLK')}</span></b></div>
-        <div class="help" style="margin-bottom:8px">${t('scLKHelp')}</div>
+        ${hoiDong('scLKHelp', null, 'margin-bottom:8px')}
         <div id="lkRows">${lkRowsHtml()}</div>
         <button type="button" class="btn ghost sm" data-act="lkAdd">${IC.plus} ${t('addLK')}</button></div>
       <div class="err" id="scErr" hidden></div>
@@ -20398,7 +20431,7 @@ function lapTxt(v) {
 VIEWS.cvLap = {
   html() {
     const ds = S.V.vl.slice().sort((a, b) => (b.hoatDong ? 1 : 0) - (a.hoatDong ? 1 : 0) || a.tieuDe.localeCompare(b.tieuDe));
-    return `<p class="help" style="margin-top:0">${t('lapHelp')}</p>
+    return `${hoiDong('lapHelp', null, 'margin-top:0')}
       <button class="btn" data-act="go" data-v="cvLapEdit" style="margin:4px 0 14px">${IC.plus} ${t('lapThem')}</button>
       <div class="list">${ds.length ? ds.map((v) => `<button class="row" data-act="cvLapSua" data-id="${esc(v.id)}"><div class="main"><div class="nm">${svH(v.tieuDe, v.tieuDeDich)}</div>
         <div class="sub">${esc(lapTxt(v))} · ${esc(tv('lv_' + v.loai))}${v.ma ? ' · ' + esc(v.ma) : ''}${(v.dsGiao || []).length ? ' · ' + esc(tv('lapGiaoN', { n: v.dsGiao.length, v: v.dsGiao.reduce((a, g) => a + (vlMaDs(g.ma).length || 1), 0) })) : v.uidLam ? ' · ' + esc(nvTen(v.uidLam)) + ((v.uidPhu || []).length ? ' +' + v.uidPhu.length : '') : ''}</div></div>
@@ -20445,10 +20478,10 @@ VIEWS.cvLapEdit = {
             <button type="button" class="tbpick" style="margin-top:6px" data-act="tbMo" data-cb="vlMayThem" data-i="${i}" data-kc="lapMayThem" data-buoc="1"><span class="tbpt">${esc(tp('lapMayThem'))}</span>${IC.chev}</button></div>
           <div class="btns"><button type="button" class="btn ghost sm" data-act="vlGiaoXoa" data-i="${i}">${t('del')}</button></div></div>`).join('')}</div>
         <button type="button" class="btn ghost" data-act="vlGiaoThem">${IC.plus} ${t('lapGiaoThem')}</button>
-        <span class="help">${t('lapGiaoRiengHelp')} ${t('lapMayBoHelp')}</span></div>`
+        ${hoiDong(['lapGiaoRiengHelp', 'lapMayBoHelp'])}</div>`
     : `<label class="fld"><span>${t('lapNguoi')}</span><select class="inp" id="vlLam"><option value="">${esc(tp('lapNguoiTrong'))}</option>${nvDS().map((n) => `<option value="${esc(n.id)}"${p.lam === n.id ? ' selected' : ''}>${esc(n.ten)}</option>`).join('')}</select></label>
       ${p.lam && !srvOld('lapphu') ? `<div class="fld"><span>${t('lapPhu')}</span><div class="chips">${nvDS().filter((n) => n.id !== p.lam).map((n) => `<button type="button" class="chip${p.phu.indexOf(n.id) >= 0 ? ' on' : ''}" data-act="vlPhu" data-id="${esc(n.id)}">${esc(n.ten)}${n.tenZh && n.tenZh !== n.ten ? ` <span class="zi" lang="zh-CN">${esc(n.tenZh)}</span>` : ''}</button>`).join('')}</div>
-        <span class="help">${t('lapPhuHelp')}</span></div>` : ''}`}
+        ${hoiDong('lapPhuHelp')}</div>` : ''}`}
       <label class="fld"><span>${t('cvMoTa')}</span><textarea class="inp" id="vlMT" rows="2" maxlength="1000">${esc(p.moTa)}</textarea></label>
       ${p.dGoc && (p.moTa || p.dMT) ? `<label class="fld dichfld"><span>${t('cvBanDich')}</span><textarea class="inp" id="vlMTd" rows="2" maxlength="2000">${esc(p.dMT)}</textarea></label>` : ''}
       <label class="checkrow" style="border:0;padding:4px 0"><input type="checkbox" id="vlKT"${p.kt ? ' checked' : ''}><span>${t('cvKT')}</span></label>
@@ -20628,7 +20661,7 @@ VIEWS.cvBC = {
         <div class="bcb"><div class="pbar big"><i style="width:${p || 0}%"></i></div><b class="mono">${p === null ? '—' : p + '%'}</b></div>
         <div class="bcs"><span>${esc(tv('bcGiao'))} <b>${r.giao}</b></span><span>${esc(tv('bcXong'))} <b>${r.xong}</b></span><span>${esc(tv('bcDungHan'))} <b>${dh === null ? '—' : dh + '%'}</b></span>
           <span class="${r.qua ? 'red' : ''}">${esc(tv('bcQua'))} <b>${r.qua}</b></span><span>${esc(tv('bcDang'))} <b>${r.dang}</b></span></div></div>`; }).join('')}</div>`
-      : `<div class="card empty">${t('bcKhongNV')}</div>`) + `<p class="help">${t('bcCach')}</p>`;
+      : `<div class="card empty">${t('bcKhongNV')}</div>`) + `${hoiDong('bcCach')}`;
     o += sec('bcSua', sua.length) + (sua.length ? `<div class="list">${sua.map((x) => `<button class="scrow" data-act="cvView" data-id="${esc(x.id)}">
         <div class="sch"><span class="mono scno">${esc(fmtTG(x.lucXong))}</span>${x.ma ? `<span class="code">${esc(mh(x.ma))}</span>` : ''}${x.phutDung !== '' && x.phutDung !== undefined ? `<span class="sct">${IC.clock} ${esc(fmtNum(x.phutDung / 60, 1))} h</span>` : ''}</div>
         <div class="nm">${svH(x.tieuDe, x.tieuDeDich)}</div><div class="sub">${x.nguyenNhan ? svH(x.nguyenNhan, x.nguyenNhanDich) : ''}${x.ketQua ? `<div>${svH(x.ketQua, x.ketQuaDich)}</div>` : ''}</div>
@@ -20863,14 +20896,14 @@ VIEWS.cvPC = {
     if (!p.f) p.f = pcMo(S.f.pcNgay || TODAY());
     const f = p.f, ds = pcNguoiDS(), cn = TODAY(), cnNay = addD(cn, (7 - wday(cn)) % 7), mo = pcViecMo(), bdDS = pcBDUngVien(f);
     const nghi = (n) => { if (!n.id) return ''; const m = ddMa(f.ngay, n.id); return DD_NGHI.indexOf(m) >= 0 ? m : ''; };
-    let o = `<div class="card pad"><div class="help">${t('pcHelp')}</div>
+    let o = `<div class="card pad">${hoiDong('pcHelp')}
       <div class="row2f" style="margin-top:10px"><label class="fld"><span>${t('pcNgay')}</span><input class="inp" type="date" id="pcNgay" value="${esc(f.ngay)}"></label>
         <div class="fld"><span>&nbsp;</span><div class="chips">${[['pcHomNay', cn], ['pcMai', addD(cn, 1)], ['pcCN', cnNay]].map(([k, d]) => `<button type="button" class="chip${f.ngay === d ? ' on' : ''}" data-act="pcNgayChon" data-v="${d}">${t(k)}</button>`).join('')}</div></div></div>
       <label class="fld"><span>${t('pcTD')}</span><input class="inp" data-pf="td" maxlength="150" value="${esc(f.td)}"></label>
       <label class="fld"><span>${t('pcTDZh')}</span><input class="inp" lang="zh-CN" data-pf="tdZh" maxlength="150" value="${esc(f.tdZh)}"></label></div>`;
     if (!ds.length) o += `<div class="note warn" style="margin-top:10px">${t('pcChuaNguoi')}</div>`;
     o += `<div class="sec"><h2>${tv('pcViec')} <span class="zi">${tz('pcViec')}</span><span class="cnt">${f.rows.length}</span></h2></div>
-      <div class="help" style="margin:-2px 0 8px">${t('pcNguoiHelp')}</div>`;
+      ${hoiDong('pcNguoiHelp', null, 'margin:-2px 0 8px')}`;
     o += f.rows.length ? f.rows.map((r, i) => `<div class="card pad pcrow" data-i="${i}">
       <div class="pch"><b class="mono">${i + 1}</b>${(r.bd || []).length ? `<span class="tag p-sap pcbdtag">${IC.wrench} ${esc(tv('pcBDTag'))} ${esc(tz('pcBDTag'))}${r.bd.length > 1 ? ' · ' + r.bd.length : ''}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn ghost sm" data-act="pcBo" data-i="${i}" aria-label="${esc(tp('pcBo'))}">✕</button></div>
       <div class="row2f"><label class="fld"><span>${t('pcND')}</span><textarea class="inp" rows="2" data-pr="${i}" data-k="nd" maxlength="300">${esc(r.nd)}</textarea></label>
@@ -20887,7 +20920,7 @@ VIEWS.cvPC = {
       <div class="err" id="pcErr" hidden></div>
       <div class="btns" style="margin-top:14px"><button type="button" class="btn g" data-act="pcXuat">${IC.dl} ${t('pcXuat')}</button>
         <button type="button" class="btn pri" data-act="pcvIn">${IC.print} ${t('pcvIn')}</button></div>
-      <div class="help" style="margin-top:6px">${t('pcvInHelp')}</div>
+      ${hoiDong('pcvInHelp', null, 'margin-top:6px')}
       <div class="btns" style="margin-top:10px"><button type="button" class="btn ghost" data-act="pcDichBtn">${t('pcDich')}</button>
         <button type="button" class="btn ghost" data-act="pcXoa">${t('pcXoa')}</button></div>`;
     return o;
@@ -21399,7 +21432,7 @@ VIEWS.tcGhi = {
       <div class="tcgio"><span>${tv('tcSoGio')} <span class="zi">${tz('tcSoGio')}</span></span><input id="tcGioIn" inputmode="decimal" maxlength="6" value="${esc(p.gio)}"><small class="help">${t('tcTuTinh')}</small></div>
       <label class="fld"><span>${t('tcLyDo')}</span><textarea class="inp" id="tcLy" rows="2" maxlength="300" placeholder="${esc(tp('tcLyDoPh'))}">${esc(p.ly)}</textarea></label>
       <div class="help" style="margin-top:6px">${t('tcLyDoHelp')}</div>
-      ${tcTuDo() ? '' : `<div class="help" style="margin-top:6px">${t('tcKhoaHelp')}</div>`}
+      ${tcTuDo() ? '' : `${hoiDong('tcKhoaHelp', null, 'margin-top:6px')}`}
       <div id="tcErr" class="err" hidden></div>
       <div class="btns" style="margin-top:16px"><button type="button" class="btn pri" id="tcOk">${IC.check} ${t('tcLuu')}</button>
         ${p.id ? `<button type="button" class="btn ghost" data-act="tcXoa" data-id="${esc(p.id)}">${t('tcXoa')}</button>` : ''}</div>
@@ -21561,7 +21594,7 @@ VIEWS.tcXem = {
     o += `<div class="card" style="padding:10px"><div class="tcwrap">${tcDonHtml(uid, tu, kh.den)}</div></div>
       <div class="btns" style="margin-top:13px"><button class="btn pri" data-act="tcIn">${IC.dl} ${t('tcInPdf')}</button>
         <button class="btn ghost" data-act="tcXuatTuan">${IC.dl} ${t(kh.kieu === 'tuan' ? 'tcXuatTuan' : 'tcXuatKhoang')}</button></div>
-      <p class="help" style="margin-top:12px">${t('tcInHelp')}</p>`;
+      ${hoiDong('tcInHelp', null, 'margin-top:12px')}`;
     return o;
   },
   after() { tcKhoangAfter(); }
@@ -21626,7 +21659,7 @@ VIEWS.tcThang = {
 VIEWS.tcCfg = {
   html(p) {
     if (!p.init) Object.assign(p, { init: 1, ca: tcCaDS().map((c) => Object.assign({}, c)), th: tcMaxThang(), nam: tcMaxNam() });
-    return `<div class="card pad"><div class="help" style="margin-bottom:12px">${t('tcCaHelp')}</div>
+    return `<div class="card pad">${hoiDong('tcCaHelp', null, 'margin-bottom:12px')}
       ${sec('tcCaDat')}
       <div class="list">${p.ca.map((c, i) => `<div class="card pad" style="margin-bottom:10px">
         <div class="row2f"><label class="fld"><span>${t('tcCaTen')}</span><input class="inp" data-cf="${i}:ten" value="${esc(c.ten)}" maxlength="40"></label>
@@ -21944,7 +21977,7 @@ VIEWS.khoMin = {
     const themDS = d.thieu.filter((v) => v.tonMin !== '');
     o += `<div class="tiles ktiles" style="margin-top:14px">${tile('khoMinDoi', d.doi.length, 't-nay')}${tile('kGiu', d.giu, '')}${tile('khoMinThem', themDS.length, 't-sap')}${tile('khoMinThieu', d.thieu.length - themDS.length, 't-qua')}${d.bo.length ? tile('khoMinBo', d.bo.length, 't-qua') : ''}${d.dungLai.length ? tile('khoMinDungLai', d.dungLai.length, 't-xong') : ''}${d.moTa.length ? tile('khoMinQC', d.moTa.length, '') : ''}${d.nham.length ? tile('khoMinNham', d.nham.length, 't-qua') : ''}</div>`;
     if (themDS.length) o += `<div class="card pad" style="margin-top:12px">
-      <label class="switch" style="padding:0"><span class="t">${t('khoMinThemHoi', { n: themDS.length })}<div class="help">${t('khoMinThemHelp')}</div></span>
+      <label class="switch" style="padding:0"><span class="t">${t('khoMinThemHoi', { n: themDS.length })}${hoiDong('khoMinThemHelp')}</span>
         <input type="checkbox" id="kmThem"${p.themMoi ? ' checked' : ''}></label></div>`;
     if (d.nham.length) o += `<div class="note" style="margin-top:12px">${t('khoMinNhamNote', { n: d.nham.length })}</div>`;
     if (!d.doi.length && !d.bo.length && !d.dungLai.length && !d.moTa.length && !(themDS.length && p.themMoi)) o += `<div class="note" style="margin-top:12px">${t('khoMinKhongDoi')}</div>`;
@@ -22363,7 +22396,7 @@ VIEWS.sp = {
         <label class="btn ghost sm filebtn">${IC.dl} ${t('spNhap')}<input type="file" id="spFile" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
         <button class="btn ghost sm" data-act="spXuat">${IC.dl} ${t('spXuat')}</button>
         <label class="btn ghost sm filebtn">${IC.cam} ${t('spAnhNhap')}<input type="file" id="spAnhNhieu" accept=".zip,application/zip,image/*" multiple></label></div>
-        <div class="help" style="margin-top:6px">${t('spAnhNhapHelp')}</div>` : ''}
+        ${hoiDong('spAnhNhapHelp', null, 'margin-top:6px')}` : ''}
       ${sua && !srvOld('anhlo') && spThieuNho().length ? `<div class="note spnho" style="margin:10px 0 0">${t('spNhoCan', { n: spThieuNho().length })}
         <div class="btns" style="margin-top:8px"><button class="btn sm" data-act="spTaoNho"${S.spNhoDang ? ' disabled' : ''}>${S.spNhoDang ? esc(S.spNhoDang) : `${IC.img || ''} ${t('spTaoNho')}`}</button></div></div>` : ''}</div>`;
     if (!ds.length) return o + `<div class="card empty" style="margin-top:12px">${t('spTrong')}${sua ? `<div class="help" style="margin-top:6px">${t('spTrongHelp')}</div>` : ''}</div>`;
@@ -23526,12 +23559,12 @@ VIEWS.khNhap = {
     if (!can('xemsp')) return `<div class="card empty">${t('khKhongQuyen')}</div>`;
     const gc = khGC();
     return `<div class="card pad"><label class="fld"><span>${t('khFile')}</span><input class="inp" type="file" id="khFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
-      <p class="help" style="margin:8px 0 0">${t('khNhapHelp')}</p></div>
+      ${hoiDong('khNhapHelp', null, 'margin:8px 0 0')}</div>
       <div id="khXem">${p.loi ? `<div class="err" style="margin-top:12px">${esc(p.loi)}</div>` : p.bao ? khBaoHtml(p) : ''}</div>
       ${can('dieukh') ? `<div class="sec"><h2>${t('khGioCaTD')}</h2></div><div class="card pad"><div class="tsgrid">
         <label class="fld"><span>${t('khGioNgay')}</span><input class="inp mono" type="time" id="khGioNgay" value="${esc(gc.ngay)}"></label>
         <label class="fld"><span>${t('khGioDem')}</span><input class="inp mono" type="time" id="khGioDem" value="${esc(gc.dem)}"></label></div>
-        ${srvOld('tudong') ? '' : `<label class="switch" style="margin-top:10px"><span class="t">${t('khTuDongBat')}<div class="help">${t('khTuDongHelp')}</div></span><input type="checkbox" id="khTuDong" ${khTuDong() ? 'checked' : ''}></label>`}
+        ${srvOld('tudong') ? '' : `<label class="switch" style="margin-top:10px"><span class="t">${t('khTuDongBat')}${hoiDong('khTuDongHelp')}</span><input type="checkbox" id="khTuDong" ${khTuDong() ? 'checked' : ''}></label>`}
         <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="khGioLuu">${t('khGioLuu')}</button></div></div>` : ''}`;
   },
   after(p) {
@@ -23804,7 +23837,7 @@ VIEWS.ngtGhi = {
         <div class="fld" style="margin-bottom:8px"><span>${t('ngtLoai')}</span><div class="seg" style="margin:4px 0 0">
           ${[['quat', 'ngtLoaiQuat'], ['dc', 'ngtLoaiDC']].map(([k, lb]) => `<button type="button" class="${(p.loai || 'quat') === k ? 'on' : ''}" data-act="ngtLoai" data-v="${k}">${tv(lb)}<small>${tz(lb)}</small></button>`).join('')}</div></div>
         ${(p.loai || 'quat') === 'quat' ? `<div class="btns" style="margin:0 0 6px"><button type="button" class="btn sm" data-act="ngtChonQuat">${IC.list} ${t('ngtChonQuat')} (${ngtQuatSoLuong()})</button></div>
-          <div class="help" style="margin-bottom:10px">${t('ngtQuatHelp')}</div>` : `<div class="help" style="margin-bottom:10px">${t('ngtDCHelp')}</div>`}
+          ${hoiDong('ngtQuatHelp', null, 'margin-bottom:10px')}` : `${hoiDong('ngtDCHelp', null, 'margin-bottom:10px')}`}
         <div class="row2f">
         <label class="fld"><span>${t('ngtNgay')}</span><input class="inp" id="ngtNgay" type="date" value="${esc(p.ngayNT)}"></label>
         <div class="fld"><span>${t('ngtMay')}</span>${tbChon('ngtMa', p.ma, 'ngtKhongMay', false)}${dvChonHtml('ngtDv', p.ma, p.dvMay)}</div></div>
@@ -23819,7 +23852,7 @@ VIEWS.ngtGhi = {
     o += `</div></div>`;
 
     o += sec('ngtKetQua');
-    o += `${srvOld('ngtna') ? srvWarn('ngtna') : ''}<div class="help" style="margin:-2px 0 8px">${t('ngtNAHelp')}</div>
+    o += `${srvOld('ngtna') ? srvWarn('ngtna') : ''}${hoiDong('ngtNAHelp', null, 'margin:-2px 0 8px')}
       <div class="btns" style="margin:0 0 10px"><button type="button" class="btn ghost sm" data-act="ngtNAHet">${esc(tv('ngtNAHet'))}<span class="zi">${esc(tz('ngtNAHet'))}</span></button></div>`;
     m.nhom.forEach((n, ni) => {
       o += `<div class="ngtnhom">${String.fromCharCode(65 + ni)}. ${esc(n.ten)} <span class="zi" lang="zh-CN">${esc(n.zh)}</span></div><div class="card" style="margin-bottom:10px">`;
@@ -24216,7 +24249,7 @@ VIEWS.ntbd = {
     const zh = (v) => ntZh(f, v), sec2 = (k, extra) => `<div class="sec"><h2>${tv(k)} <span class="zi">${tz(k)}</span>${extra !== undefined ? `<span class="cnt">${extra}</span>` : ''}</h2></div>`;
     let o = `<div class="card pad" style="margin-bottom:12px"><div class="mono" style="font-size:17px;font-weight:700">${f.soBB ? esc(f.soBB) : `${esc(tv('ngtSo'))}: tự đánh khi lưu <span class="zi" lang="zh-CN">${esc(tz('ngtSo'))} · 保存时自动编号</span>`}</div>
       <div class="help">${t(dn ? 'ntdnHelp' : 'ntbdHelp')}</div>
-      <div class="help" style="margin-top:4px">${t('ntDichGhi')}</div>
+      ${hoiDong('ntDichGhi', null, 'margin-top:4px')}
       <div class="fld" style="margin-top:10px"><span>${t('ntbdMau')}</span><div class="chips">${ntbdMauDS(dn).map((m) => `<button type="button" class="chip${f.chung.mau === m.ten ? ' on' : ''}" data-act="ntbdMau" data-v="${esc(m.ten)}">${esc(m.ten)}${m.tenZh ? ` <span class="zi">${esc(m.tenZh)}</span>` : ''}</button>`).join('')}</div></div></div>
       <form id="ntbdF" autocomplete="off">`;
     if (dn) {
@@ -24292,7 +24325,7 @@ VIEWS.ntbd = {
         const nt = ntdnNTCua(p.id);
         o += `<div class="card pad ntdnnt" style="margin-top:12px">${nt
           ? `<b>✓ ${esc(tv('ntdnDaNT'))}</b> <span class="zi">${esc(tz('ntdnDaNT'))}</span> · <button type="button" class="lnk mono" data-act="ngtMoBB" data-id="${esc(nt.id)}">${esc(tv('ntdnXemNT'))} ${esc(nt.soBB)}</button>`
-          : `<div class="help">${t('ntdnNTHelp')}</div><div class="btns" style="margin-top:8px"><button type="button" class="btn sm g" data-act="ntdnLapNT">${IC.check} ${t('ntdnLapNT')}</button></div>`}</div>`;
+          : `${hoiDong('ntdnNTHelp')}<div class="btns" style="margin-top:8px"><button type="button" class="btn sm g" data-act="ntdnLapNT">${IC.check} ${t('ntdnLapNT')}</button></div>`}</div>`;
       }
     } else o += vtHtml + hmHtml + ktHtml + klHtml + kyHtml;
     o += `<div class="err" id="ntbdErr" hidden></div>
@@ -24854,13 +24887,13 @@ VIEWS.kdEdit = {
         <label class="fld"><span>${t('kdSoHieu')}</span><input class="inp" id="kdSo" maxlength="80" value="${esc(p.soHieu)}"></label></div>
       <div class="row2f"><label class="fld"><span>${t('kdSoTem')}</span><input class="inp" id="kdTem" maxlength="60" value="${esc(p.soTem)}"></label>
         <label class="fld"><span>${t('kdThuoc')}</span><input class="inp" id="kdThuoc" maxlength="80" value="${esc(p.thuocTB)}"></label></div>
-      <div class="help" style="margin:-4px 0 10px">${t('kdThuocHelp')}</div>
+      ${hoiDong('kdThuocHelp', null, 'margin:-4px 0 10px')}
       <div class="fld"><span>${t('kdMay')}</span>${tbChon('kdMa', p.ma, 'kdKhongMay', false)}</div>
       <div class="row2f"><label class="fld"><span>${t('kdNhaSX')}</span><input class="inp" id="kdNsx" maxlength="120" value="${esc(p.nhaSX)}"></label>
         <label class="fld"><span>${t('kdNamSX')}</span><input class="inp" id="kdNam" inputmode="numeric" maxlength="4" value="${esc(p.namSX)}"></label></div>
       <label class="fld"><span>${t('kdThongSo')}</span><input class="inp" id="kdTs" maxlength="200" value="${esc(p.thongSo)}"></label>
       <label class="fld"><span>${t('kdViTri')}</span><input class="inp" id="kdVt" maxlength="120" value="${esc(p.viTri)}"></label>
-      <label class="fld"><span>${t('kdKhaiBao')}</span><input class="inp" id="kdKb" type="date" value="${esc(p.kb)}"><span class="help">${t('kdKhaiBaoHelp')}</span></label>
+      <label class="fld"><span>${t('kdKhaiBao')}</span><input class="inp" id="kdKb" type="date" value="${esc(p.kb)}">${hoiDong('kdKhaiBaoHelp')}</label>
       <label class="fld"><span>${t('kdGhiChu')}</span><textarea class="inp" id="kdGc" rows="2" maxlength="500">${esc(p.gc)}</textarea></label>
       ${p.gcGoc !== null && (p.gc || p.gcD) ? `<label class="fld dichfld"><span>${t('cvBanDich')}</span><textarea class="inp" id="kdGcD" rows="2" maxlength="1000">${esc(p.gcD)}</textarea></label>` : ''}
       <div class="err" id="kdErr" hidden></div>
@@ -25017,13 +25050,13 @@ function kdTongHopHtml(ds, today) {
   const o3 = sec('kdTh12') + `<div class="card pad"><div class="kdbar">${g.thang.map((x) => `<div class="b">
     <div class="v">${x.n || ''}</div><div class="c" style="height:${x.n ? Math.round(x.n / dinh * 72) + 4 : 2}px"></div>
     <div class="m">T${x.m}${x.m === 1 ? '<i>' + x.y + '</i>' : ''}</div></div>`).join('')}</div>
-    <div class="help" style="margin-top:10px">${t('kdTh12Help')}</div></div>`;
+    ${hoiDong('kdTh12Help', null, 'margin-top:10px')}</div>`;
   return o1 + o2 + o3;
 }
 // Bảng lịch kiểm định cả năm: mỗi thiết bị một dòng, mười hai cột tháng
 function kdLichHtml(ds, y, today) {
   const curM = today.slice(0, 4) === String(y) ? +today.slice(5, 7) : 0;
-  let o = `<p class="help" style="margin:-4px 0 10px">${t('kdLichHelp')}</p>`;
+  let o = `${hoiDong('kdLichHelp', null, 'margin:-4px 0 10px')}`;
   o += `<div class="tblwrap"><table class="cal yr"><thead><tr><th class="nmc">${t('kdTen')}</th>`;
   for (let mo = 1; mo <= 12; mo++) o += `<th class="m${mo === curM ? ' cur' : ''}">T${mo}<small>${mo}月</small></th>`;
   o += '</tr></thead><tbody>';
@@ -25743,7 +25776,7 @@ function ttLoiNmCard(n) {
 function ttLoiBody(st) {
   // Chưa gõ gì và chưa chọn hãng: chỉ hiện hướng dẫn, không đổ cả mấy trăm thẻ ra màn hình
   if (!String(st.q || '').trim() && st.loc === 'all' && (!st.loai || st.loai === 'all')) {
-    return `<div class="card pad"><p class="help" style="margin:0">${t('ttLoiChonHang')}</p>
+    return `<div class="card pad">${hoiDong('ttLoiChonHang', null, 'margin:0')}
       <div class="list" style="margin-top:10px">${Object.keys(TT_HANG_TEN).map((h) => { const n = TT_LOI.filter((x) => x.hsx === h).length;
         return `<button class="row" data-act="ttLoiLoc" data-v="${h}"><div class="main"><div class="nm">${esc(TT_HANG_TEN[h])}</div>
           <div class="sub">${esc([...new Set(TT_LOI.filter((x) => x.hsx === h).map((x) => TT_DONG_TEN[x.dong] || x.dong))].join(' · '))}</div></div>
@@ -25883,7 +25916,7 @@ function sdBody(p) {
         <div class="card pad"><ul style="margin:0;padding-left:18px">${d.sai.map((s) => `<li style="margin-bottom:6px">${esc(s)}</li>`).join('')}</ul></div>
         <div class="btns" style="margin:10px 0 16px"><button class="btn ghost sm" data-act="sdTL" data-tim="${esc(d.tim)}">${IC.img} ${t('sdTaiLieu')}${tl.length ? ` (${tl.length})` : ''}</button></div>`;
     }).join('');
-    o += `<div class="help" style="margin-top:10px">${t('sdNguon')}</div>`;
+    o += `${hoiDong('sdNguon', null, 'margin-top:10px')}`;
     return o;
   }
 }
@@ -25907,7 +25940,7 @@ VIEWS.tlTb = {
       <div class="hscroll stchips">${[['all', 'ttLoi_all'], ['MIT', 'ttLoi_mit'], ['INV', 'ttLoi_inv'], ['DEL', 'ttLoi_del'], ['PAN', 'ttLoi_pan'], ['YAS', 'ttLoi_yas'], ['nm', 'ttLoi_nm']].map(([v, k]) => `<button class="chip${p.loi.loc === v ? ' on' : ''}" data-act="ttLoiLoc" data-v="${v}">${esc(tv(k))}</button>`).join('')}</div>
       <div class="hscroll stchips" style="margin-top:6px">${[['all', 'ttLoi_loaiAll'], ['BT', 'ttLoi_bt'], ['SV', 'ttLoi_sv']].map(([v, k]) => `<button class="chip${(p.loi.loai || 'all') === v ? ' on' : ''}" data-act="ttLoiLoai" data-v="${v}">${esc(tv(k))}</button>`).join('')}</div></div>
       <div id="ttLoiBody" style="margin-top:12px">${ttLoiBody(p.loi)}</div>
-      <div class="help" style="margin-top:10px">${t('ttLoiNguon')}</div>`;
+      ${hoiDong('ttLoiNguon', null, 'margin-top:10px')}`;
   },
   after(p) {
     if (p.seg === 'tl') { if ($('#tlDSQ')) VIEWS.tlDS.after(p.tl); return; }
@@ -25954,7 +25987,7 @@ VIEWS.tt = {
         + `<div class="row2f">${f('ttScos', 'cos', 'ttCos')}${f('ttSdu', 'du', 'ttSutApMax')}</div>`;
     }
     o += `</form><div id="ttKQ">${ttKQ(p)}</div>`;
-    if (p.seg === 'day') o += `<div class="help" style="margin-top:10px">${t('ttBangNguon')}</div>`;
+    if (p.seg === 'day') o += `${hoiDong('ttBangNguon', null, 'margin-top:10px')}`;
     return o;
   },
   after(p) {
@@ -26492,7 +26525,7 @@ function trucTuanHtml() {
         ${cho ? `<span class="pill p-cho">${t('pending')}</span>` : ''}</div>
       ${than}</${trucSua() ? 'button' : 'div'}>`;
   }).join('')}</div>`;
-  if (trucSua()) o += `<div class="help" style="margin-top:8px">${t('trucNDHelp')}</div>
+  if (trucSua()) o += `${hoiDong('trucNDHelp', null, 'margin-top:8px')}
     <div class="btns" style="margin-top:12px">${srvOld('cap') ? '' : `<button class="btn ghost" data-act="trucChep">${IC.share} ${t('trucChep')}</button>`}
       <button class="btn ghost" data-act="trucPdf" data-m="${tu.slice(0, 7)}">${IC.print} ${t('trucPdf')}</button>
       <button class="btn ghost" data-act="trucXuat" data-m="${tu.slice(0, 7)}">${IC.dl} ${t('trucXuat')}</button></div>`;
@@ -26552,7 +26585,7 @@ VIEWS.truc = {
     if (sua) o += `<div class="help" style="margin-top:8px">${t('trucBamNgay')}</div>
       <div class="btns" style="margin-top:12px">${srvOld('cap') ? '' : `<button class="btn ghost" data-act="trucChep">${IC.share} ${t('trucChep')}</button>`}${nutIn}</div>`;
     else o += `<div class="btns" style="margin-top:12px">${nutIn}</div>`;
-    o += `<div class="help" style="margin-top:6px">${t('trucPdfHelp')}</div>`;
+    o += `${hoiDong('trucPdfHelp', null, 'margin-top:6px')}`;
     o += `<button class="cta2 blue" style="margin-top:14px" data-act="go" data-v="trucTong"><span class="ic">${IC.hist}</span>
       <span>${tv('trucMoTong')}<span class="zi">${tz('trucMoTong')}</span><em style="display:block;font-style:normal;font-size:12px;opacity:.8">${esc(tp('trucMoTongSub'))}</em></span>${IC.chev}</button>`;
     o += `<button class="cta2" data-act="go" data-v="phanCa"><span class="ic">${IC.users}</span>
@@ -26676,7 +26709,7 @@ function ddHtml() {
   const coL = !cn && ds.some((n) => ma(n) === 'L');
   if (sua && !cn && !srvOld('nghile')) o += `<div class="btns ddle" style="margin-top:10px">
     <button class="btn ghost sm" data-act="ddLe" data-v="${coL ? 0 : 1}">${IC.cal} ${t(coL ? 'ddLeBo' : 'ddLeCa')}</button></div>
-    ${coL ? '' : `<div class="help" style="margin-top:4px">${t('ddLeHelp')}</div>`}`;
+    ${coL ? '' : `${hoiDong('ddLeHelp', null, 'margin-top:4px')}`}`;
   if (mat.length) o += `<div class="note warn" style="margin-top:10px"><b>${esc(tv('ddMatTruc', { n: mat.length }))}</b> <span class="zi">${esc(tz('ddMatTruc', { n: mat.length }))}</span>
     <div class="sub">${esc(mat.map((x) => ((ddCuaTK(x.uid) || {}).ten || x.ten) + ' · ' + tv('dd_' + ddMaUid(ngay, x.uid))).join(', '))}</div>
     ${trucSua() ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="trucXep" data-d="${esc(ngay)}">${IC.users} ${t('ddXepLai')}</button></div>` : ''}</div>`;
@@ -26811,7 +26844,7 @@ VIEWS.ddDS = {
       Object.assign(p, { init: 1, ds: ddNguoi().map((n) => Object.assign({}, n)), bp: cd.ddBoPhan || '', bpz: cd.ddBoPhanZh || '', nhanh: '' });
     }
     const tk = nvDS().filter((n) => n.vaiTro !== 'admin');
-    let o = `<div class="card pad"><div class="help" style="margin:0 0 10px">${t('ddDSHelp')}</div>
+    let o = `<div class="card pad">${hoiDong('ddDSHelp', null, 'margin:0 0 10px')}
       <label class="fld"><span>${t('ddNhanh')}</span><textarea class="inp" id="ddNhanh" rows="2" placeholder="${esc(tp('ddNhanhPh'))}">${esc(p.nhanh)}</textarea></label>
       <div class="btns" style="margin-top:8px"><button type="button" class="btn sm" data-act="ddNhanh">${IC.plus} ${t('ddNhanhBtn')}</button></div></div>`;
     o += `<div class="list" style="margin-top:12px">${p.ds.map((n, i) => `<div class="card pad dddsrow" style="margin-bottom:8px">
@@ -26915,11 +26948,11 @@ VIEWS.trucGhi = {
     return `<form id="trF" autocomplete="off">
       <div class="help" style="margin-bottom:12px"><b>${WD_VI_F[w]}, ${fmtD(p.d)}</b> <span class="zi" lang="zh-CN">${WD_ZH_F[w]}</span>
         · ${esc(tv('trucGioMD'))} <b class="mono">${p.md.tu} – ${p.md.den}</b></div>
-      <div class="help" style="margin-bottom:12px">${t('trucGioHelp')}</div>
+      ${hoiDong('trucGioHelp', null, 'margin-bottom:12px')}
       ${p.ds.map(khoi).join('')}
       ${p.ds.length < TRUC_TOI_DA_NGAY && !srvOld('trucnhieu') ? `<div class="btns"><button type="button" class="btn ghost" data-act="trThemNguoi">${IC.plus} ${t('trucThemNguoi')}</button></div>` : ''}
       ${srvOld('trucnhieu') ? srvWarn('trucnhieu') : ''}
-      <div class="help" style="margin-top:8px">${t('trucNDHelp')}</div>
+      ${hoiDong('trucNDHelp', null, 'margin-top:8px')}
       <div class="help" style="margin-top:6px">${t('trucNDZHelp')}</div>
       <div id="trErr" class="err" hidden></div>
       <div class="btns" style="margin-top:16px"><button type="button" class="btn pri" id="trOk">${IC.check} ${t('trucLuu')}</button>
@@ -27061,7 +27094,7 @@ function trucDCHtml(ym) {
       <td class="num mono"><b>${fmtNum(tTruc, 1)}</b></td><td class="num mono"><b>${fmtNum(tTC, 1)}</b></td>
       <td class="num mono"><b>${fmtNum(Math.round((tTruc - tTC) * 100) / 100, 1)}</b></td><td></td></tr>
     </tbody></table></div>`;
-  o += `<p class="help" style="margin-top:10px">${t('trucDCHelp')}</p>`;
+  o += `${hoiDong('trucDCHelp', null, 'margin-top:10px')}`;
   const thieu = ds.filter((x) => x.thieu.length);
   o += `<div class="sec"><h2>${t('trucDCNgayThieu')}${thieu.length ? `<span class="cnt">${thieu.reduce((a, x) => a + x.thieu.length, 0)}</span>` : ''}</h2></div>`;
   if (!thieu.length) return o + `<div class="card empty">${t('trucDCDuNgay')}</div>`;
@@ -27128,7 +27161,7 @@ VIEWS.phanCa = {
       <button class="btn ghost" data-act="pcPdf" data-m="${ym}">${IC.print} ${t('pcPdf')}</button>
       <button class="btn ghost" data-act="trucXuat" data-m="${ym}">${IC.dl} ${t('trucXuat')}</button>
       ${sua ? `<button class="btn ghost" data-act="go" data-v="trucNguoi">${IC.users} ${t('pcSuaDS')}</button>` : ''}</div>`;
-    o += `<div class="help" style="margin-top:6px">${t('trucPdfHelp')}</div>`;
+    o += `${hoiDong('trucPdfHelp', null, 'margin-top:6px')}`;
     return o;
   }
 };
@@ -27184,7 +27217,7 @@ VIEWS.phanCaTuan = {
           <div class="list">${c.map((n, j) => dong(n, j + 1)).join('')}</div></div>`).join('');
         if (le.length) o += `<div style="margin-top:10px"><div class="help" style="margin:0 0 4px;color:var(--orange)">${t('pcChuaCap')}</div>
           <div class="list">${le.map((n) => dong(n, '—')).join('')}</div></div>`;
-        o += `<div class="help" style="margin-top:8px">${t('pcCapHelp')}</div>`;
+        o += `${hoiDong('pcCapHelp', null, 'margin-top:8px')}`;
       } else {
         o += `<div class="list" style="margin-top:6px">${ng.map((n, i) => dong(n, i + 1)).join('')}</div>`;
       }
@@ -27425,8 +27458,8 @@ VIEWS.trucNguoi = {
     const dem = {};
     p.ds.forEach((x) => { if (x.cap && x.hoatDong !== false) dem[x.nhom + '|' + x.cap] = (dem[x.nhom + '|' + x.cap] || 0) + 1; });
     const le = Object.keys(dem).filter((k) => dem[k] !== 2).map((k) => k.split('|')[1]);
-    return `<div class="help" style="margin-bottom:12px">${t('pcDSHelp')}</div>
-      <div class="help" style="margin-bottom:12px">${t('pcCapHelp')}</div>
+    return `${hoiDong('pcDSHelp', null, 'margin-bottom:12px')}
+      ${hoiDong('pcCapHelp', null, 'margin-bottom:12px')}
       ${le.length ? `<div class="note" style="margin-bottom:12px">${t('pcCapLe', { n: le.join(', ') })}</div>` : ''}
       <div class="list">${p.ds.map(row).join('')}</div>
       <button class="tcadd" data-act="ntThem">${t('pcThemNguoi')}</button>
@@ -27872,7 +27905,7 @@ VIEWS.mnk = {
     if (!mnkDS().length) {
       o += `<div class="card empty">${t('mnkChuaCo')}</div>`;
       if (can('may')) o += `<div class="btns" style="margin-top:12px"><button class="btn pri" data-act="go" data-v="mnkDS">${IC.plus} ${t('mnkSuaDS')}</button></div>
-        <p class="help" style="margin-top:8px">${t('mnkLayCoHelp')}</p>`;
+        ${hoiDong('mnkLayCoHelp', null, 'margin-top:8px')}`;
       return o;
     }
     if (che === 'tuan') return o + mnkTuanHtml();
@@ -27904,7 +27937,7 @@ function mnkTuanHtml() {
     <button data-act="mnkTuanD" data-d="1" aria-label="+">${IC.right}</button></div>
     ${dsChay.length ? `<span class="pill p-xong">${tv('mnkDaXep')}<span class="zi" lang="zh-CN">${tz('mnkDaXep')}</span></span>`
     : `<span class="pill p-qua">${tv('mnkChuaXepTuan')}<span class="zi" lang="zh-CN">${tz('mnkChuaXepTuan')}</span></span>`}</div>`;
-  o += `<div class="help" style="margin:0 0 10px">${t('mnkTuanHelp', { a: MNK_SO_THUONG, b: MNK_SO_BT })}</div>`;
+  o += `${hoiDong('mnkTuanHelp', { a: MNK_SO_THUONG, b: MNK_SO_BT }, 'margin:0 0 10px')}`;
   const nhom = [['mnkThuong', mnkHD().filter((m) => !m.bienTan)], ['mnkBienTan', mnkHD().filter((m) => m.bienTan)]];
   nhom.forEach(([lb, ds]) => {
     if (!ds.length) return;
@@ -27954,7 +27987,7 @@ function mnkThangHtml() {
   });
   o += `<tr style="background:var(--soft)"><td><b>${t('mnkTongCong')}</b></td><td class="num mono"><b>${fmtNum(tong, 1)}</b></td><td></td><td></td></tr>`;
   o += '</tbody></table></div>';
-  o += `<p class="help" style="margin-top:10px">${t('mnkThangHelp')}</p>`;
+  o += `${hoiDong('mnkThangHelp', null, 'margin-top:10px')}`;
   o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="mnkXuat" data-m="${ym}">${IC.dl} ${t('mnkXuat')}</button></div>`;
   const log = mnkGcDS().filter((x) => x.ngay.slice(0, 7) === ym).slice().reverse();
   o += `<div class="sec"><h2>${t('mnkLichSuGhi')}<span class="cnt">${log.length}</span></h2></div>`;
@@ -27982,10 +28015,10 @@ VIEWS.mnkGhi = {
         <input class="inp" id="mnNgay" type="date" value="${esc(p.ngay)}" max="${esc(TODAY())}"></label>
       <label class="fld" style="margin-top:12px"><span>${t('mnkSoGio')}</span>
         <input class="inp mono" id="mnGio" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(p.gio)}" placeholder="${m && m.ngayGio ? esc(fmtNum(m.gio, 1)) : '0'}"></label>
-      <div class="help" style="margin-top:6px">${t('mnkGioHelp')}</div>
+      ${hoiDong('mnkGioHelp', null, 'margin-top:6px')}
       ${m && m.ngayGio ? `<div class="help" style="margin-top:6px"><b>${esc(tv('mnkGhiNgay', { d: fmtD(m.ngayGio) }))}: ${fmtNum(m.gio, 1)} h</b></div>` : ''}
       <label class="checkrow" style="margin-top:14px"><input type="checkbox" id="mnBD"${p.bd ? ' checked' : ''}><span>${t('mnkLaBD')}</span></label>
-      <div class="help" style="margin-top:6px">${t('mnkBDHelp')}</div>
+      ${hoiDong('mnkBDHelp', null, 'margin-top:6px')}
       <div id="mnMoc"${p.bd && m && (m.mocGio || []).length ? '' : ' hidden'} style="margin-top:12px">
         <div class="help"><b>${t('mnkMocLam')}</b></div>
         ${m ? (m.mocGio || []).map((o, i) => `<label class="checkrow"><input type="checkbox" class="mnMocI" data-i="${i}"${p.mocLam.indexOf(i) >= 0 ? ' checked' : ''}>
@@ -28057,9 +28090,9 @@ VIEWS.mnkDS = {
     const chuaCoMa = p.ds.filter((x) => x.id && x.hoatDong && !x.ma).length;
     o += `</form><div class="btns" style="margin-top:12px"><button class="btn pri" data-act="mdLayCo">${IC.dl} ${t('mnkLayCo')}</button>
       <button class="btn ghost" data-act="mdThem">${IC.plus} ${t('mnkThemMay')}</button></div>
-      <p class="help" style="margin-top:8px">${t('mnkLayCoHelp')}</p>
+      ${hoiDong('mnkLayCoHelp', null, 'margin-top:8px')}
       ${chuaCoMa && !srvOld('mnkma') ? `<div class="btns" style="margin-top:12px"><button class="btn" data-act="mdTaoMa">${IC.qr} ${t('mnkTaoMa')}</button></div>
-        <p class="help" style="margin-top:8px">${t('mnkTaoMaHoi')}</p>` : ''}
+        ${hoiDong('mnkTaoMaHoi', null, 'margin-top:8px')}` : ''}
       <div id="mdErr" class="err" hidden></div>
       <div class="btns" style="margin-top:16px"><button class="btn pri" id="mdOk">${IC.check} ${t('save')}</button></div>`;
     return o;
@@ -28957,7 +28990,7 @@ VIEWS.maLoai = {
       });
     }
     let o = srvOld('maloai') ? srvWarn('maloai') : '';
-    o += `<div class="card pad"><p class="help" style="margin:0;font-size:13.5px">${t('maLoaiHelp')}</p></div>`;
+    o += `${hoiDong('maLoaiHelp', null, 'margin:0 0 4px')}`;
     const nh = maLoaiNhom(), chua = (S.V.may || []).filter((m) => !String(m.nhom || '').trim()).length;
     o += sec('maLoaiCot', nh.length) + `<div class="card">${nh.map(({ g, n }) => `<div class="xuatrow mlrow">
       <span style="flex:1;min-width:0"><b>${esc(g)}</b><br><small class="help">${esc(tv('maLoaiNTB', { n }))} · <span class="mono" data-mlvd="${esc(g)}">${esc(/^\d{2}$/.test(p.ma[g] || '') ? 'M' + p.ma[g] + '001 – M' + p.ma[g] + String(n).padStart(3, '0') : '—')}</span></small></span>
@@ -29428,7 +29461,7 @@ VIEWS.datMua = {
     const daLap = dmDS().length;
     let o = `${srvOld('datmua') ? srvWarn('datmua') : ''}<div class="btns" style="margin-bottom:10px"><button class="btn ghost" data-act="dmDSMo">${IC.list} ${esc(tv('dmDSMo', { n: daLap }))}<span class="zi">${esc(tz('dmDSMo', { n: daLap }))}</span></button></div>
       ${daLap ? `<div class="list" style="margin-bottom:12px">${dmDS().slice(0, 2).map(dmPhieuRow).join('')}</div>` : ''}
-      <div class="card pad"><p class="help" style="margin:0;font-size:13.5px">${t('dmHelp')}</p><p class="help" style="margin:6px 0 0">${t('dmLuuHelp')}</p>
+      <div class="card pad">${hoiDong(['dmHelp', 'dmLuuHelp'], null, 'margin:0')}
       <label class="fld" style="margin-top:10px"><span>${t('dmBoPhan')}</span><input class="inp" id="dmBP" maxlength="60" value="${esc(v.boPhan || '')}" placeholder="Bảo trì · 设备维修"></label></div>`;
     // Phiếu đang soạn: hàng có mã và hàng chưa có mã tách hai nhóm (một phiếu vẫn chứa được cả hai)
     const dong = v.ds.map((r, i) => ({ r, i })), coMa = dong.filter((d) => d.r.ma), chua = dong.filter((d) => !d.r.ma);
@@ -29444,7 +29477,7 @@ VIEWS.datMua = {
     o += `<div id="dmThemSec">${sec('dmThem')}</div><div class="seg wide3" style="margin-bottom:10px">${[['ma', 'dmCoMa'], ['ngoai', 'dmChuaMa']].map(([k, lb]) =>
       `<button class="${p.kieu === k ? 'on' : ''}" data-act="dmKieu" data-v="${k}">${tv(lb)}<small>${tz(lb)}</small></button>`).join('')}</div>`;
     if (p.kieu === 'ngoai') {
-      o += `<div class="card pad" id="dmNgoaiBox"><p class="help" style="margin:0 0 8px">${t('dmNgoaiHelp')}</p>${srvOld('dich') ? srvWarn('dich') : ''}
+      o += `<div class="card pad" id="dmNgoaiBox">${hoiDong('dmNgoaiHelp', null, 'margin:0 0 8px')}${srvOld('dich') ? srvWarn('dich') : ''}
       <div class="row2f"><label class="fld"><span>${tv('dmNgoaiTenVi')} *<span class="zi">${tz('dmNgoaiTenVi')}</span></span><input class="inp" id="dmNTen" maxlength="120"></label>
         <label class="fld"><span>${t('dmNgoaiTenZh')}</span><input class="inp" id="dmNZh" maxlength="120" lang="zh-CN"></label></div>
       <div class="dsgrid" style="grid-template-columns:2fr 70px 90px">
@@ -30510,7 +30543,7 @@ VIEWS.lkThem = {
         <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="lktHuy">${t('lktChonLai')}</button>
           <button class="btn" data-act="lktLuu">${IC.check} ${t(x ? 'lktThem' : 'lktThemKM')}</button></div></div>`;
     } else {
-      o += sec('lktTim') + `<p class="help" style="margin:-4px 0 8px">${t('lktTimHelp')}</p>
+      o += sec('lktTim') + `${hoiDong('lktTimHelp', null, 'margin:-4px 0 8px')}
         <div class="searchbox">${IC.search}<input class="inp" id="lktQ" type="search" value="${esc(p.q || '')}" placeholder="${esc(tp('lktTimPh'))}" autocomplete="off" enterkeyhint="search"></div>
         <div class="ksug" id="lktKq" style="margin-top:8px">${lktKqHtml(p)}</div>
         <div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="lktKhongMa">${IC.plus} ${t('lktKhongMa')}</button></div>`;
@@ -30588,7 +30621,7 @@ function cmGoiYHtml(g, i) {
 VIEWS.lkChoMa = {
   html(p) {
     const ds = cmDS(); p.ma = p.ma || {};
-    let o = `<div class="card pad"><p class="help" style="margin:0">${t('cmHelp')}</p>
+    let o = `<div class="card pad">${hoiDong('cmHelp', null, 'margin:0')}
       <div class="btns" style="margin-top:10px"><button class="btn sm" data-act="cmXuat"${ds.length ? '' : ' disabled'}>${IC.dl} ${t('cmXuat')}</button>
         <label class="btn ghost sm filebtn">${IC.plus} ${t('cmNhap')}<input type="file" id="cmFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></div></div>`;
     if (!ds.length) return o + `<div class="card empty" style="margin-top:12px">${t('cmTrong')}</div>`;
