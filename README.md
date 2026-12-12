@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.92.0
+# Credible Việt Nam CMMS · 设备管理 — v2.93.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.92.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.93.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.92.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.92.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.93.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.93.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -26,7 +26,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.92.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.93.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 > **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.92.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.93.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -63,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.92.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.93.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -101,6 +101,19 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.93.0: kế hoạch ca hiện tới thứ Hai
+
+Thứ Bảy thường đã có kế hoạch của cả ca ngày thứ Hai. Trước đây app chỉ hiện 3 ca (ca đang làm và 2 ca tới) nên ca thứ Hai không thấy. Nay:
+- Ngày thường vẫn hiện **3 ca** như cũ.
+- Kế hoạch đã nhập xa hơn thì app hiện thêm tới ca cuối có kế hoạch, **tối đa 5 ca** (ca đang làm và 4 ca tới). Ví dụ thứ Bảy ca ngày: ngày thứ Bảy, đêm thứ Bảy, ngày mai, đêm mai, **Thứ Hai**.
+- Ca từ ngày kia trở đi ghi theo thứ: **Thứ Hai 星期一**, **Đêm Chủ nhật 星期日晚**.
+- Áp dụng ở **Chọn ca**, **Thay đổi mã**, hồ sơ chuyền (**Kế hoạch các ca tới**) và khối Sản xuất trên trang chủ máy tính. Trên điện thoại 4 ca xếp 2 × 2, 5 ca xếp 3 + 2; màn rộng xếp một hàng.
+- Ca ở giữa chưa có kế hoạch (ví dụ đêm Chủ nhật không chạy) vẫn hiện, ghi *Chưa có kế hoạch*.
+
+Nâng cấp:
+1. Đăng lại `app-v2.93.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.93.0.txt` chỉ đổi số phiên bản so với 2.92.0, dán lại hay không đều được.
+
 ## Điểm mới của v2.92.0: trang chủ máy tính có khối Sản xuất, màu tươi hơn
 
 Trang chủ trên máy tính (màn từ 1024px) xếp lại theo thứ tự **Sản xuất → Thiết bị → Bảo dưỡng → Kho linh kiện → Công việc → Điện · Nước**, mỗi khối một màu riêng. Điện thoại giữ nguyên.
@@ -114,22 +127,11 @@ Nâng cấp:
 1. Đăng lại `app-v2.92.0.html` (hoặc thư mục `docs/`). Trên máy tính bấm Ctrl+F5 để tải bản mới.
 2. Máy chủ: `Code.gs-v2.92.0.txt` chỉ đổi số phiên bản so với 2.91.0, dán lại hay không đều được.
 
-## Điểm mới của v2.91.0: đoạn giải thích dài vào nút ?
-
-Màn nào cũng gọn hơn: các đoạn giải thích dài (2 dòng trở lên, chỉ để đọc cho biết cách app chạy) không còn nằm trên màn mà ẩn vào nút **?**. Bấm **?** (hoặc dòng nhỏ **? Hướng dẫn 说明**) thì hộp hướng dẫn hiện lên, đủ cả tiếng Việt và tiếng Trung; bấm **Đóng**, bấm ra ngoài hoặc phím Esc để đóng. Hộp mở đè lên trên, nên dùng được cả trong hộp đang mở mà không mất phần đang nhập.
-- **Kho linh kiện → Tra tồn kho:** đoạn *App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…)…* thành nút **?** ngay cạnh chip **Theo mục 按分类**.
-- Khoảng 90 chỗ khác cùng kiểu: Thiết bị (nhập / xuất Excel, in tem QR, mã loại), linh kiện của chuyền, kho (mức báo thiếu, tên song ngữ, bảng dự phòng, hàng chưa đặt tồn an toàn, hàng về), đặt mua, chờ tạo mã, công việc (sửa chữa, việc lặp lại, phân công, báo cáo), tăng ca, điện (giá điện, ngưỡng, công tơ nhánh, mã OBIS), tài liệu, sản phẩm, kế hoạch ca, nghiệm thu, kiểm định, lịch trực, phân ca, máy nén khí, tra lỗi biến tần, sao lưu, nhắc Telegram / 企业微信.
-- **Vẫn để nguyên trên màn:** cảnh báo cần làm ngay (khung vàng / cam), câu trạng thái có số liệu, lời nhắc ngắn một dòng dưới ô nhập, và chữ trong các hộp xác nhận (Xoá, Khôi phục, Chuyển lưu trữ…), vì đó là điều cần đọc trước khi bấm.
-
-Nâng cấp:
-1. Đăng lại `app-v2.91.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại (app báo *Có bản mới* thì mở lại lần nữa).
-2. Máy chủ: `Code.gs-v2.91.0.txt` chỉ đổi số phiên bản so với 2.90.0, dán lại hay không đều được.
-
 ---
 
 ## Các bản trước
 
-Điểm mới của các bản v2.0.0 → v2.90.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
+Điểm mới của các bản v2.0.0 → v2.91.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
 
 ## Đối chiếu checklist nghiệm thu
 
