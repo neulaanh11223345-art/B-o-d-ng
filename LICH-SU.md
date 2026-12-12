@@ -1,8 +1,22 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.88.1, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.89.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.89.0: chuông nhắc thiếu, tự cập nhật 5 phút
+
+- **Tự cập nhật:** mở app là tải dữ liệu mới (như trước), quay lại app sau hơn 1 phút cũng tải lại (như trước). Mới: app đang mở thì cứ **5 phút** tự tải lại một lần. Kế hoạch, sản phẩm, công việc… ghi từ máy khác hoặc sửa thẳng trong Google Sheet hiện lên mà không phải bấm **Cập nhật**. Màn đang nhập liệu và ô đang gõ giữ nguyên, không bị vẽ lại. Mất mạng thì 5 phút sau mới thử lại, không gọi dồn.
+- **Chuông 🔔 trên thanh đầu** (mọi màn, cạnh chấm đồng bộ): số đỏ là số chỗ còn thiếu để sản phẩm đi xuyên suốt **kế hoạch ca → danh mục sản phẩm → chuyền đang chạy**. Bấm chuông ra danh sách, mỗi dòng có nút đi thẳng tới chỗ sửa:
+  - Mã trên biểu kế hoạch **ca này** hoặc **ca tới** chưa khớp sản phẩm nào trong danh mục (nút **Khớp** mở **Chọn ca** đúng ca đó, chọn tay sản phẩm là mục mất). Báo cả ca tới để khớp trước, đến giờ ca tự đổi không bị sót chuyền.
+  - Ca đã tự đổi mà chuyền chưa chạy đúng sản phẩm đầu ca.
+  - Ca tới chưa có kế hoạch (nút **Nhập**), như dòng ở Việc cần làm.
+  - Không thiếu gì thì chuông không có số, bấm vào báo *Không thiếu gì*. Tài khoản không xem kế hoạch sản xuất thì không có chuông.
+- App **Ghi chú & Tài liệu** (máy in) v1.34.0 có chuông và tự cập nhật giống vậy, phần của nó nối tiếp: chương trình PLC → sản phẩm máy in → thông số máy in.
+
+Nâng cấp:
+1. Đăng lại `app-v2.89.0.html` (hoặc thư mục `docs/`).
+2. Máy chủ: chưa dán bản 2.88.0 thì dán `Code.gs-v2.89.0.txt` (gồm phần ca tự đổi của 2.88.0). Đã dán 2.88.x rồi thì dán lại hay không đều được, vì 2.89.0 chỉ đổi số phiên bản ở máy chủ.
 
 ## Điểm mới của v2.88.1: ô Trực ca có thêm người trong Lịch trực
 
