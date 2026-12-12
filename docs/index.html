@@ -1219,6 +1219,7 @@ table.ctbang td:first-child,table.ctbang th:first-child{white-space:normal;min-w
 .kmuc .kmn small{display:block;font-weight:500;font-size:11.5px;color:var(--ink3);margin-top:2px}
 .kmuc .kmd{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .kmuc .kmd b{font-size:17px;margin-right:4px}
+.kmuc .kmd .kmloc{cursor:pointer;margin-right:0;padding:3px 8px;text-decoration:underline;text-underline-offset:2px}
 .kmuc .ktag{margin-right:0;font-size:11px}
 .kmucbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--blue-bg);border-radius:10px;padding:8px 12px;margin-top:12px}
 .kmucbar .zi{display:inline;margin-left:6px}
@@ -2071,7 +2072,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.93.0";
+const APP_VER = "2.94.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -10531,7 +10532,7 @@ function khoTabTonHtml() {
   if (!k.ds.length) return o + `<div class="card empty" style="margin-top:14px">${S.khoLoading ? t('khoChoTai') : t(can('may') ? 'khoTrong' : 'khoTrongKT')}</div>`;
   const chip = (v, k2) => `<button class="chip${f.khoF === v && (v || norm(f.khoQ) || f.khoLoai) ? ' on' : ''}" data-act="khoF" data-v="${v}">${t(k2)}</button>`;
   o += `<div class="searchbox" style="margin-top:14px">${IC.search}<input class="inp" id="khoQ" type="search" value="${esc(f.khoQ)}" placeholder="${esc(tp('khoSearch'))}" autocomplete="off"></div>
-    <div class="hscroll" style="margin:12px 0 0"><button class="chip${!norm(f.khoQ) && !f.khoF && !f.khoLoai ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>${hoiNut('khoMucHelp')}${chip('', 'all')}${chip('thap', 'kfThap')}${chip('chuaAT', 'kfChuaAT')}${chip('con', 'kfCon')}${chip('het', 'kfHet')}${chip('may', 'kfMay')}${chip('app', 'kfApp')}</div>
+    <div class="hscroll" style="margin:12px 0 0"><button class="chip${!norm(f.khoQ) && !f.khoF && !f.khoLoai ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>${hoiNut('khoMucHelp')}${chip('', 'all')}${chip('het', 'kfHet')}${f.khoF === 'thieu' ? chip('thieu', 'kfThieu') : ''}${chip('thap', 'kfThap')}${chip('con', 'kfCon')}${chip('may', 'kfMay')}${chip('app', 'kfApp')}${chip('chuaAT', 'kfChuaAT')}</div>
     <div id="khoBody">${khoBody()}</div>`;
   return o;
 }
@@ -10664,22 +10665,23 @@ function khoBody() {
   if (!norm(f.khoQ) && !f.khoF && !f.khoLoai) return khoMucTongHtml();
   const dung = khoDungMap(), daDung = khoDaDungMap(), locMuc = khoLocMuc(f.khoLoai);
   const filt0 = { con: (x) => (tonOf(x) || 0) > 0, het: (x) => tonOf(x) === 0, app: (x) => x.ng === 'APP', may: (x) => !!dung[x.ma],
-    thap: (x) => !!daDung[x.ma] && khoThap(x), chuaAT: khoChuaAT }[f.khoF] || null;
+    thap: (x) => !!daDung[x.ma] && khoThap(x), chuaAT: khoChuaAT, thieu: (x) => khoMuc(x) === 'thieu' }[f.khoF] || null;
   const filt = filt0 && locMuc ? (x) => filt0(x) && locMuc(x) : filt0 || locMuc;
   let list = khoFind(f.khoQ, filt);
-  // Đang lọc (dưới tối thiểu, hết hàng…) mà chưa gõ tìm: hàng chip chọn mục, đếm theo kết quả lọc (v2.72)
-  const chipMuc = !!(f.khoF && filt0 && !norm(f.khoQ));
+  // Đang lọc (dưới tối thiểu, hết hàng…): hàng chip chọn mục, đếm theo kết quả lọc (v2.72).
+  // Từ v2.94 hiện cả khi đang gõ tìm: Hết hàng + chữ "xi lanh" + mục Xi lanh lọc được cùng lúc
+  const chipMuc = !!(f.khoF && filt0), chipMuc0 = chipMuc && !norm(f.khoQ);
   // Chưa đặt tồn an toàn: hàng đang lắp trên máy lên trước, rồi hàng còn tồn — đó là những thứ cần đặt ngưỡng trước
   if (f.khoF === 'chuaAT') {
     const uu = (x) => (dung[x.ma] ? 0 : (tonOf(x) || 0) > 0 ? 1 : 2);
     list = list.slice().sort((a, b) => uu(a) - uu(b) || String(a.ten || '').localeCompare(String(b.ten || '')));
   }
   // Xem cả một nhóm lớn (không tìm chữ): xếp theo từng mục nhỏ, có tiêu đề mục
-  const theoMuc = !norm(f.khoQ) && f.khoF !== 'chuaAT' && (KHO_NHOM_BY[f.khoLoai] || (chipMuc && (!f.khoLoai || f.khoLoai === 'all')));
+  const theoMuc = !norm(f.khoQ) && f.khoF !== 'chuaAT' && (KHO_NHOM_BY[f.khoLoai] || (chipMuc0 && (!f.khoLoai || f.khoLoai === 'all')));
   if (theoMuc) list = list.slice().sort((a, b) => KHO_MUC_IX[khoMucOf(a)] - KHO_MUC_IX[khoMucOf(b)]);
   const lim = f.khoLim || 60;
   let o = '';
-  if (chipMuc) o += khoMucChips(khoFind('', filt0), f.khoLoai);
+  if (chipMuc) o += khoMucChips(khoFind(f.khoQ, filt0), f.khoLoai);
   else if (f.khoLoai && f.khoLoai !== 'all') o += `<div class="kmucbar"><span>${esc(tv('khoMucDangXem'))}: <b>${esc(khoMucTen(f.khoLoai))}</b><span class="zi" lang="zh-CN">${esc(khoMucTen(f.khoLoai, 1))}</span></span>
     <button class="btn ghost sm" data-act="khoLoai" data-v="">${IC.x || '×'} ${esc(tv('khoMucBo'))}</button></div>`;
   o += sec('khoKQ', fmtNum(list.length, 0));
@@ -10706,6 +10708,8 @@ function khoBody() {
 function khoMucChips(ds, cur, act) {
   const dem = {};
   ds.forEach((x) => { const id = khoMucOf(x); dem[id] = (dem[id] || 0) + 1; });
+  // Mục đang chọn không còn mã nào sau khi đổi lọc: vẫn giữ chip (số 0) để thấy đang lọc mục nào
+  if (cur && KHO_MUC_BY[cur] && !dem[cur]) dem[cur] = 0;
   const ids = Object.keys(dem).sort((a, b) => KHO_MUC_IX[a] - KHO_MUC_IX[b]), a = act || 'khoMucLoc';
   const on = (id) => ((cur || '') === id || (!id && cur === 'all') ? ' on' : '');
   const chip = (id, nhan, n) => `<button type="button" class="chip${on(id)}" data-act="${a}" data-v="${esc(id)}">${nhan} <span class="mono">${fmtNum(n, 0)}</span></button>`;
@@ -10746,7 +10750,7 @@ Object.assign(TX, {
   khoTheoMuc: ['Theo mục', '按分类'], khoMucDangXem: ['Mục', '分类'], khoMucBo: ['Bỏ lọc mục', '取消分类筛选'],
   khoMucXemNhom: ['Xem cả nhóm', '查看整组'], khoMucXemHet: ['Xem toàn bộ danh sách ({n} mã)', '查看全部清单（{n}种）'],
   khoMucHet: ['hết {n}', '缺{n}'], khoMucThieu: ['thiếu {n}', '低于安全{n}'],
-  khoMucHelp: ['App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…) và máy keo (quy cách 41…) theo quy cách. Mã nào xếp sai: bấm vào mã đó, chọn lại mục.', '系统按物料名称自动分类；喷印机配件（规格2100…）和热熔胶机配件（规格41…）按规格分类。分错的编码：点击该编码重新选择分类。'],
+  khoMucHelp: ['App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…) và máy keo (quy cách 41…) theo quy cách. Mã nào xếp sai: bấm vào mã đó, chọn lại mục. Lọc kết hợp: bấm Hết hàng rồi chọn mục (vd Xi lanh) ở hàng chip bên dưới, hoặc bấm ô "hết …" trên thẻ mục.', '系统按物料名称自动分类；喷印机配件（规格2100…）和热熔胶机配件（规格41…）按规格分类。分错的编码：点击该编码重新选择分类。组合筛选：点“缺货”，再在下方选择分类（如气缸）；或直接点分类卡上的“缺…”。'],
   khoMucChon: ['Mục phân loại', '分类'], khoMucTu: ['Tự động: {m}', '自动：{m}'], khoMucTay: ['chọn tay', '手动'],
   khoMucXuat: ['Xuất Excel kho theo mục', '按分类导出库存Excel'],
   khoDsMuc: ['Nhập danh sách mã vào mục', '导入编码清单到分类'],
@@ -10794,6 +10798,8 @@ const KHO_MUC = [
   // Tên tiếng Trung kết thúc bằng 轴 là trục (涨紧轮轴, 皮带轮轴…), kể cả khi có chữ 轮 / 带 ở giữa
   ['truc', 'ck', [], [], null, /轴\s*$/],
   ['giamtoc', 'ck', ['减速', '齿轮', '链条', '链轮', '离合器'], ['giam toc', 'banh rang', 'xich', 'nhong', 'li hop', 'ly hop']],
+  // Xi lanh bơm (ống tiêm, vd "Xi lanh 50ml") không phải xi lanh khí: vào vật tư tiêu hao (v2.94)
+  ['tieuhao', 'vt', ['针筒', '注射器', '点胶筒'], [], null, null, / (xi lanh|xilanh|xylanh) \d+ ?ml /],
   ['xilanh', 'dk', ['气缸'], ['xi lanh', 'xylanh', 'xilanh', 'cylinder']],
   ['van', 'dk', ['阀', '三联件', '调压', '气压调节', '过滤减压'], ['van dien tu', 'van khi', 'van bi', 'van tiet luu', 'van dieu ap', 'van xa', 'van mot chieu', 'van tay', 'van xung', 'bo dieu chinh ap']],
   ['ongkhi', 'dk', ['气管', '快速接头', '旋转接', '软管', '喉管', '波纹管', '管夹', '封头', '气动'], ['ong khi', 'dau noi nhanh', 'khop noi xoay', 'ong mem', 'ong pu', 'kep ong', 'dau bit']],
@@ -10853,7 +10859,7 @@ function khoMucTuDong(x, tn) {
   const w = ' ' + (tn === undefined ? norm(raw) : tn).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const qc = String(x.qc || '').replace(/\s+/g, '');   // "P/N :2100…" → "P/N:2100…"
   const zh = x.tenZh || (String(x.ten || '').match(ZH_RE) || []).join('');   // phần tiếng Trung của tên, để xét "kết thúc bằng 轴"
-  for (const m of KHO_MUC) if ((m[4] && m[4].test(qc)) || (m[5] && m[5].test(zh)) || (m.reZh && m.reZh.test(raw)) || (m.reVi && m.reVi.test(w))) return m[0];
+  for (const m of KHO_MUC) if ((m[4] && m[4].test(qc)) || (m[5] && m[5].test(zh)) || (m[6] && m[6].test(w)) || (m.reZh && m.reZh.test(raw)) || (m.reVi && m.reVi.test(w))) return m[0];
   return '';
 }
 // {mã: mục} cho cả kho. Chọn tay > theo tên > theo nhóm mã ERP (nhóm 品号 nào phần lớn là điện khí thì mã chưa rõ
@@ -10896,7 +10902,7 @@ function khoMucTongHtml() {
       <span class="mono">${fmtNum(n, 0)}</span><span class="lk">${esc(tv('khoMucXemNhom'))} ${IC.chev}</span></button>
       <div class="kmucs">${ids.map((id) => { const d = dem[id];
         return `<button class="kmuc" data-act="khoLoai" data-v="${id}"><span class="kmn">${esc(tv('kmuc_' + id))}<small lang="zh-CN">${esc(tz('kmuc_' + id))}</small></span>
-          <span class="kmd"><b class="mono">${fmtNum(d.n, 0)}</b>${d.het ? `<span class="ktag het">${esc(tv('khoMucHet', { n: d.het }))}</span>` : ''}${d.thieu ? `<span class="ktag thap">${esc(tv('khoMucThieu', { n: d.thieu }))}</span>` : ''}</span></button>`; }).join('')}</div></div>`;
+          <span class="kmd"><b class="mono">${fmtNum(d.n, 0)}</b>${d.het ? `<span class="ktag het kmloc" data-act="khoMucTT" data-v="${id}" data-f="het">${esc(tv('khoMucHet', { n: d.het }))}</span>` : ''}${d.thieu ? `<span class="ktag thap kmloc" data-act="khoMucTT" data-v="${id}" data-f="thieu">${esc(tv('khoMucThieu', { n: d.thieu }))}</span>` : ''}</span></button>`; }).join('')}</div></div>`;
   });
   o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="khoLoai" data-v="all">${IC.list} ${esc(tv('khoMucXemHet', { n: fmtNum(vis.length, 0) }))}</button>
     <button class="btn ghost" data-act="khoMucXuat">${IC.dl} ${t('khoMucXuat')}</button></div>`;
@@ -11060,6 +11066,8 @@ function khoMucBlob() {
 Object.assign(ACT, {
   khoLoai: (el) => { S.f.khoLoai = el.dataset.v; S.f.khoLim = 60; if (el.dataset.v === '') { S.f.khoF = ''; } render(); },
   khoTheoMuc: () => { S.f.khoLoai = ''; S.f.khoF = ''; S.f.khoQ = ''; S.f.khoLim = 60; render(); },
+  // Bấm "hết 3" / "thiếu 2" trên thẻ mục ở tổng quan: mở luôn danh sách mục đó, lọc hết hàng / dưới tồn an toàn (v2.94)
+  khoMucTT: (el) => { S.f.khoLoai = el.dataset.v; S.f.khoF = el.dataset.f; S.f.khoQ = ''; S.f.khoLim = 60; render(); },
   khoMucXuat: async () => {
     toast(t('exporting')); await sleep(30);
     let blob;
@@ -11299,7 +11307,7 @@ Object.assign(TX, {
   erpXN: ['Xác nhận linh kiện ERP', '确认ERP零件'], erpCanXN: ['Đánh dấu đã kiểm tra mã và đơn vị tính', '请确认已核对编号和单位'],
   erpOk: ['Tôi đã kiểm tra đúng mã ERP và đơn vị tính', '已核对ERP编号和单位'], tonTong: ['Tồn tổng', '总库存'],
   themVaoMay: ['Thêm vào thiết bị', '添加到设备'], kfThap: ['Dưới tối thiểu', '低于最低'],
-  kfChuaAT: ['Chưa có tồn an toàn', '未设安全库存'],
+  kfChuaAT: ['Chưa có tồn an toàn', '未设安全库存'], kfThieu: ['Dưới tồn an toàn', '低于安全库存'],
   kfChuaATHelp: ['Những hàng chưa khai tồn kho an toàn nên app không nhắc được khi sắp hết. Hàng đang lắp trên máy xếp lên trước, rồi hàng còn tồn. Bấm vào một hàng để điền ngay, hoặc nhập cả loạt bằng file.',
     '以下物料未设置安全库存，缺料时应用无法提醒。设备在用的排在前面，其次是有库存的。点击某项可直接填写，也可用文件批量导入。'],
   kfChuaATDu: ['Hàng nào cũng đã có tồn an toàn', '所有物料均已设置安全库存'],
