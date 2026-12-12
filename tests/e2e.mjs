@@ -4690,7 +4690,10 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
     sync: document.querySelector('#syncBtn').textContent, me: document.querySelector('#meInfo').innerText.replace(/\s+/g, ' '),
     meVis: getComputedStyle(document.querySelector('#meInfo')).display !== 'none', meBtn: getComputedStyle(document.querySelector('#meBtn')).display,
     ban: !!document.querySelector('.dk-ban svg'), kpi: document.querySelectorAll('.dk-kpi').length,
-    tat: [...document.querySelectorAll('.dk-tile')].map((x) => x.dataset.v || x.dataset.act), side2: sideDS().slice(1).map((x) => x[0]),
+    tat: [...document.querySelectorAll('.dk-tile')].map((x) => x.dataset.v || x.dataset.act), side2: sideDSDk().map((x) => x[0]),
+    secs: [...document.querySelectorAll('.dk-home .dk-sec')].map((x) => x.id), nhom: [...document.querySelectorAll('.side .navnhom')].map((x) => x.textContent.trim()),
+    sideV: [...document.querySelectorAll('.side .nav')].map((x) => x.dataset.v), sxCa: (document.querySelector('#sxTile') || {}).innerText || '',
+    lns: document.querySelectorAll('#dkSxChuyen .dk-ln').length, chApp: khChApp().length, lnOn: document.querySelectorAll('#dkSxChuyen .dk-ln.on').length,
     alerts: document.querySelectorAll('#homeAlerts .alert').length, mtiles: document.querySelectorAll('.mtiles').length }));
   assert.equal(g.side, 'rgb(255, 255, 255)', 'thanh bên nền trắng');
   assert.notEqual(g.on, 'rgb(255, 255, 255)', 'mục đang chọn có nền xanh nhạt');
@@ -4699,7 +4702,18 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
   assert.match(g.me, /Quản trị · 管理员/); assert.ok(g.meVis); assert.equal(g.meBtn, 'none');
   assert.ok(g.ban, 'chưa có ảnh thì dùng hình minh hoạ, không có ảnh thật nhà máy');
   assert.ok(g.kpi >= 5, 'hàng số liệu chính'); assert.ok(g.alerts > 0); assert.equal(g.mtiles, 0, 'không còn các ô màu');
-  assert.deepEqual(g.tat.filter((v) => g.side2.includes(v)), g.side2, 'lối tắt đủ các mục của menu');
+  assert.deepEqual(g.tat.filter((v) => g.side2.includes(v)), g.side2, 'lối tắt đủ các mục của menu, đúng thứ tự thanh bên');
+  // v2.92: thứ tự khối Sản xuất → Thiết bị → Bảo dưỡng → Kho linh kiện → Công việc (→ Điện · Nước); thanh bên Sản xuất trước
+  assert.deepEqual(g.secs.filter((x) => x !== 'dkKho' && x !== 'dkDien'), ['dkSx', 'dkTb', 'dkBd', 'dkCv'], 'thứ tự khối trên trang chủ máy tính');
+  assert.ok(g.secs.indexOf('dkKho') < 0 || g.secs.indexOf('dkKho') === 3, 'Kho linh kiện sau Bảo dưỡng, trước Công việc');
+  assert.match(g.nhom[0], /^Sản xuất/, 'thanh bên: nhóm Sản xuất đầu tiên');
+  const vi = (v) => g.sideV.indexOf(v);
+  assert.ok(vi('sx') < vi('list') && vi('list') < vi('kho') && vi('kho') < vi('cv'), 'thanh bên: Sản xuất, Thiết bị, Kho linh kiện, Công việc');
+  assert.match(g.sxCa.replace(/\s+/g, ' '), /\d+\/\d+ chạy/, 'khối Sản xuất: số chuyền chạy trên tổng');
+  assert.equal(g.lns, g.chApp, 'khối Sản xuất: đủ các chuyền'); assert.ok(g.lnOn > 0, 'có chuyền đang chạy');
+  await pg.click('#sxTile'); await w(500);
+  assert.equal(await pg.evaluate(() => topV().v), 'sx', 'bấm khối Sản xuất mở màn Sản xuất');
+  await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(500);
   // Ô số liệu: máy quá hạn số đỏ, bấm mở đúng danh sách
   const kq = pg.locator('.dk-kpi[data-st="qua"]');
   assert.ok(await kq.evaluate((e) => e.classList.contains('dk-do')));
@@ -4732,7 +4746,7 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
     getComputedStyle(document.querySelector('.side')).display, getComputedStyle(document.querySelector('#meInfo')).display]), [false, true, 'none', 'none'], 'điện thoại giữ nguyên');
   await ctx.close();
 }
-ok('Bản 2.90: giao diện máy tính kiểu bảng điều khiển — thanh bên trắng, tiêu đề lớn, Trực tuyến + vai trò, ảnh nền đổi được, số liệu lớn, đến hạn trong tuần, lối tắt; điện thoại giữ nguyên');
+ok('Bản 2.90 / 2.92: giao diện máy tính — thanh bên trắng, tiêu đề lớn, Trực tuyến + vai trò, ảnh nền đổi được; khối Sản xuất, Thiết bị, Bảo dưỡng (đến hạn trong tuần), Kho, Công việc theo thứ tự, mỗi khối một màu; lối tắt; điện thoại giữ nguyên');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();

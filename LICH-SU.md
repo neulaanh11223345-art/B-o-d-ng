@@ -1,8 +1,30 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.89.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.90.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.90.0: nhập ERP không cần sheet "Erp", máy chủ tự cập nhật, giao diện máy tính mới
+
+- **Nhập file ERP** (Kho → Nhập, và các chỗ nhập Excel khác): không phải đổi tên sheet thành "Erp" nữa.
+  - App xem lần lượt mọi trang trong file. Trang nào có cột 品号 (mã) và 品名 (tên) trong 20 dòng đầu thì lấy trang đó.
+  - Đọc được file .xlsx do phần mềm ERP tự ghi (trước đây phải mở bằng Excel rồi lưu lại mới đọc được), và file .xls dạng bảng HTML / XML mà nhiều ERP xuất ra.
+  - File .xls thật (Excel 97–2003) thì app báo lưu lại thành .xlsx. Không thấy cột thì app báo đã xem những trang nào.
+- **Máy chủ tự cập nhật** (tùy chọn, cài một lần): script [`tools/tu-cap-nhat/TuCapNhat.gs`](tools/tu-cap-nhat/TuCapNhat.gs) chạy mỗi giờ trong tài khoản Google của bạn.
+  - Lấy Code.gs mới nhất của app Bảo dưỡng và app Ghi chú trên GitHub; chỉ cập nhật khi bản trên GitHub mới hơn bản đang chạy.
+  - Dán vào máy chủ, tạo phiên bản mới, chuyển bản triển khai sang phiên bản đó. Link `/exec` giữ nguyên.
+  - Lỗi thì Google gửi thư báo cho chủ script. Cách cài: [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md), khoảng 10–15 phút, cần một dự án Google Cloud miễn phí (Google bắt buộc với loại script này). Không phải dán mật khẩu hay mã bí mật vào đâu cả.
+- **Giao diện máy tính** (màn từ 1024px; điện thoại giữ nguyên):
+  - thanh bên trắng, biểu tượng nét mảnh, mục đang mở nền xanh nhạt;
+  - thanh trên: tiêu đề lớn song ngữ, **Trực tuyến · 在线**, giờ cập nhật (màn từ 1600px), tên và vai trò; bấm tên mở màn Cá nhân;
+  - Trang chủ: ảnh nền với lời chào, ngày và ca; ô số liệu nền trắng số lớn (số **đỏ** khi quá hạn); **Việc cần làm**; **Bảo dưỡng đến hạn trong tuần** có nút lùi / tới tuần và dòng báo máy quá hạn từ các tuần trước; **Lối tắt** ô vuông 3 cột;
+  - **Quản trị** đổi được ảnh nền: bấm **Thêm ảnh nhà máy** trên ảnh nền (ảnh tự thu nhỏ, lưu riêng tư trong Drive, mọi người trong app đều thấy; bấm **Bỏ ảnh** để quay về hình vẽ);
+  - ô số liệu ở các màn khác cũng nền trắng, màu chỉ còn cho trạng thái.
+- App **Ghi chú & Tài liệu** (máy in) v1.35.0 có giao diện máy tính cùng kiểu.
+
+Nâng cấp:
+1. Đăng lại `app-v2.90.0.html` (hoặc thư mục `docs/`).
+2. Máy chủ: dán `Code.gs-v2.90.0.txt` (cần cho ảnh nền; phần còn lại chạy được với máy chủ 2.88 trở lên). Đã cài script Tự cập nhật thì không cần làm gì: trong vòng 1 giờ máy chủ tự lên 2.90.0.
 
 ## Điểm mới của v2.89.0: chuông nhắc thiếu, tự cập nhật 5 phút
 
