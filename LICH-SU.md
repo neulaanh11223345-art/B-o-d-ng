@@ -1,8 +1,23 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.92.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.93.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.93.0: kế hoạch ca hiện tới thứ Hai
+
+Thứ Bảy thường đã có kế hoạch của cả ca ngày thứ Hai. Trước đây app chỉ hiện 3 ca (ca đang làm và 2 ca tới) nên ca thứ Hai không thấy. Nay:
+- Ngày thường vẫn hiện **3 ca** như cũ.
+- Kế hoạch đã nhập xa hơn thì app hiện thêm tới ca cuối có kế hoạch, **tối đa 5 ca** (ca đang làm và 4 ca tới). Ví dụ thứ Bảy ca ngày: ngày thứ Bảy, đêm thứ Bảy, ngày mai, đêm mai, **Thứ Hai**.
+- Ca từ ngày kia trở đi ghi theo thứ: **Thứ Hai 星期一**, **Đêm Chủ nhật 星期日晚**.
+- Áp dụng ở **Chọn ca**, **Thay đổi mã**, hồ sơ chuyền (**Kế hoạch các ca tới**) và khối Sản xuất trên trang chủ máy tính. Trên điện thoại 4 ca xếp 2 × 2, 5 ca xếp 3 + 2; màn rộng xếp một hàng.
+- Ca ở giữa chưa có kế hoạch (ví dụ đêm Chủ nhật không chạy) vẫn hiện, ghi *Chưa có kế hoạch*.
+
+Nâng cấp:
+1. Đăng lại `app-v2.93.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.93.0.txt` chỉ đổi số phiên bản so với 2.92.0, dán lại hay không đều được.
+
+---
 
 ## Điểm mới của v2.92.0: trang chủ máy tính có khối Sản xuất, màu tươi hơn
 
