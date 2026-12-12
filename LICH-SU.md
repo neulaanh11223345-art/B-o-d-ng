@@ -1,8 +1,19 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.90.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.91.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.91.0: đoạn giải thích dài vào nút ?
+
+Màn nào cũng gọn hơn: các đoạn giải thích dài (2 dòng trở lên, chỉ để đọc cho biết cách app chạy) không còn nằm trên màn mà ẩn vào nút **?**. Bấm **?** (hoặc dòng nhỏ **? Hướng dẫn 说明**) thì hộp hướng dẫn hiện lên, đủ cả tiếng Việt và tiếng Trung; bấm **Đóng**, bấm ra ngoài hoặc phím Esc để đóng. Hộp mở đè lên trên, nên dùng được cả trong hộp đang mở mà không mất phần đang nhập.
+- **Kho linh kiện → Tra tồn kho:** đoạn *App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…)…* thành nút **?** ngay cạnh chip **Theo mục 按分类**.
+- Khoảng 90 chỗ khác cùng kiểu: Thiết bị (nhập / xuất Excel, in tem QR, mã loại), linh kiện của chuyền, kho (mức báo thiếu, tên song ngữ, bảng dự phòng, hàng chưa đặt tồn an toàn, hàng về), đặt mua, chờ tạo mã, công việc (sửa chữa, việc lặp lại, phân công, báo cáo), tăng ca, điện (giá điện, ngưỡng, công tơ nhánh, mã OBIS), tài liệu, sản phẩm, kế hoạch ca, nghiệm thu, kiểm định, lịch trực, phân ca, máy nén khí, tra lỗi biến tần, sao lưu, nhắc Telegram / 企业微信.
+- **Vẫn để nguyên trên màn:** cảnh báo cần làm ngay (khung vàng / cam), câu trạng thái có số liệu, lời nhắc ngắn một dòng dưới ô nhập, và chữ trong các hộp xác nhận (Xoá, Khôi phục, Chuyển lưu trữ…), vì đó là điều cần đọc trước khi bấm.
+
+Nâng cấp:
+1. Đăng lại `app-v2.91.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại (app báo *Có bản mới* thì mở lại lần nữa).
+2. Máy chủ: `Code.gs-v2.91.0.txt` chỉ đổi số phiên bản so với 2.90.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.90.0: nhập ERP không cần sheet "Erp", máy chủ tự cập nhật, giao diện máy tính mới
 
