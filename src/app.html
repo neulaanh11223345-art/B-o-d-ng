@@ -1221,6 +1221,8 @@ table.ctbang td:first-child,table.ctbang th:first-child{white-space:normal;min-w
 .kmuc .kmd b{font-size:17px;margin-right:4px}
 .kmuc .kmd .kmloc{cursor:pointer;margin-right:0;padding:3px 8px;text-decoration:underline;text-underline-offset:2px}
 .kmuc .ktag{margin-right:0;font-size:11px}
+.klsnut{min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;flex:none}
+.klsnut svg{width:16px;height:16px}.klsnut .zi{display:block;margin:0;font-size:11px;font-weight:500;line-height:1.2}.klsnut.on{background:var(--blue-bg);border-color:var(--brand)}
 .klocbar{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .klocbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .klocbtn svg{width:18px;height:18px;flex:none;color:var(--ink2)}
@@ -11463,6 +11465,10 @@ Object.assign(ACT, {
   // Chọn mục trong khi vẫn giữ bộ lọc đang bật (dưới tối thiểu, hết hàng…)
   khoMucLoc: (el) => { S.f.khoLoai = el.dataset.v || 'all'; S.f.khoLim = 60; const b = $('#khoBody'); if (b) b.innerHTML = khoBody(); },
   khoItem: (el) => openKhoItem(el.dataset.ma),
+  khoLsMo: (el) => {
+    const ds = el.closest('.klsbox').querySelector('.klsds'), mo = ds.hidden;
+    ds.hidden = !mo; el.setAttribute('aria-expanded', mo ? 'true' : 'false'); el.classList.toggle('on', mo);
+  },
   khoLuu: (el) => khoLuu(el),
   khoSua: (el) => khoLuuApp(el, { ma: el.dataset.ma, ten: $('#kxTen').value, qc: $('#kxQc').value, dv: $('#kxDv').value }),
   khoAn: (el) => khoLuuApp(el, { ma: el.dataset.ma, an: el.dataset.v === '1' }),
@@ -14266,7 +14272,7 @@ Object.assign(TX, {
   khoTruocNay: ['lần trước {a} → nay {b}', '上次{a} → 现在{b}'],
   khoNguongDat: ['Gần hết khi tồn còn', '库存临界值'], khoNguongHelp: ['Áp dụng cho linh kiện chưa đặt tồn tối thiểu riêng. Mặc định 1.', '适用于未单独设置安全库存的零件。默认1。'],
   khoNguongLuu: ['Đã lưu ngưỡng gần hết', '临界值已保存'],
-  khoLichSuTon: ['Tồn qua các lần nhập', '历次导入库存'], khoNhatKy: ['Lịch sử nhập file kho', '仓库文件导入记录'],
+  khoLichSuTon: ['Tồn qua các lần nhập', '历次导入库存'], khoLsGanNhat: ['Tồn lần nhập gần nhất', '最近一次导入库存'], khoLsNut: ['Lịch sử nhập', '导入记录'], khoNhatKy: ['Lịch sử nhập file kho', '仓库文件导入记录'],
   khoMaN: ['{n} mã', '{n}个编码'], khoSauNhap: ['Đã nhập xong file kho. Dưới đây là những linh kiện cần mua.', '仓库文件导入完成。以下零件需采购。'],
   khoXemKho: ['Mở kho ngũ kim', '打开五金仓库'],
   srvMissKhoNhac: ['Nhắc thiếu hàng, gần hết hàng theo từng lần nhập kho', '按每次导入提醒缺货与库存临界'],
@@ -14404,12 +14410,16 @@ function khoLichSuHtml(x) {
   const h = x.tonCu || [];
   if (h.length < 2) return '';
   const m = (S.kho.moc || []).slice(-h.length), ng = khoNguongOf(x);
-  return secL('khoLichSuTon', h.length) + `<div class="list">${h.map((v, i) => {
+  const dong = (v, i) => {
     const mc = m[i] || null, cls = v <= 0 ? ' bad' : v <= ng ? ' warnx' : '';
     return `<div class="row"><div class="main"><div class="nm mono">${mc && mc.luc ? esc(fmtD(mc.luc.slice(0, 10))) : '—'}</div>
       ${mc && mc.file ? `<div class="sub">${esc(mc.file)}</div>` : ''}</div>
       <div class="end"><b class="mono${cls}">${esc(soG(v))}</b></div></div>`;
-  }).reverse().join('')}</div>`;
+  };
+  // v2.96: chỉ hiện lần nhập gần nhất cho gọn; nút Lịch sử nhập bên cạnh mở cả danh sách
+  const nut = `<button type="button" class="lnkbtn klsnut" data-act="khoLsMo" aria-expanded="false">${IC.hist}<span>${esc(tv('khoLsNut'))}<span class="zi" lang="zh-CN">${esc(tz('khoLsNut'))}</span></span><span class="cnt mono">${h.length}</span></button>`;
+  return `<div class="klsbox">${secL('khoLsGanNhat', '', nut)}<div class="list">${dong(h[h.length - 1], h.length - 1)}</div>
+    <div class="list klsds" hidden style="margin-top:8px">${h.map(dong).reverse().join('')}</div></div>`;
 }
 // Bốn nhóm nhắc hàng chỉ giữ hàng của một mục (muc rỗng: giữ nguyên)
 let KHO_NHAC_MUC = false;

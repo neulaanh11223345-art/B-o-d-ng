@@ -1113,7 +1113,11 @@ assert.match(await text('#main'), /2 → 0|3 → 0/, 'hiện tồn lần nhập 
 await shot('28-kho-nhac-hang');
 // Chi tiết linh kiện: tồn qua từng lần nhập
 await page.click('.khorow'); await wait(600);
-assert.match(await text('.sheet, #sheetBg'), /Tồn qua các lần nhập/, 'phiếu linh kiện có lịch sử tồn');
+assert.match(await text('.sheet, #sheetBg'), /Tồn lần nhập gần nhất/, 'phiếu linh kiện có tồn lần nhập gần nhất');
+// v2.96: chỉ một dòng lần gần nhất; nút Lịch sử nhập mở cả danh sách
+assert.equal(await page.evaluate(() => { const b = document.querySelector('.klsbox'); return b.querySelector('.list:not(.klsds)').querySelectorAll('.row').length + '|' + b.querySelector('.klsds').hidden; }), '1|true', 'mặc định chỉ hiện lần nhập gần nhất');
+await page.click('.klsnut'); await wait(200);
+assert.ok(await page.evaluate(() => { const b = document.querySelector('.klsbox .klsds'); return !b.hidden && b.querySelectorAll('.row').length >= 2; }), 'bấm Lịch sử nhập mở cả danh sách');
 await page.click('#sheetBg'); await wait(400);
 // Đổi ngưỡng gần hết thành 3 thì mã còn tồn 2 cũng được nhắc
 await page.evaluate(() => { back(); S.f.khoTab = 'ton'; tab('kho'); }); await wait(700);

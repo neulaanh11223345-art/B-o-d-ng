@@ -1,8 +1,21 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.93.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.94.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.94.0: lọc kho theo tình trạng hàng và mục cùng lúc
+
+Kho linh kiện → Tra tồn kho: muốn xem **xi lanh khí đang hết hàng** (hay vòng bi, van… đang hết) thì chỉ cần hai lần bấm.
+- Chip **Hết hàng 缺货** đưa lên ngay sau **Tất cả**. Bấm vào: bên dưới hiện hàng chip mục kèm số mã hết hàng của mỗi mục (vd **Xi lanh 气缸 3**); bấm **Xi lanh** chỉ còn xi lanh hết hàng. Chọn mục trước rồi bấm Hết hàng cũng được.
+- Đang gõ tìm (vd "xi lanh") rồi bấm Hết hàng / Còn hàng…: hàng chip mục cũng hiện, đếm theo kết quả tìm.
+- Tổng quan **Theo mục**: ô đỏ **hết 3** trên thẻ mục bấm được, mở luôn danh sách hết hàng của mục đó; ô cam **thiếu 2** mở danh sách dưới tồn an toàn của mục đó (chip **Dưới tồn an toàn 低于安全库存** hiện khi đang lọc kiểu này).
+- Xi lanh bơm có dung tích (vd *Xi lanh 50ml*, 针筒, 注射器) không còn bị xếp vào mục **Xi lanh** (xi lanh khí) mà vào **Băng keo, dầu mỡ, hoá chất…**. Mã nào xếp chưa đúng vẫn chọn lại mục bằng tay như trước.
+- Linh kiện thêm trong app (nhãn **Thêm từ app**) chưa có số tồn nên không nằm trong lọc Hết hàng; có mã ERP rồi thì theo tồn của file ERP.
+
+Nâng cấp:
+1. Đăng lại `app-v2.94.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.94.0.txt` chỉ đổi số phiên bản so với 2.93.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.93.0: kế hoạch ca hiện tới thứ Hai
 
