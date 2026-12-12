@@ -1,8 +1,21 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.91.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.92.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.92.0: trang chủ máy tính có khối Sản xuất, màu tươi hơn
+
+Trang chủ trên máy tính (màn từ 1024px) xếp lại theo thứ tự **Sản xuất → Thiết bị → Bảo dưỡng → Kho linh kiện → Công việc → Điện · Nước**, mỗi khối một màu riêng. Điện thoại giữ nguyên.
+- **Sản xuất 生产** đứng đầu: ca đang chạy, số chuyền chạy / tổng, đổi mã trong 3 ca, khí nén cần mở, ca nào đã có kế hoạch; bên dưới là từng chuyền kèm mã hàng đang chạy (chấm xanh = đang chạy), bấm vào chuyền là mở chuyền đó. Bấm tiêu đề mở màn Sản xuất như trên điện thoại.
+- **Thiết bị**, **Bảo dưỡng** (quá hạn, hôm nay, sắp đến hạn, tiến độ tháng và lịch *Tuần N · 第N周*), **Kho linh kiện** (tồn, phiếu mua, hàng chờ về), **Công việc**, **Điện · Nước**: mỗi khối có nút **Mở** và các ô số bấm được.
+- Cột phải: **Việc cần làm** và **Lối tắt** (ô chữ nhật có biểu tượng màu theo nhóm).
+- Thanh bên trên máy tính xếp nhóm **Sản xuất** lên đầu, biểu tượng có màu theo nhóm. Menu **Thêm** trên điện thoại không đổi.
+- Trang chủ dùng hết bề ngang màn hình rộng; ô số liệu ở các màn khác có nền màu nhạt theo trạng thái.
+
+Nâng cấp:
+1. Đăng lại `app-v2.92.0.html` (hoặc thư mục `docs/`). Trên máy tính bấm Ctrl+F5 để tải bản mới.
+2. Máy chủ: `Code.gs-v2.92.0.txt` chỉ đổi số phiên bản so với 2.91.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.91.0: đoạn giải thích dài vào nút ?
 

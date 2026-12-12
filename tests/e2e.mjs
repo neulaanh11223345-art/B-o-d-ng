@@ -3344,6 +3344,22 @@ assert.deepEqual([k63b.f, k63b.l, k63b.muc, k63b.on.v], ['het', k63.id, [k63.id]
 await shot('99-kho-het-theo-muc');
 await page.click('#khoBody [data-act="khoMucLoc"][data-v=""]'); await wait(300);
 assert.equal(await page.evaluate(() => S.f.khoF + '|' + S.f.khoLoai), 'het|all', 'Tất cả mục: bỏ lọc mục, giữ lọc hết hàng');
+// v2.94: đang gõ tìm vẫn có hàng chip mục (đếm theo tìm + hết hàng); bấm "hết n" trên thẻ mục ở tổng quan mở luôn mục đó, lọc hết hàng
+const k94 = await page.evaluate(() => {
+  const x = khoFind('', (y) => tonOf(y) === 0)[0], q = String(x.ma).slice(0, 4);
+  S.f.khoQ = q; const b = document.getElementById('khoBody'); b.innerHTML = khoBody();
+  const chips = [...b.querySelectorAll('[data-act="khoMucLoc"]')], n = khoFind(q, (y) => tonOf(y) === 0).length;
+  return { chip: chips.length, tong: +chips[0].querySelector('.mono').textContent.replace(/\D/g, ''), n };
+});
+assert.ok(k94.chip >= 2 && k94.tong === k94.n, 'tìm + hết hàng: chip mục đếm theo kết quả tìm ' + JSON.stringify(k94));
+await page.click('[data-act="khoTheoMuc"]'); await wait(400);
+const v94 = await page.evaluate(() => (document.querySelector('.kmloc[data-f="het"]') || {}).dataset || null);
+assert.ok(v94 && v94.v, 'thẻ mục có ô hết hàng bấm được');
+await page.click(`.kmloc[data-f="het"][data-v="${v94.v}"]`); await wait(400);
+const w94 = await page.evaluate(() => ({ f: S.f.khoF, l: S.f.khoLoai, rows: [...document.querySelectorAll('#khoBody .khorow')].map((r) => { const x = khoGet(r.dataset.ma); return khoMucOf(x) + ':' + tonOf(x); }) }));
+assert.ok(w94.f === 'het' && w94.l === v94.v && w94.rows.length && w94.rows.every((r) => r === v94.v + ':0'), 'bấm "hết n": chỉ còn hàng hết của mục đó ' + JSON.stringify(w94).slice(0, 300));
+assert.equal(await page.evaluate(() => khoMucTuDong({ ten: 'Xi lanh 50ml', qc: 'XL001' }) + '|' + khoMucTuDong({ ten: '气缸 Xi lanh khí', qc: 'CQ2B25-20DMZ' })), 'tieuhao|xilanh', 'xi lanh bơm 50ml không vào mục Xi lanh khí');
+await page.evaluate(() => { S.f.khoF = 'het'; S.f.khoLoai = 'all'; S.f.khoQ = ''; render(); }); await wait(300);
 // Màn nhắc hàng: chip mục, bốn nhóm chỉ còn mục đã chọn, Excel theo mục có cột Mục
 await page.evaluate(() => go('khoNhac', {})); await wait(600);
 const n63 = await page.evaluate(() => ({ chip: [...document.querySelectorAll('[data-act="khoNhacMucChon"]')].map((b) => b.dataset.v), rows: document.querySelectorAll('.khorow').length, tag: document.querySelectorAll('.khorow .kmtag').length }));
