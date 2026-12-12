@@ -1221,23 +1221,26 @@ table.ctbang td:first-child,table.ctbang th:first-child{white-space:normal;min-w
 .kmuc .kmd b{font-size:17px;margin-right:4px}
 .kmuc .kmd .kmloc{cursor:pointer;margin-right:0;padding:3px 8px;text-decoration:underline;text-underline-offset:2px}
 .kmuc .ktag{margin-right:0;font-size:11px}
-.klsnut{min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;flex:none}
-.klsnut svg{width:16px;height:16px}.klsnut .zi{display:block;margin:0;font-size:11px;font-weight:500;line-height:1.2}.klsnut.on{background:var(--blue-bg);border-color:var(--brand)}
-.klocbar{display:flex;align-items:center;gap:8px;margin:12px 0 0}
-.klocbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.klocbtn svg{width:18px;height:18px;flex:none;color:var(--ink2)}
-.klocbtn.on{border-color:var(--brand);background:var(--blue-bg)}.klocbtn.on svg{color:var(--brand)}
-.kltx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.kltx b,.kltx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kltx b{font-weight:600;font-size:14px}.kltx small{font-size:12px;color:var(--ink2)}
-.klocx{flex:none;width:40px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink2);cursor:pointer}
-.klocx svg{width:18px;height:18px}
+.klsrow{gap:10px}.klsrow .nm{font-size:14px}.klsn{font-size:17px;flex:none}
+.klsnut{flex:none;gap:4px;padding:6px 8px;white-space:nowrap}.klsnut .klsc{color:var(--ink2);font-weight:500}.klsnut svg{width:16px;height:16px}.klsnut.on{background:var(--blue-bg);border-color:var(--brand)}.klsnut.on .kldn{transform:rotate(180deg)}
+.klocbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.klocbtn{min-width:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 8px 7px 12px;text-align:left;cursor:pointer}
+.klocbtn.on{border-color:var(--brand);background:var(--blue-bg)}
+.klocbtn .kldn{width:18px;height:18px;flex:none;color:var(--ink2)}.klocbtn.on .kldn{color:var(--brand)}
+.kltx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.kltx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kltx .kll{font-size:12px;color:var(--ink2)}.kltx .kll .zi{margin-left:2px}
+.kltx .klv{font-size:14px;font-weight:600}.kltx .klz{margin:0;font-size:12px}
+.klocbtn.on .klv{color:var(--brand)}
+.klocsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.klocsub .chip svg{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .kltd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;margin:14px 0 6px}
 .kltd .lnkbtn{min-height:0;padding:0;font-size:13px}
 .klist{margin-bottom:8px}
 .klrow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:9px 12px;cursor:pointer}
 .klist .klrow:first-child{border-top:0}
-.klrow .main{flex:1;min-width:0}.klrow .nm{font-size:14px}.klrow .nm .zi{display:block;margin:0;font-size:12px}
-.klrow .sub{display:block;font-size:12px;color:var(--ink2);margin-top:2px}.klrow .sub .zi{display:block;margin:0}
+.klrow .main{flex:1;min-width:0}.klrow .nm{display:block;font-size:14px}.klrow .nm .zi{font-size:13px}
+.klrow .sub{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
 .klrow>b{flex:none;font-size:13px;color:var(--ink2)}
 .klrow.on{background:var(--blue-bg)}.klrow.on>b{color:var(--brand)}
 .klrow.klg .nm{font-weight:700}.klrow.kli{padding-left:22px}
@@ -2097,7 +2100,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.96.0";
+const APP_VER = "2.97.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -10557,9 +10560,9 @@ function khoTabTonHtml() {
   if (!k.ds.length) return o + `<div class="card empty" style="margin-top:14px">${S.khoLoading ? t('khoChoTai') : t(can('may') ? 'khoTrong' : 'khoTrongKT')}</div>`;
   const loc = !!(f.khoF || f.khoLoai);
   o += `<div class="searchbox" style="margin-top:14px">${IC.search}<input class="inp" id="khoQ" type="search" value="${esc(f.khoQ)}" placeholder="${esc(tp('khoSearch'))}" autocomplete="off"></div>
-    <div class="klocbar"><button class="chip${!norm(f.khoQ) && !loc ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>
-      <button type="button" class="klocbtn${loc ? ' on' : ''}" data-act="khoLocMo" aria-haspopup="dialog">${IC.list}${khoLocTom()}<svg class="kldn" ${ICP}><path d="M6 9l6 6 6-6"/></svg></button>
-      ${loc ? `<button type="button" class="klocx" data-act="khoTheoMuc" aria-label="${esc(tv('khoLocBo'))}">${IC.x}</button>` : ''}${hoiNut('khoMucHelp')}</div>
+    <div class="klocbar">${khoLocNut('tt')}${khoLocNut('muc')}</div>
+    <div class="klocsub"><button class="chip${!norm(f.khoQ) && !loc ? ' on' : ''}" data-act="khoTheoMuc">${t('khoTheoMuc')}</button>
+      ${loc ? `<button type="button" class="chip" data-act="khoTheoMuc">${IC.x}${t('khoLocBo')}</button>` : ''}${hoiNut('khoMucHelp')}</div>
     <div id="khoBody">${khoBody()}</div>`;
   return o;
 }
@@ -10775,13 +10778,14 @@ Object.assign(TX, {
   khoMucMua: ['cần mua {n}', '需采购{n}'],
   khoLoc: ['Lọc: tình trạng, mục', '筛选：状态、分类'], khoLocTieuDe: ['Lọc linh kiện', '筛选零件'], khoLocBo: ['Bỏ lọc', '取消筛选'],
   khoLocTT: ['Tình trạng hàng', '库存状态'], khoLocMuc: ['Mục (chọn được nhiều)', '分类（可多选）'],
+  khoLocLoai: ['Loại linh kiện', '零件分类'], khoLocMucTat: ['Tất cả loại', '全部分类'], khoLocTrong: ['Đếm trong: {s}', '统计范围：{s}'],
   khoLocXoaMuc: ['Bỏ chọn {n} mục', '清除{n}个分类'], khoLocXoa: ['Bỏ chọn hết', '全部清除'], khoLocXem: ['Xem {n} linh kiện', '查看{n}个零件'],
   khoLocKhong: ['Không có mã nào khớp', '没有符合的零件'], khoLocTimQ: ['Trong kết quả tìm “{q}”', '在“{q}”的搜索结果中'],
   kfMua: ['Thiếu hàng, cần mua', '缺料需采购'],
   kfMuaSub: ['Đúng danh sách nút đỏ: mã đang dùng hoặc đã đặt tồn an toàn mà hết, dưới mức báo hoặc gần hết', '与红色按钮清单一致：在用或已设安全库存且缺货、低于报警线或快用完的零件'],
   kfHetSub: ['Mọi mã tồn 0 trong file ERP, kể cả mã chưa dùng', 'ERP文件中库存为0的所有编码，含未使用的'],
   kfMuaHelp: ['Danh sách này khớp với nút đỏ “{n} linh kiện cần mua”. Hàng hết nhưng chưa từng dùng và chưa đặt tồn an toàn không nằm ở đây; xem ở Hết hàng.', '此清单与红色按钮“{n}个零件需采购”一致。缺货但从未使用且未设安全库存的零件不在此列，请在“缺货”中查看。'],
-  khoMucHelp: ['App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…) và máy keo (quy cách 41…) theo quy cách. Mã nào xếp sai: bấm vào mã đó, chọn lại mục. Lọc kết hợp: bấm nút Lọc, chọn tình trạng (vd Thiếu hàng, cần mua) rồi tick một hay nhiều mục (vd Xi lanh, Van khí), bấm Xem. Hoặc bấm ô "cần mua …" trên thẻ mục.', '系统按物料名称自动分类；喷印机配件（规格2100…）和热熔胶机配件（规格41…）按规格分类。分错的编码：点击该编码重新选择分类。组合筛选：点“筛选”，选择状态（如缺料需采购），再勾选一个或多个分类（如气缸、电磁阀），点“查看”。也可直接点分类卡上的“需采购…”。'],
+  khoMucHelp: ['App tự xếp theo tên hàng; linh kiện máy in (quy cách 2100…) và máy keo (quy cách 41…) theo quy cách. Mã nào xếp sai: bấm vào mã đó, chọn lại mục. Lọc kết hợp: ô Tình trạng hàng chọn Hết hàng, Thiếu hàng…; ô Loại linh kiện tick một hay nhiều loại (vd Xi lanh, Van khí) rồi bấm Xem. Hoặc bấm ô "cần mua …" trên thẻ mục.', '系统按物料名称自动分类；喷印机配件（规格2100…）和热熔胶机配件（规格41…）按规格分类。分错的编码：点击该编码重新选择分类。组合筛选：“库存状态”选择缺货、缺料等；“零件分类”勾选一个或多个分类（如气缸、电磁阀），点“查看”。也可直接点分类卡上的“需采购…”。'],
   khoMucChon: ['Mục phân loại', '分类'], khoMucTu: ['Tự động: {m}', '自动：{m}'], khoMucTay: ['chọn tay', '手动'],
   khoMucXuat: ['Xuất Excel kho theo mục', '按分类导出库存Excel'],
   khoDsMuc: ['Nhập danh sách mã vào mục', '导入编码清单到分类'],
@@ -10941,58 +10945,73 @@ function khoLocTT(v) {
   if (v === 'may') { const d = khoDungMap(); return (x) => !!d[x.ma]; }
   return { con: (x) => (tonOf(x) || 0) > 0, het: (x) => tonOf(x) === 0, app: (x) => x.ng === 'APP', chuaAT: khoChuaAT, thieu: (x) => khoMuc(x) === 'thieu' }[v] || null;
 }
-// Chữ trên nút Lọc: "Lọc" khi chưa chọn gì; đã chọn thì "Cần mua · Xi lanh +2"
-function khoLocTom() {
-  const f = S.f, ids = khoMucDs(f.khoLoai), p = [], z = [];
-  if (f.khoF) { p.push(tv(KHO_TT_TEN[f.khoF] || 'all')); z.push(tz(KHO_TT_TEN[f.khoF] || 'all')); }
-  if (ids.length) { const th = ids.length > 1 ? ' +' + (ids.length - 1) : ''; p.push(khoMucTen(ids[0]) + th); z.push(khoMucTen(ids[0], 1) + th); }
-  if (!p.length && f.khoLoai === 'all') { p.push(tv('all')); z.push(tz('all')); }
-  if (!p.length) return `<span class="kltx"><b>${esc(tv('khoLoc'))}</b><small lang="zh-CN">${esc(tz('khoLoc'))}</small></span>`;
-  return `<span class="kltx"><b>${esc(p.join(' · '))}</b><small lang="zh-CN">${esc(z.join(' · '))}</small></span>`;
+// Hai nút lọc đứng cạnh nhau (v2.97): Tình trạng hàng (chọn một) và Loại linh kiện (chọn nhiều)
+function khoLocNut(kieu) {
+  const f = S.f;
+  let v = '', z = '', on = false;
+  if (kieu === 'tt') {
+    on = !!f.khoF;
+    const k = KHO_TT_TEN[f.khoF] || 'all';
+    v = tv(k); z = tz(k);
+  } else {
+    const ids = khoMucDs(f.khoLoai), th = ids.length > 1 ? ' +' + (ids.length - 1) : '';
+    on = ids.length > 0;
+    if (on) { v = khoMucTen(ids[0]) + th; z = khoMucTen(ids[0], 1) + th; } else { v = tv('khoLocMucTat'); z = tz('khoLocMucTat'); }
+  }
+  const nhan = kieu === 'tt' ? 'khoLocTT' : 'khoLocLoai';
+  return `<button type="button" class="klocbtn${on ? ' on' : ''}" data-act="khoLocMo" data-v="${kieu}" aria-haspopup="dialog">
+    <span class="kltx"><span class="kll">${esc(tv(nhan))} <span class="zi" lang="zh-CN">${esc(tz(nhan))}</span></span>
+    <span class="klv">${esc(v)}</span><span class="klz zi" lang="zh-CN">${esc(z)}</span></span>
+    <svg class="kldn" ${ICP}><path d="M6 9l6 6 6-6"/></svg></button>`;
 }
-let KLOC = null;   // bảng Lọc đang mở: { f: tình trạng, m: các mục đã chọn }
-function khoLocMo() {
-  const f = S.f, m = new Set();
+let KLOC = null;   // bảng chọn loại đang mở: { m: các mục đã chọn }
+function khoLocMo(kieu) {
+  const f = S.f, tim = norm(f.khoQ) ? `<div class="help" style="margin:2px 0 0">${t('khoLocTimQ', { q: f.khoQ })}</div>` : '';
+  if (kieu === 'tt') {
+    KLOC = null;
+    openSheet(`<div class="grab"></div><h3>${esc(tv('khoLocTT'))}<span class="zi">${esc(tz('khoLocTT'))}</span></h3>${tim}<div id="klocBody">${khoLocTTHtml()}</div>`);
+    return;
+  }
+  const m = new Set();
   khoMucDs(f.khoLoai).forEach((id) => { if (KHO_NHOM_BY[id]) KHO_MUC_HIEN[id].forEach((y) => m.add(y)); else m.add(id); });
-  KLOC = { f: f.khoF === 'thap' || f.khoF === 'thieu' ? 'mua' : KHO_TT.indexOf(f.khoF) >= 0 ? f.khoF : '', m };
-  openSheet(`<div class="grab"></div><h3>${esc(tv('khoLocTieuDe'))}<span class="zi">${esc(tz('khoLocTieuDe'))}</span></h3>
-    ${norm(f.khoQ) ? `<div class="help" style="margin:2px 0 0">${t('khoLocTimQ', { q: f.khoQ })}</div>` : ''}<div id="klocBody">${khoLocBody()}</div>`);
+  KLOC = { m };
+  openSheet(`<div class="grab"></div><h3>${esc(tv('khoLocLoai'))}<span class="zi">${esc(tz('khoLocLoai'))}</span></h3>${tim}
+    ${f.khoF ? (() => { const kt = KHO_TT_TEN[f.khoF] || 'all'; return `<div class="help" style="margin:2px 0 0">${esc(tv('khoLocTrong', { s: tv(kt) }))}<span class="zi" lang="zh-CN">${esc(tz('khoLocTrong', { s: tz(kt) }))}</span></div>`; })() : ''}<div id="klocBody">${khoLocMucHtml()}</div>`);
 }
 function khoLocVe() {
   const b = $('#klocBody'), sh = b && b.closest('.sheet');
   if (!b || !KLOC) return;
   const st = sh ? sh.scrollTop : 0;
-  b.innerHTML = khoLocBody();
+  b.innerHTML = khoLocMucHtml();
   if (sh) sh.scrollTop = st;
 }
-// Đếm kiểu bộ lọc nhiều mặt: số theo tình trạng tính trong các mục đã chọn, số theo mục tính trong tình trạng đã chọn
-function khoLocBody() {
-  const k = KLOC, all = khoFind(S.f.khoQ, null), fn = {};
-  KHO_TT.forEach((v) => { fn[v] = khoLocTT(v) || (() => true); });
-  const demTT = {}, demM = {};
+const khoLocO = (on) => `<span class="klo">${on ? IC.check : ''}</span>`;
+// Bảng tình trạng: bấm một dòng là lọc luôn. Số đếm trong các loại đang chọn
+function khoLocTTHtml() {
+  const f = S.f, all = khoFind(f.khoQ, khoLocMuc(f.khoLoai)), cur = f.khoF === 'thap' || f.khoF === 'thieu' ? 'mua' : f.khoF || '';
+  return `<div class="list klist">${KHO_TT.map((v) => {
+    const fn = khoLocTT(v), n = fn ? all.filter(fn).length : all.length, k = KHO_TT_TEN[v];
+    const sub = v === 'mua' || v === 'het' ? `<span class="sub">${esc(tv(v === 'mua' ? 'kfMuaSub' : 'kfHetSub'))}</span>` : '';
+    return `<button type="button" class="row klrow r${cur === v ? ' on' : ''}" data-act="khoLocChonTT" data-v="${v}">${khoLocO(cur === v)}
+      <span class="main"><span class="nm">${esc(tv(k))} <span class="zi" lang="zh-CN">${esc(tz(k))}</span></span>${sub}</span><b class="mono">${fmtNum(n, 0)}</b></button>`;
+  }).join('')}</div>`;
+}
+// Bảng loại: tick nhiều mục (hoặc cả nhóm), số đếm theo tình trạng đang chọn
+function khoLocMucHtml() {
+  const k = KLOC, fn = khoLocTT(S.f.khoF), all = khoFind(S.f.khoQ, fn), demM = {};
   let n = 0;
-  KHO_TT.forEach((v) => { demTT[v] = 0; });
-  all.forEach((x) => {
-    const id = khoMucOf(x), mo = !k.m.size || k.m.has(id);
-    if (mo) KHO_TT.forEach((v) => { if (fn[v](x)) demTT[v]++; });
-    if (fn[k.f](x)) { demM[id] = (demM[id] || 0) + 1; if (mo) n++; }
-  });
-  const o1 = (on) => `<span class="klo">${on ? IC.check : ''}</span>`;
-  const sub = (v) => (v === 'mua' || v === 'het' ? `<span class="sub">${esc(tv(v === 'mua' ? 'kfMuaSub' : 'kfHetSub'))}<span class="zi" lang="zh-CN">${esc(tz(v === 'mua' ? 'kfMuaSub' : 'kfHetSub'))}</span></span>` : '');
-  let o = `<div class="kltd">${t('khoLocTT')}</div><div class="list klist">${KHO_TT.map((v) => `<button type="button" class="row klrow r${k.f === v ? ' on' : ''}" data-act="khoLocTT" data-v="${v}">${o1(k.f === v)}
-    <span class="main"><span class="nm">${esc(tv(KHO_TT_TEN[v]))}<span class="zi" lang="zh-CN">${esc(tz(KHO_TT_TEN[v]))}</span></span>${sub(v)}</span><b class="mono">${fmtNum(demTT[v], 0)}</b></button>`).join('')}</div>`;
-  o += `<div class="kltd">${t('khoLocMuc')}${k.m.size ? `<button type="button" class="lnkbtn" data-act="khoLocXoaMuc">${esc(tv('khoLocXoaMuc', { n: k.m.size }))}</button>` : ''}</div>`;
-  let co = 0;
+  all.forEach((x) => { const id = khoMucOf(x); demM[id] = (demM[id] || 0) + 1; if (!k.m.size || k.m.has(id)) n++; });
+  let o = '', co = 0;
   KHO_NHOM.forEach((g) => {
     const ids = KHO_MUC_HIEN[g].filter((id) => demM[id] || k.m.has(id));
     if (!ids.length) return;
     co++;
     const ca = ids.every((id) => k.m.has(id)), ng = ids.reduce((a, id) => a + (demM[id] || 0), 0);
-    o += `<div class="list klist"><button type="button" class="row klrow klg${ca ? ' on' : ''}" data-act="khoLocNhom" data-v="${g}">${o1(ca)}<span class="main"><span class="nm">${esc(tv('khoNhom_' + g))}<span class="zi" lang="zh-CN">${esc(tz('khoNhom_' + g))}</span></span></span><b class="mono">${fmtNum(ng, 0)}</b></button>
-      ${ids.map((id) => `<button type="button" class="row klrow kli${k.m.has(id) ? ' on' : ''}" data-act="khoLocMucT" data-v="${id}">${o1(k.m.has(id))}<span class="main"><span class="nm">${esc(tv('kmuc_' + id))}<span class="zi" lang="zh-CN">${esc(tz('kmuc_' + id))}</span></span></span><b class="mono">${fmtNum(demM[id] || 0, 0)}</b></button>`).join('')}</div>`;
+    o += `<div class="list klist"><button type="button" class="row klrow klg${ca ? ' on' : ''}" data-act="khoLocNhom" data-v="${g}">${khoLocO(ca)}<span class="main"><span class="nm">${esc(tv('khoNhom_' + g))} <span class="zi" lang="zh-CN">${esc(tz('khoNhom_' + g))}</span></span></span><b class="mono">${fmtNum(ng, 0)}</b></button>
+      ${ids.map((id) => `<button type="button" class="row klrow kli${k.m.has(id) ? ' on' : ''}" data-act="khoLocMucT" data-v="${id}">${khoLocO(k.m.has(id))}<span class="main"><span class="nm">${esc(tv('kmuc_' + id))} <span class="zi" lang="zh-CN">${esc(tz('kmuc_' + id))}</span></span></span><b class="mono">${fmtNum(demM[id] || 0, 0)}</b></button>`).join('')}</div>`;
   });
   if (!co) o += `<div class="card empty" style="padding:14px">${t('khoLocKhong')}</div>`;
-  o += `<div class="klfoot"><button type="button" class="btn ghost" data-act="khoLocXoa">${t('khoLocXoa')}</button>
+  o += `<div class="klfoot"><button type="button" class="btn ghost" data-act="khoLocXoaMuc"${k.m.size ? '' : ' disabled'}>${t('khoLocXoa')}</button>
     <button type="button" class="btn" data-act="khoLocApDung">${esc(tv('khoLocXem', { n: fmtNum(n, 0) }))}</button></div>`;
   return o;
 }
@@ -11179,8 +11198,12 @@ Object.assign(ACT, {
   khoTheoMuc: () => { S.f.khoLoai = ''; S.f.khoF = ''; S.f.khoQ = ''; S.f.khoLim = 60; render(); },
   // Bấm "hết 3" / "thiếu 2" trên thẻ mục ở tổng quan: mở luôn danh sách mục đó, lọc hết hàng / dưới tồn an toàn (v2.94)
   khoMucTT: (el) => { S.f.khoLoai = el.dataset.v; S.f.khoF = el.dataset.f; S.f.khoQ = ''; S.f.khoLim = 60; render(); },
-  khoLocMo: () => khoLocMo(),
-  khoLocTT: (el) => { if (!KLOC) return; KLOC.f = el.dataset.v; khoLocVe(); },
+  khoLocMo: (el) => khoLocMo(el.dataset.v),
+  khoLocChonTT: (el) => {
+    S.f.khoF = el.dataset.v; S.f.khoLim = 60;
+    if (!S.f.khoF && !S.f.khoLoai) S.f.khoLoai = 'all';   // Tất cả: xem cả danh sách
+    closeSheet(); render();
+  },
   khoLocMucT: (el) => { if (!KLOC) return; const id = el.dataset.v; if (KLOC.m.has(id)) KLOC.m.delete(id); else KLOC.m.add(id); khoLocVe(); },
   khoLocNhom: (el) => {
     if (!KLOC) return;
@@ -11189,12 +11212,10 @@ Object.assign(ACT, {
     khoLocVe();
   },
   khoLocXoaMuc: () => { if (!KLOC) return; KLOC.m.clear(); khoLocVe(); },
-  khoLocXoa: () => { if (!KLOC) return; KLOC.f = ''; KLOC.m.clear(); khoLocVe(); },
   khoLocApDung: () => {
     const k = KLOC;
     if (!k) return;
-    S.f.khoF = k.f;
-    S.f.khoLoai = k.m.size ? Array.from(k.m).sort((a, b) => KHO_MUC_IX[a] - KHO_MUC_IX[b]).join(',') : 'all';
+    S.f.khoLoai = k.m.size ? Array.from(k.m).sort((a, b) => KHO_MUC_IX[a] - KHO_MUC_IX[b]).join(',') : S.f.khoF ? '' : 'all';
     S.f.khoLim = 60; KLOC = null; closeSheet(); render();
   },
   khoMucXuat: async () => {
@@ -14275,7 +14296,7 @@ Object.assign(TX, {
   khoTruocNay: ['lần trước {a} → nay {b}', '上次{a} → 现在{b}'],
   khoNguongDat: ['Gần hết khi tồn còn', '库存临界值'], khoNguongHelp: ['Áp dụng cho linh kiện chưa đặt tồn tối thiểu riêng. Mặc định 1.', '适用于未单独设置安全库存的零件。默认1。'],
   khoNguongLuu: ['Đã lưu ngưỡng gần hết', '临界值已保存'],
-  khoLichSuTon: ['Tồn qua các lần nhập', '历次导入库存'], khoLsGanNhat: ['Tồn lần nhập gần nhất', '最近一次导入库存'], khoLsNut: ['Lịch sử nhập', '导入记录'], khoNhatKy: ['Lịch sử nhập file kho', '仓库文件导入记录'],
+  khoLichSuTon: ['Tồn qua các lần nhập', '历次导入库存'], khoLsGanNhat: ['Tồn lần nhập gần nhất', '最近一次导入库存'], khoLsNut: ['Lịch sử', '记录'], khoNhatKy: ['Lịch sử nhập file kho', '仓库文件导入记录'],
   khoMaN: ['{n} mã', '{n}个编码'], khoSauNhap: ['Đã nhập xong file kho. Dưới đây là những linh kiện cần mua.', '仓库文件导入完成。以下零件需采购。'],
   khoXemKho: ['Mở kho ngũ kim', '打开五金仓库'],
   srvMissKhoNhac: ['Nhắc thiếu hàng, gần hết hàng theo từng lần nhập kho', '按每次导入提醒缺货与库存临界'],
@@ -14419,9 +14440,13 @@ function khoLichSuHtml(x) {
       ${mc && mc.file ? `<div class="sub">${esc(mc.file)}</div>` : ''}</div>
       <div class="end"><b class="mono${cls}">${esc(soG(v))}</b></div></div>`;
   };
-  // v2.96: chỉ hiện lần nhập gần nhất cho gọn; nút Lịch sử nhập bên cạnh mở cả danh sách
-  const nut = `<button type="button" class="lnkbtn klsnut" data-act="khoLsMo" aria-expanded="false">${IC.hist}<span>${esc(tv('khoLsNut'))}<span class="zi" lang="zh-CN">${esc(tz('khoLsNut'))}</span></span><span class="cnt mono">${h.length}</span></button>`;
-  return `<div class="klsbox">${secL('khoLsGanNhat', '', nut)}<div class="list">${dong(h[h.length - 1], h.length - 1)}</div>
+  // v2.97: một dòng gọn: tồn lần nhập gần nhất + nút Lịch sử bên cạnh mở cả danh sách (ngay bên dưới)
+  const n0 = h[h.length - 1], m0 = m[h.length - 1] || null, cls0 = n0 <= 0 ? ' bad' : n0 <= ng ? ' warnx' : '';
+  return `<div class="klsbox"><div class="list" style="margin-top:14px"><div class="row klsrow"><div class="main">
+      <div class="nm">${t('khoLsGanNhat')}</div>
+      <div class="sub"><span class="mono">${m0 && m0.luc ? esc(fmtD(m0.luc.slice(0, 10))) : '—'}</span></div></div>
+    <b class="mono klsn${cls0}">${esc(soG(n0))}</b>
+    <button type="button" class="btn ghost sm klsnut" data-act="khoLsMo" aria-expanded="false">${IC.hist}<span>${t('khoLsNut')}</span><span class="mono klsc">${h.length}</span><svg class="kldn" ${ICP}><path d="M6 9l6 6 6-6"/></svg></button></div></div>
     <div class="list klsds" hidden style="margin-top:8px">${h.map(dong).reverse().join('')}</div></div>`;
 }
 // Bốn nhóm nhắc hàng chỉ giữ hàng của một mục (muc rỗng: giữ nguyên)

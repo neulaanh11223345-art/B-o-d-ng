@@ -1114,8 +1114,8 @@ await shot('28-kho-nhac-hang');
 // Chi tiết linh kiện: tồn qua từng lần nhập
 await page.click('.khorow'); await wait(600);
 assert.match(await text('.sheet, #sheetBg'), /Tồn lần nhập gần nhất/, 'phiếu linh kiện có tồn lần nhập gần nhất');
-// v2.96: chỉ một dòng lần gần nhất; nút Lịch sử nhập mở cả danh sách
-assert.equal(await page.evaluate(() => { const b = document.querySelector('.klsbox'); return b.querySelector('.list:not(.klsds)').querySelectorAll('.row').length + '|' + b.querySelector('.klsds').hidden; }), '1|true', 'mặc định chỉ hiện lần nhập gần nhất');
+// v2.96–2.97: một dòng lần gần nhất; nút Lịch sử bên cạnh mở cả danh sách
+assert.equal(await page.evaluate(() => { const b = document.querySelector('.klsbox'); return b.querySelectorAll('.klsrow').length + '|' + b.querySelector('.klsds').hidden; }), '1|true', 'mặc định chỉ hiện lần nhập gần nhất');
 await page.click('.klsnut'); await wait(200);
 assert.ok(await page.evaluate(() => { const b = document.querySelector('.klsbox .klsds'); return !b.hidden && b.querySelectorAll('.row').length >= 2; }), 'bấm Lịch sử nhập mở cả danh sách');
 await page.click('#sheetBg'); await wait(400);
@@ -1740,9 +1740,9 @@ assert.equal(await page.evaluate(() => { const b = document.querySelector('.bar-
 await page.evaluate(() => { while (S.stack.length > 1) back(); }); await wait(500);
 // Kho: lọc những hàng chưa khai tồn kho an toàn
 await page.evaluate(() => { S.f.khoTab = 'ton'; tab('kho'); }); await wait(1600);
-await page.click('[data-act="khoLocMo"]'); await wait(300);
-assert.equal(await page.locator('#klocBody [data-act="khoLocTT"][data-v="chuaAT"]').count(), 1, 'bảng Lọc có Chưa có tồn an toàn');
-await page.click('#klocBody [data-act="khoLocTT"][data-v="chuaAT"]'); await page.click('[data-act="khoLocApDung"]'); await wait(800);
+await page.click('.klocbtn[data-v="tt"]'); await wait(300);
+assert.equal(await page.locator('#klocBody [data-act="khoLocChonTT"][data-v="chuaAT"]').count(), 1, 'ô Tình trạng hàng có Chưa có tồn an toàn');
+await page.click('#klocBody [data-act="khoLocChonTT"][data-v="chuaAT"]'); await wait(800);
 const k22 = await page.evaluate(() => ({
   chua: S.kho.ds.filter(khoChuaAT).length,
   co: S.kho.ds.filter((x) => !x.an && x.tonMin !== undefined && x.tonMin !== '').length,
@@ -3329,21 +3329,23 @@ assert.deepEqual(xl62.thu, ['Chủ nhật', 'Chủ nhật'], 'sheet Chủ nhật
 await page.evaluate(() => { S.f.tcKieu = ''; S.f.tcDonMot = ''; while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.71.2: tăng ca ngày Chủ nhật tách riêng — tờ đơn riêng, tổng hợp tháng và Excel tách Ngày thường / Ngày Chủ nhật');
 
-// 63. Kho: bảng Lọc chọn tình trạng hàng + nhiều mục (v2.95); màn Nhắc hàng lọc theo mục, Excel có cột Mục.
+// 63. Kho: hai ô lọc Tình trạng hàng + Loại linh kiện chọn nhiều (v2.97); màn Nhắc hàng lọc theo mục, Excel có cột Mục.
 //     Chuyền: xếp theo số tự nhiên, máy trong chuyền thứ tự cố định; Excel danh mục gom máy theo chuyền + sheet Theo chuyen
 await page.evaluate(() => { while (S.stack.length > 1) back(); tab('kho'); }); await page.waitForFunction(() => S.kho.ds.length > 0, null, { timeout: 20000 });
 await page.evaluate(() => { S.kho.ds.forEach((x, i) => { if (i % 5 === 0 && x.ng === 'ERP') x.ton = 0; }); khoSet(Object.assign({}, S.kho, { ds: S.kho.ds.slice() })); S.f.khoTab = 'ton'; S.f.khoQ = ''; S.f.khoLoai = ''; S.f.khoF = ''; render(); });
 await wait(500);
-// v2.95: một nút Lọc mở bảng chọn: tình trạng hàng (một) + mục (nhiều). "Thiếu hàng, cần mua" khớp đúng nút đỏ cần mua.
-await page.click('[data-act="khoLocMo"]'); await wait(300);
+// v2.97: hai ô lọc cạnh nhau: Tình trạng hàng (chọn một, bấm là lọc) và Loại linh kiện (chọn nhiều). "Thiếu hàng, cần mua" khớp đúng nút đỏ.
+await page.click('.klocbtn[data-v="tt"]'); await wait(300);
 const k95 = await page.evaluate(() => {
-  const tt = {}; document.querySelectorAll('#klocBody [data-act="khoLocTT"]').forEach((b) => { tt[b.dataset.v] = +b.querySelector('b').textContent.replace(/\D/g, ''); });
+  const tt = {}; document.querySelectorAll('#klocBody [data-act="khoLocChonTT"]').forEach((b) => { tt[b.dataset.v] = +b.querySelector('b').textContent.replace(/\D/g, ''); });
   return { tt, nhac: khoNhacDS().n, het: khoFind('', (x) => tonOf(x) === 0).length };
 });
-assert.ok(k95.nhac > 0 && k95.tt.mua === k95.nhac && k95.tt.het === k95.het, 'bảng Lọc: số cần mua = nút đỏ, số hết hàng = mọi mã tồn 0 ' + JSON.stringify(k95));
-await page.click('#klocBody [data-act="khoLocTT"][data-v="mua"]'); await wait(200);
+assert.ok(k95.nhac > 0 && k95.tt.mua === k95.nhac && k95.tt.het === k95.het, 'ô Tình trạng: số cần mua = nút đỏ, số hết hàng = mọi mã tồn 0 ' + JSON.stringify(k95));
+await page.click('#klocBody [data-act="khoLocChonTT"][data-v="mua"]'); await wait(400);
+assert.equal(await page.evaluate(() => S.f.khoF + '|' + !!document.getElementById('sheetBg') + '|' + document.querySelectorAll('#khoBody .khorow').length), 'mua|false|' + Math.min(k95.nhac, 60), 'chọn tình trạng là lọc luôn');
+await page.click('.klocbtn[data-v="muc"]'); await wait(300);
 const m95 = await page.evaluate(() => [...document.querySelectorAll('#klocBody [data-act="khoLocMucT"]')].filter((b) => +b.querySelector('b').textContent.replace(/\D/g, '') > 0).map((b) => b.dataset.v));
-assert.ok(m95.length >= 2, 'có ít nhất 2 mục có hàng cần mua ' + JSON.stringify(m95));
+assert.ok(m95.length >= 2, 'có ít nhất 2 loại có hàng cần mua ' + JSON.stringify(m95));
 await page.click(`#klocBody [data-act="khoLocMucT"][data-v="${m95[0]}"]`); await page.click(`#klocBody [data-act="khoLocMucT"][data-v="${m95[1]}"]`); await wait(200);
 await shot('99-kho-loc-bang-chon');
 await page.click('[data-act="khoLocApDung"]'); await wait(500);
@@ -3352,22 +3354,24 @@ const k95b = await page.evaluate((ids) => {
   return { f: S.f.khoF, l: S.f.khoLoai, sheet: !!document.getElementById('sheetBg'),
     rows: [...document.querySelectorAll('#khoBody .khorow')].map((r) => { const x = khoGet(r.dataset.ma); return s.has(khoMucOf(x)) && !!m[x.ma]; }),
     n: khoFind('', (x) => m[x.ma] && s.has(khoMucOf(x))).length, hd: document.querySelectorAll('#khoBody .lshd').length,
-    bar: document.querySelector('.klocbtn').textContent };
+    bar: [...document.querySelectorAll('.klocbtn.on')].map((b) => b.textContent).join('|') };
 }, m95);
 assert.ok(k95b.f === 'mua' && k95b.l.split(',').length === 2 && !k95b.sheet && k95b.rows.length === Math.min(k95b.n, 60) && k95b.rows.every(Boolean) && k95b.hd === 2,
-  'cần mua + 2 mục: chỉ còn hàng cần mua của 2 mục, chia tiêu đề ' + JSON.stringify(k95b).slice(0, 300));
-assert.ok(k95b.bar.includes('cần mua') && k95b.bar.includes('+1'), 'nút Lọc ghi tóm tắt đang lọc');
+  'cần mua + 2 loại: chỉ còn hàng cần mua của 2 loại, chia tiêu đề ' + JSON.stringify(k95b).slice(0, 300));
+assert.ok(k95b.bar.includes('cần mua') && k95b.bar.includes('+1'), 'hai ô lọc ghi đang chọn gì');
 await shot('99-kho-het-theo-muc');
-// Mở lại: giữ lựa chọn; bấm cả nhóm chọn hết mục trong nhóm
-await page.click('[data-act="khoLocMo"]'); await wait(300);
-assert.equal(await page.locator('#klocBody .kli.on').count(), 2, 'mở lại bảng Lọc vẫn giữ 2 mục đã chọn');
-await page.click('#klocBody [data-act="khoLocXoa"]'); await page.click('#klocBody [data-act="khoLocTT"][data-v="het"]'); await wait(200);
+// Mở lại: giữ lựa chọn; bấm cả nhóm chọn hết loại trong nhóm
+await page.click('.klocbtn[data-v="muc"]'); await wait(300);
+assert.equal(await page.locator('#klocBody .kli.on').count(), 2, 'mở lại ô Loại vẫn giữ 2 loại đã chọn');
+await page.click('#klocBody [data-act="khoLocXoaMuc"]'); await page.click('[data-act="khoLocApDung"]'); await wait(300);
+await page.click('.klocbtn[data-v="tt"]'); await wait(200); await page.click('#klocBody [data-act="khoLocChonTT"][data-v="het"]'); await wait(300);
+await page.click('.klocbtn[data-v="muc"]'); await wait(300);
 const g95 = await page.evaluate(() => document.querySelector('#klocBody [data-act="khoLocNhom"]').dataset.v);
 await page.click(`#klocBody [data-act="khoLocNhom"][data-v="${g95}"]`); await page.click('[data-act="khoLocApDung"]'); await wait(400);
 const h95 = await page.evaluate((g) => ({ f: S.f.khoF, rows: document.querySelectorAll('#khoBody .khorow').length, n: khoFind('', (x) => tonOf(x) === 0 && khoNhomOf(x) === g).length }), g95);
 assert.ok(h95.f === 'het' && h95.rows === Math.min(h95.n, 60), 'hết hàng + cả nhóm ' + JSON.stringify(h95));
 // Tổng quan: ô "cần mua n" trên thẻ mục, tổng bằng nút đỏ; bấm mở luôn mục đó, lọc cần mua
-await page.click('.klocx'); await wait(400);
+await page.click('.klocsub [data-act="khoTheoMuc"]:not(.on)'); await wait(400);
 const v94 = await page.evaluate(() => { const tg = [...document.querySelectorAll('.kmloc')]; return { tong: tg.reduce((a, x) => a + +x.textContent.replace(/\D/g, ''), 0), nhac: khoNhacDS().n, v: tg[0] && tg[0].dataset.v, f: tg[0] && tg[0].dataset.f }; });
 assert.ok(v94.v && v94.f === 'mua' && v94.tong === v94.nhac, 'thẻ mục có ô cần mua, tổng khớp nút đỏ ' + JSON.stringify(v94));
 await page.click(`.kmloc[data-v="${v94.v}"]`); await wait(400);

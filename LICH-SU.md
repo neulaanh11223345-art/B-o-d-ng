@@ -1,8 +1,19 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.94.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.95.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.95.0: một nút Lọc chọn tình trạng hàng và nhiều mục
+
+- Kho, tab Kiểm tra kho: hàng chip tình trạng được thay bằng một nút **Lọc**. Bấm vào mở bảng chọn: chọn một tình trạng hàng, rồi tick một hay nhiều mục (vd Xi lanh và Van khí), bấm **Xem n linh kiện**. Số bên cạnh mỗi dòng đổi ngay theo lựa chọn. Bấm tên nhóm để chọn cả nhóm.
+- Nút Lọc ghi tóm tắt đang lọc gì (vd "Thiếu hàng, cần mua · Xi lanh +1"); nút × bên cạnh bỏ lọc, về tổng quan theo mục.
+- Tình trạng mới **Thiếu hàng, cần mua** khớp đúng nút đỏ "… linh kiện cần mua": mã đang dùng trên máy hoặc đã đặt tồn an toàn mà hết, dưới mức báo hoặc gần hết. Trước đây "Hết hàng" đếm mọi mã tồn 0 (kể cả mã chưa từng dùng) nên không khớp con số cần mua.
+- Thẻ mục ở tổng quan gộp hai ô "hết / thiếu" thành một ô **cần mua n**; cộng các ô lại bằng số ở nút đỏ.
+
+Cập nhật:
+1. Đăng lại `app-v2.95.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.95.0.txt` chỉ đổi số phiên bản so với 2.94.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.94.0: lọc kho theo tình trạng hàng và mục cùng lúc
 
