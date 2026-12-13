@@ -1,8 +1,17 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.96.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.97.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.97.0: bộ lọc kho tách hai ô, tồn kho một dòng
+
+- Kho, tab Kiểm tra kho: bộ lọc tách thành hai ô cạnh nhau. Ô **Tình trạng hàng 库存状态**: bấm vào chọn Hết hàng, Thiếu hàng (cần mua), Còn hàng…, bấm một dòng là lọc luôn. Ô **Loại linh kiện 零件分类**: tick một hay nhiều loại (hoặc cả nhóm), số bên cạnh đếm theo tình trạng đang chọn, bấm **Xem n linh kiện**. Mỗi ô ghi đang chọn gì; chip **Bỏ lọc** về tổng quan.
+- Bấm vào một linh kiện: tồn lần nhập gần nhất gọn trong một dòng (ngày, số tồn), nút **Lịch sử 记录** bên cạnh mở cả danh sách. Sửa chữ tiếng Trung bị chen sai dòng ở nút cũ.
+
+Cập nhật:
+1. Đăng lại `app-v2.97.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.97.0.txt` chỉ đổi số phiên bản so với 2.96.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.96.0: tồn qua các lần nhập gọn lại
 

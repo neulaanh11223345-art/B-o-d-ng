@@ -41,7 +41,12 @@ var SpreadsheetApp = (function () {
   Sheet.prototype.getDataRange = function () {
     return this.getRange(1, 1, Math.max(1, this.getLastRow()), this.maxCols);
   };
-  Sheet.prototype.setName = function (n) { this.name = n; return this; };
+  // Giống Google: đổi sang tên đã có trong cùng file thì báo lỗi
+  Sheet.prototype.setName = function (n) {
+    var me = this;
+    if (me.book && me.book.sheets.some(function (x) { return x !== me && x.name === n; })) throw new Error('A sheet with the name "' + n + '" already exists. Please enter another name.');
+    me.name = n; return me;
+  };
   Sheet.prototype.clearContents = function () { this.data = []; return this; };
   Sheet.prototype.clear = Sheet.prototype.clearContents;
   // Chép trang sang file khác (giống Google: tên "Bản sao của …")
@@ -109,7 +114,7 @@ var SpreadsheetApp = (function () {
 
   function Book(id, name) { this.id = id; this.nm = name; this.sheets = []; }
   Book.prototype.getSheetByName = function (n) { for (var i = 0; i < this.sheets.length; i++) if (this.sheets[i].name === n) return this.sheets[i]; return null; };
-  Book.prototype.insertSheet = function (n) { var s = new Sheet(n); this.sheets.push(s); return s; };
+  Book.prototype.insertSheet = function (n) { var s = new Sheet(n); s.book = this; this.sheets.push(s); return s; };
   Book.prototype.getSheets = function () { return this.sheets.slice(); };
   Book.prototype.deleteSheet = function (sh) { if (this.sheets.length < 2) throw new Error('Cannot delete the only sheet'); this.sheets = this.sheets.filter(function (x) { return x !== sh; }); };
   Book.prototype.getName = function () { return this.nm; };
