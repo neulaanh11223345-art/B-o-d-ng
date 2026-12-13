@@ -2102,7 +2102,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.98.0";
+const APP_VER = "2.98.1";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2147,7 +2147,12 @@ var SpreadsheetApp = (function () {
   Sheet.prototype.getDataRange = function () {
     return this.getRange(1, 1, Math.max(1, this.getLastRow()), this.maxCols);
   };
-  Sheet.prototype.setName = function (n) { this.name = n; return this; };
+  // Giống Google: đổi sang tên đã có trong cùng file thì báo lỗi
+  Sheet.prototype.setName = function (n) {
+    var me = this;
+    if (me.book && me.book.sheets.some(function (x) { return x !== me && x.name === n; })) throw new Error('A sheet with the name "' + n + '" already exists. Please enter another name.');
+    me.name = n; return me;
+  };
   Sheet.prototype.clearContents = function () { this.data = []; return this; };
   Sheet.prototype.clear = Sheet.prototype.clearContents;
   // Chép trang sang file khác (giống Google: tên "Bản sao của …")
@@ -2215,7 +2220,7 @@ var SpreadsheetApp = (function () {
 
   function Book(id, name) { this.id = id; this.nm = name; this.sheets = []; }
   Book.prototype.getSheetByName = function (n) { for (var i = 0; i < this.sheets.length; i++) if (this.sheets[i].name === n) return this.sheets[i]; return null; };
-  Book.prototype.insertSheet = function (n) { var s = new Sheet(n); this.sheets.push(s); return s; };
+  Book.prototype.insertSheet = function (n) { var s = new Sheet(n); s.book = this; this.sheets.push(s); return s; };
   Book.prototype.getSheets = function () { return this.sheets.slice(); };
   Book.prototype.deleteSheet = function (sh) { if (this.sheets.length < 2) throw new Error('Cannot delete the only sheet'); this.sheets = this.sheets.filter(function (x) { return x !== sh; }); };
   Book.prototype.getName = function () { return this.nm; };
@@ -2501,7 +2506,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.98.0';
+var PHIEN_BAN = '2.98.1';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -8764,9 +8769,23 @@ function trongThuMuc(f, thuMuc) {
 // Chép từng trang sang file mới (không dùng makeCopy để khỏi nhân bản cả mã Apps Script)
 function chepSangFileMoi(ten, cacTrang) {
   var dich = SpreadsheetApp.create(ten), dau = dich.getSheets()[0];
-  cacTrang.forEach(function (sh) { sh.copyTo(dich).setName(sh.getName()); });
-  if (cacTrang.length) dich.deleteSheet(dau);
-  DriveApp.getFileById(dich.getId()).moveTo(saoLuuFolder());
+  try {
+    if (cacTrang.length) {
+      // File mới có sẵn một trang trống tên theo ngôn ngữ tài khoản ("Trang tính1", "Sheet1"…). Nếu Sheet chính cũng có trang
+      // tên đó thì setName bên dưới báo trùng tên và cả bản sao lưu hỏng → đổi trang trống sang tên tạm không trùng trước.
+      var co = {}, tam = '__tam', n = 0;
+      cacTrang.forEach(function (sh) { co[sh.getName()] = 1; });
+      while (co[tam]) tam = '__tam' + (++n);
+      dau.setName(tam);
+    }
+    cacTrang.forEach(function (sh) { sh.copyTo(dich).setName(sh.getName()); });
+    if (cacTrang.length) dich.deleteSheet(dau);
+    DriveApp.getFileById(dich.getId()).moveTo(saoLuuFolder());
+  } catch (e) {
+    // Hỏng giữa chừng: bỏ file dở vào thùng rác, để không sót file sao lưu thiếu trang ở thư mục gốc Drive
+    try { DriveApp.getFileById(dich.getId()).setTrashed(true); } catch (e2) { /* bỏ qua, báo lỗi gốc */ }
+    throw e;
+  }
   return dich;
 }
 function saoLuu(lyDo, khongDon) {

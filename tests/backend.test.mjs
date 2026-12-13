@@ -1259,6 +1259,37 @@ test('sao lưu: lịch tự động 2 giờ sáng, sao lưu tay, giữ 30 bản,
   assert.equal(ok(b.call('backupInfo', {}, ad)).cuoi.id, truoc);
 });
 
+test('sao lưu: Sheet chính có trang trùng tên trang trống của file mới ("Trang tính1") vẫn sao lưu đủ; hỏng giữa chừng thì bỏ file dở vào thùng rác', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-13T03:00:00Z' });
+  const ad = b.login('NV001', '111111');
+  ok(b.call('data', {}, ad));
+  const ss = b.ctx.SpreadsheetApp.getActive(), D = b.ctx.DriveApp;
+  // Trang trống trùng tên trang mặc định của file mới (lỗi thật: mọi bản đêm chỉ còn 2 trang trống, nằm ngoài thư mục),
+  // thêm một trang trùng luôn tên tạm để chắc tên tạm cũng không đụng
+  ss.insertSheet('Trang tính1'); ss.insertSheet('__tam');
+  const ten = ss.getSheets().map((sh) => sh.getName());
+  b.ctx.saoLuuTuDong();
+  let info = ok(b.call('backupInfo', {}, ad));
+  assert.equal(info.loi, null, 'không có lỗi sao lưu');
+  assert.equal(info.ds.length, 1, 'bản sao nằm trong thư mục CMMS_SaoLuu');
+  const book = b.ctx.SpreadsheetApp.openById(info.ds[0].id);
+  assert.deepEqual(book.getSheets().map((sh) => sh.getName()), ten, 'đủ mọi trang, đúng tên, không còn trang tạm');
+  // Hỏng giữa chừng: lỗi được ghi lại, file dở vào thùng rác (không sót ở thư mục gốc Drive), bản cũ còn nguyên
+  const truoc = new Set(Object.keys(D.__files));
+  ss.getSheetByName('May').copyTo = () => { throw new Error('TEST hỏng khi chép'); };
+  b.ctx.saoLuuTuDong();
+  info = ok(b.call('backupInfo', {}, ad));
+  assert.match(info.loi.loi, /TEST hỏng khi chép/);
+  assert.equal(info.ds.length, 1);
+  const moi = Object.keys(D.__files).filter((k) => !truoc.has(k)).map((k) => D.__files[k]);
+  assert.equal(moi.length, 1); assert.equal(moi[0].isTrashed(), true, 'file dở đã vào thùng rác');
+  // Hết lỗi thì đêm sau sao lưu lại bình thường và xoá dấu lỗi
+  delete ss.getSheetByName('May').copyTo;
+  b.ctx.saoLuuTuDong();
+  info = ok(b.call('backupInfo', {}, ad));
+  assert.equal(info.loi, null); assert.equal(info.ds.length, 2);
+});
+
 test('lưu trữ: chuyển lịch sử, việc đã đóng, nhật ký của một năm cũ sang file riêng; năm gần đây không chuyển được', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
   const ad = b.login('NV001', '111111');

@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.98.0';
+var PHIEN_BAN = '2.98.1';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -6280,9 +6280,23 @@ function trongThuMuc(f, thuMuc) {
 // Chép từng trang sang file mới (không dùng makeCopy để khỏi nhân bản cả mã Apps Script)
 function chepSangFileMoi(ten, cacTrang) {
   var dich = SpreadsheetApp.create(ten), dau = dich.getSheets()[0];
-  cacTrang.forEach(function (sh) { sh.copyTo(dich).setName(sh.getName()); });
-  if (cacTrang.length) dich.deleteSheet(dau);
-  DriveApp.getFileById(dich.getId()).moveTo(saoLuuFolder());
+  try {
+    if (cacTrang.length) {
+      // File mới có sẵn một trang trống tên theo ngôn ngữ tài khoản ("Trang tính1", "Sheet1"…). Nếu Sheet chính cũng có trang
+      // tên đó thì setName bên dưới báo trùng tên và cả bản sao lưu hỏng → đổi trang trống sang tên tạm không trùng trước.
+      var co = {}, tam = '__tam', n = 0;
+      cacTrang.forEach(function (sh) { co[sh.getName()] = 1; });
+      while (co[tam]) tam = '__tam' + (++n);
+      dau.setName(tam);
+    }
+    cacTrang.forEach(function (sh) { sh.copyTo(dich).setName(sh.getName()); });
+    if (cacTrang.length) dich.deleteSheet(dau);
+    DriveApp.getFileById(dich.getId()).moveTo(saoLuuFolder());
+  } catch (e) {
+    // Hỏng giữa chừng: bỏ file dở vào thùng rác, để không sót file sao lưu thiếu trang ở thư mục gốc Drive
+    try { DriveApp.getFileById(dich.getId()).setTrashed(true); } catch (e2) { /* bỏ qua, báo lỗi gốc */ }
+    throw e;
+  }
   return dich;
 }
 function saoLuu(lyDo, khongDon) {
