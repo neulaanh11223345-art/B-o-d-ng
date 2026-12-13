@@ -1,8 +1,17 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.95.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.96.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.96.0: tồn qua các lần nhập gọn lại
+
+- Kho, bấm vào một linh kiện: mục tồn theo các lần nhập file ERP giờ chỉ hiện **lần nhập gần nhất** (ngày, tên file, số tồn).
+- Nút **Lịch sử nhập 导入记录** bên cạnh (kèm số lần nhập) bấm vào mới mở cả danh sách, bấm lần nữa để thu lại.
+
+Cập nhật:
+1. Đăng lại `app-v2.96.0.html` (hoặc thư mục `docs/`). Điện thoại đang dùng app: đóng hẳn app rồi mở lại.
+2. Máy chủ: `Code.gs-v2.96.0.txt` chỉ đổi số phiên bản so với 2.95.0, dán lại hay không đều được.
 
 ## Điểm mới của v2.95.0: một nút Lọc chọn tình trạng hàng và nhiều mục
 
