@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.98.1
+# Credible Việt Nam CMMS · 设备管理 — v2.98.2
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.98.1.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.98.2.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.98.1.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.98.1.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.98.2.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.98.2.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -26,7 +26,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.98.1.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.98.2.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 > **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.98.1.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.98.2.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -63,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.98.1.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.98.2.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -101,13 +101,18 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.98.2: trang chủ chỉ còn một nút cập nhật
+
+- Trang chủ trên điện thoại bỏ nút viên thuốc **Cập nhật 更新** dưới lời chào, vì trùng với nút tròn mũi tên trên thanh trên cùng (nút này có ở mọi màn). Dòng *Cập nhật lúc …* vẫn giữ để biết số liệu mới hay cũ.
+- **Cách cập nhật**: đăng lại app (thư mục `docs/`), điện thoại tự lên bản mới. Máy chủ chỉ đổi số phiên bản, không bắt buộc dán lại Code.gs.
+
 ## Điểm mới của v2.98.1: sửa sao lưu hằng đêm
 
 - **Lỗi**: file Google Sheet mới tạo luôn có sẵn một trang trống tên theo ngôn ngữ tài khoản ("Trang tính1"). Sheet chính cũng có một trang trống trùng tên đó, nên lúc chép trang, máy chủ báo trùng tên và dừng giữa chừng. Mỗi đêm chỉ còn lại một file dở (2 trang trống) nằm ở thư mục gốc Drive thay vì `CMMS_SaoLuu`, và bản cũ không được dọn. Lỗi chỉ hiện ở màn **Sao lưu** (dòng Lỗi gần nhất).
 - **Sửa**: trước khi chép, máy chủ đổi trang trống của file mới sang một tên tạm không trùng trang nào, chép xong mới xoá. Sheet chính có trang tên gì cũng sao lưu đủ.
 - Nếu sao lưu vẫn hỏng giữa chừng vì lý do khác, file dở được bỏ vào thùng rác, không còn sót ở thư mục gốc Drive; lỗi vẫn ghi ở màn Sao lưu như cũ.
 - Kiểm thử mới chạy đúng tình huống trên: bản cũ báo lỗi trùng tên y như máy thật, bản mới sao lưu đủ trang.
-- **Cách cập nhật**: chỉ máy chủ đổi. Đã cài script **Tự cập nhật máy chủ** thì script tự cập nhật trong vòng 1 giờ, không phải làm gì. Chưa cài thì dán `Code.gs-v2.98.1.txt` như mục Nâng cấp máy chủ. App trên điện thoại không cần cập nhật.
+- **Cách cập nhật**: chỉ máy chủ đổi. Đã cài script **Tự cập nhật máy chủ** thì script tự cập nhật trong vòng 1 giờ, không phải làm gì. Chưa cài thì dán `Code.gs-v2.98.2.txt` như mục Nâng cấp máy chủ. App trên điện thoại không cần cập nhật.
 
 ## Điểm mới của v2.98.0: hết chữ "undefined", giải thích gom vào nút ?
 

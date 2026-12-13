@@ -497,8 +497,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .tcsheet .ky5 .zh{display:block;font-weight:400;font-size:.9em;margin-top:1px}
 .tcsheet .ky5 em{display:block;font-style:normal;font-weight:400;font-size:.92em;margin-top:48px}
 @media print{.tcsheet.don{padding:8px 6px}.tcsheet .ky5 em{margin-top:52px}}
-.hcapnhat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:10px 0 2px}
-.hcapnhat .btn{border-radius:999px;padding:9px 18px;min-height:42px}
+.hcapnhat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:8px 0 2px}
 .hcapnhat .sub{font-size:12.5px;color:var(--ink3)}
 .tcrow{width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit}
 .navnhom{padding:14px 12px 5px;font:700 11px/1.3 var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
@@ -2102,7 +2101,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.98.1";
+const APP_VER = "2.98.2";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -3301,8 +3300,8 @@ VIEWS.home = {
     let left = `<div class="hello card"><span class="av">${esc(initials(me.ten))}</span><div class="hm"><b>${esc(me.ten || '')}</b>${me.tenZh ? `<span class="zi" lang="zh-CN">${esc(me.tenZh)}</span>` : ''}
       <div class="sub">${t('r_' + me.vaiTro)}${me.maNV ? ` · <span class="mono">${esc(me.maNV)}</span>` : ''}</div></div>
       <div class="hd"><b>${fmtD(today)}</b><small>${WD_VI_F[w]} · ${WD_ZH_F[w]}</small></div></div>`;
-    left += `<div class="hcapnhat"><button class="btn ghost" data-act="doRefresh">${IC.refresh} ${t('capNhat')}</button>
-      <div class="sub">${esc(tp('capNhatLuc'))} ${esc(lucTxt(S.lastSync).replace(' · ', ' '))}</div></div>`;
+    // v2.98.2: bỏ nút Cập nhật ở đây (trùng nút tròn #rfBtn trên thanh trên cùng), chỉ giữ dòng giờ cập nhật
+    left += `<div class="hcapnhat"><div class="sub">${esc(tp('capNhatLuc'))} ${esc(lucTxt(S.lastSync).replace(' · ', ' '))}</div></div>`;
     // iPhone: Tổng quan ngay dưới lời chào; Việc của tôi gọn thành một ô, bấm mới mở. Quét QR đã có nút giữa thanh dưới
     const tq = `<div class="sec"><h2>${t('tongQuan')}</h2></div><div class="mtiles">${modTiles()}</div>`;
     if (!isWide()) left += tq;
