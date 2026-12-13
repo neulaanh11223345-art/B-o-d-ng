@@ -1697,18 +1697,19 @@ ok('Bản 2.32 + 2.33: máy nén khí — giờ chạy cộng dồn, mốc 3000 
 
 // 22. Bản 2.35: nút Cập nhật ở trang chủ, lọc hàng chưa có tồn an toàn, xuất Excel bảo dưỡng theo tuần / tháng / năm
 await logout(); await login('NV002', '222222');
-// Trang chủ có nút Cập nhật kèm giờ cập nhật gần nhất
+// Trang chủ ghi giờ cập nhật gần nhất; nút cập nhật là nút tròn trên thanh trên cùng
 await page.click('.tabs .tab[data-v="home"]'); await wait(700);
-assert.equal(await page.locator('.hcapnhat [data-act="doRefresh"]').count(), 1, 'trang chủ có nút Cập nhật');
+// v2.98.2: trang chủ không còn nút Cập nhật riêng (trùng nút tròn trên thanh trên cùng), chỉ còn dòng giờ cập nhật
+assert.equal(await page.locator('#main [data-act="doRefresh"]').count(), 0, 'trang chủ không còn nút Cập nhật thừa');
+assert.equal(await page.locator('header.bar #rfBtn').count(), 1, 'trang chủ vẫn có nút tròn cập nhật ở thanh trên');
 const cn22 = (await page.textContent('.hcapnhat')).replace(/\s+/g, ' ');
-assert.match(cn22, /Cập nhật\s*更新/, 'nút song ngữ');
 assert.match(cn22, /Cập nhật lúc .*\d{2}:\d{2} \d{2}\/\d{2}/, 'ghi giờ cập nhật gần nhất: ' + cn22);
 await shot('44-trang-chu-cap-nhat');
 // Bấm Cập nhật thì biểu tượng quay vòng trong lúc tải, xong thì thôi
 await page.evaluate(() => { const g = window.api; window.api = async (...a) => { await new Promise((r) => setTimeout(r, 900)); return g(...a); }; });
-await page.click('.hcapnhat [data-act="doRefresh"]'); await wait(300);
+await page.click('header.bar #rfBtn'); await wait(300);
 const quay22 = await page.evaluate(() => {
-  const el = document.querySelector('.hcapnhat [data-act="doRefresh"]');
+  const el = document.querySelector('header.bar #rfBtn');
   return { quay: el.classList.contains('dangquay'), anim: getComputedStyle(el.querySelector('svg')).animationName, khoa: !!S.dangTai };
 });
 assert.equal(quay22.quay, true, 'đang tải thì nút quay');
