@@ -821,6 +821,16 @@ table.mtab .nmc{min-width:156px;max-width:172px}
 .khobtn{min-height:50px}
 .khorow .nm .zi,.ksi .kn .zi,.lkrow .nm .zi,.sheet h3 .zi{display:block;margin:0;font-size:13px;font-weight:500}
 .khorow .sub .qc{font-size:12.5px}
+.kroww{position:relative}
+.kroww>.khorow{padding-right:62px}
+.kplus{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:40px;height:40px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--brand);font-size:22px;font-weight:600;line-height:1}
+.kplus.on{background:var(--brand-bg);border-color:var(--brand);font-size:13.5px;font-weight:700}
+.kplus.on svg{width:15px;height:15px}
+.kplus:active{background:var(--soft)}
+.dmsl{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.dmsl .fld{flex:1;margin:0}
+.dmsl .inp{font-size:22px;font-weight:700;text-align:center}
+.dmsl .chips{flex:none;margin-bottom:4px}
 .kmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .kmeta .kmtag{font-size:11.5px;color:var(--ink3);background:var(--soft);border-radius:6px;padding:1px 6px}
 .kbin{display:inline-flex;align-items:center;gap:3px;font-family:var(--f-mono);font-size:12px;color:var(--ink2)}
@@ -2092,7 +2102,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.98.3";
+const APP_VER = "2.99.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -11274,10 +11284,10 @@ function khoBinTxt(x, soLuong) {
 }
 function khoRow(x, dung) {
   const bins = khoBinTxt(x, true);
-  return `<button class="row khorow" data-act="khoItem" data-ma="${esc(x.ma)}"><div class="main"><div class="nm">${khoTenH(x)}</div>
+  return khoRowDM(x, `<button class="row khorow" data-act="khoItem" data-ma="${esc(x.ma)}"><div class="main"><div class="nm">${khoTenH(x)}</div>
     <div class="sub"><span class="code">${esc(x.ma)}</span>${x.qc ? ` <span class="qc">${esc(x.qc)}</span>` : ''}</div>
     ${bins.length || dung ? `<div class="sub kmeta">${bins.length ? `<span class="kbin">${IC.pin}${esc(bins.slice(0, 4).join(' · '))}${bins.length > 4 ? ' +' + (bins.length - 4) : ''}</span>` : ''}${dung ? `<span class="kmay">⚙ ${dung.length}</span>` : ''}</div>` : ''}</div>
-    <div class="end">${tonHtml(x)}</div></button>`;
+    <div class="end">${tonHtml(x)}</div></button>`);
 }
 function khoLanThay(ma) {
   const out = [];
@@ -14466,10 +14476,10 @@ function khoNhacRow(o) {
   if (bins.length) meta.push(`<span class="kbin">${IC.pin}${esc(bins.slice(0, 3).join(' · '))}</span>`);
   // Đang xem tất cả mục: ghi mục của từng mã cho dễ nhận
   if (KHO_NHAC_MUC) meta.push(`<span class="kmtag">${esc(khoMucTen(khoMucOf(x)))}</span>`);
-  return `<button class="row khorow" data-act="khoItem" data-ma="${esc(x.ma)}"><div class="main"><div class="nm">${khoTenH(x)}</div>
+  return khoRowDM(x, `<button class="row khorow" data-act="khoItem" data-ma="${esc(x.ma)}"><div class="main"><div class="nm">${khoTenH(x)}</div>
     <div class="sub"><span class="code">${esc(x.ma)}</span>${x.qc ? ` <span class="qc">${esc(x.qc)}</span>` : ''}</div>
     <div class="sub kmeta">${meta.join('')}</div></div>
-    <div class="end">${tonHtml(x)}</div></button>`;
+    <div class="end">${tonHtml(x)}</div></button>`);
 }
 VIEWS.khoNhac = {
   html(p) {
@@ -21819,6 +21829,65 @@ Object.assign(ACT, {
     go('datMua', { ghiSL: i });
     toast(t(moi ? 'lkDatMuaThem' : 'lkDatMuaDaCo'));
   }
+});
+// ----- Nút + ở Kho linh kiện (v2.99.0): bỏ thẳng một mã kho vào phiếu đặt mua đang soạn, gõ số lượng cần mua -----
+// Dùng chung phiếu đang soạn với màn Lập phiếu đặt mua (lưu trên máy này), không tạo phiếu thứ hai.
+Object.assign(TX, {
+  khoDMThem: ['Cho vào phiếu mua hàng', '加入请购单'], khoDMSua: ['Đã trong phiếu mua hàng', '已在请购单中'],
+  khoDMSL: ['Số lượng cần mua', '请购数量'], khoDMGoiY: ['Gợi ý {n}', '建议 {n}'],
+  khoDMNutThem: ['Cho vào phiếu', '加入请购单'], khoDMNutLuu: ['Lưu số lượng', '保存数量'], khoDMBo: ['Bỏ khỏi phiếu', '从请购单移除'],
+  khoDMMo: ['Mở phiếu đang soạn ({n})', '打开正在填写的请购单（{n}）'],
+  khoDMDaThem: ['Đã cho vào phiếu: {n} mặt hàng', '已加入请购单：共{n}项'], khoDMDaLuu: ['Đã lưu số lượng', '已保存数量'],
+  khoDMDaBo: ['Đã bỏ khỏi phiếu', '已从请购单移除'], khoDMCanSL: ['Nhập số lượng lớn hơn 0', '请输入大于0的数量'],
+  khoDMHelp: ['Phiếu đang soạn lưu trên máy này. Thêm đủ hàng rồi mở phiếu để ghi máy dùng, ghi chú và bấm Lưu phiếu, sau đó xuất Excel như trước.',
+    '正在填写的请购单保存在本机。添加完物料后打开请购单，填写使用设备、备注并保存，然后照常导出Excel。']
+});
+const khoDMDuoc = () => xemDuoc('datMua') && !srvOld('datmua');
+function khoDMDong(ma) { return dmLay().ds.find((r) => r.ma === ma) || null; }
+function khoDMNut(x) {
+  const r = khoDMDong(x.ma), sl = r && parseSo(String(r.sl)) > 0 ? soG(parseSo(String(r.sl))) : '';
+  const lb = r ? tv('khoDMSua') + (sl ? ' · ' + sl : '') : tv('khoDMThem');
+  return `<button type="button" class="kplus${r ? ' on' : ''}" data-act="khoDatMua" data-ma="${esc(x.ma)}" aria-label="${esc(lb)}" title="${esc(lb)}">${r ? `${IC.cart}${sl ? `<span class="mono">${esc(sl)}</span>` : ''}` : '+'}</button>`;
+}
+// Bọc một dòng kho: thêm nút + bên phải (dòng vẫn bấm được để mở chi tiết như cũ)
+function khoRowDM(x, row) { return khoDMDuoc() ? `<div class="kroww">${row}${khoDMNut(x)}</div>` : row; }
+function khoDMVe(ma) { const x = khoGet(ma); if (x) document.querySelectorAll('.kplus').forEach((b) => { if (b.dataset.ma === ma) b.outerHTML = khoDMNut(x); }); }
+function khoDMMo(ma) {
+  const x = khoGet(ma); if (!x) { toast(t('notFound'), true); return; }
+  const r = khoDMDong(ma), gy = dmGoiY(x), dv = dvTxt(x.dv || ''), v = dmLay();
+  const sl = r && parseSo(String(r.sl)) > 0 ? soG(parseSo(String(r.sl))) : '';
+  openSheet(`<div class="grab"></div><h3>${tv(r ? 'khoDMSua' : 'khoDMThem')}<span class="zi">${tz(r ? 'khoDMSua' : 'khoDMThem')}</span>${hoiNut('khoDMHelp')}</h3>
+    <div class="who"><b>${khoTenH(x)}</b></div>
+    <div class="sub" style="margin-top:4px"><span class="code">${esc(x.ma)}</span>${x.qc ? ` <span class="mono">${esc(x.qc)}</span>` : ''} ${tonHtml(x)}</div>
+    <div class="dmsl"><label class="fld"><span>${t('khoDMSL')}${dv ? ` <span class="mono muted">(${esc(dv)})</span>` : ''}</span>
+      <input class="inp mono" id="kdmSL" inputmode="decimal" maxlength="10" value="${esc(sl)}" placeholder="${esc(gy > 0 ? soG(gy) : '')}" autocomplete="off"></label>
+      ${gy > 0 ? `<div class="chips"><button type="button" class="chip" data-act="khoDMGoiY" data-v="${esc(soG(gy))}">${esc(tv('khoDMGoiY', { n: soG(gy) }))}</button></div>` : ''}</div>
+    ${dmNhacHtml(dmDaDat({ ma: x.ma }))}
+    <div class="err" id="kdmErr" hidden></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" data-act="khoDMLuu" data-ma="${esc(x.ma)}">${r ? IC.check : IC.plus} ${t(r ? 'khoDMNutLuu' : 'khoDMNutThem')}</button>
+      ${r ? `<button class="btn ghost" data-act="khoDMBo" data-ma="${esc(x.ma)}">${t('khoDMBo')}</button>` : ''}</div>
+    <div class="btns" style="margin-top:8px">${v.ds.length ? `<button class="btn ghost" data-act="khoDMPhieu">${IC.list} ${esc(tv('khoDMMo', { n: v.ds.length }))}<span class="zi">${esc(tz('khoDMMo', { n: v.ds.length }))}</span></button>` : ''}
+      <button class="btn ghost" data-act="closeSheet">${t('close')}</button></div>`, (bg) => {
+    const i = $('#kdmSL', bg); if (!i) return;
+    setTimeout(() => { try { i.focus(); i.select(); } catch (e) { /* */ } }, 60);
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('[data-act="khoDMLuu"]', bg); if (b) b.click(); } });
+  });
+}
+Object.assign(ACT, {
+  khoDatMua: (el) => khoDMMo(el.dataset.ma),
+  khoDMGoiY: (el) => { const i = $('#kdmSL'); if (i) { i.value = el.dataset.v; i.focus(); } },
+  khoDMLuu: (el) => {
+    const ma = el.dataset.ma, i = $('#kdmSL'), e = $('#kdmErr');
+    const n = parseSo(i ? i.value : '');
+    if (!(n > 0)) { if (e) { e.innerHTML = t('khoDMCanSL'); e.hidden = false; } if (i) i.focus(); return; }
+    const d = dmLay(), j = d.ds.findIndex((r) => r.ma === ma), moi = j < 0;
+    if (moi) d.ds.push({ ma, sl: n, gc: '' }); else d.ds[j].sl = n;
+    dmLuu(d); closeSheet(); khoDMVe(ma);
+    toast(moi ? t('khoDMDaThem', { n: d.ds.length }) : t('khoDMDaLuu'));
+    if (moi) dmNhacToast({ ma });
+  },
+  khoDMBo: (el) => { const ma = el.dataset.ma, d = dmLay(); d.ds = d.ds.filter((r) => r.ma !== ma); dmLuu(d); closeSheet(); khoDMVe(ma); toast(t('khoDMDaBo')); },
+  khoDMPhieu: () => { closeSheet(); go('datMua', {}); }
 });
 // Excel phiếu đề nghị mua hàng: logo, người lập, bộ phận, bảng hàng, chữ ký
 // Ảnh chụp một dòng hàng lúc lập phiếu: tên VI / TQ, quy cách, tồn, máy dùng… (lưu vào phiếu, in lại không đổi)
