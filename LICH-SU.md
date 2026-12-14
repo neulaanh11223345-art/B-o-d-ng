@@ -1,8 +1,16 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.97.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.98.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.98.0: hết chữ "undefined", giải thích gom vào nút ?
+
+- **Hết chữ "undefined"**: nút **Bỏ lọc** ở Kho linh kiện hiện chữ "undefinedBỏ lọc" vì thiếu biểu tượng dấu ×. Đã thêm biểu tượng này cùng ba biểu tượng khác cũng đang thiếu (mũi tên lên, mũi tên xuống, sao chép).
+- **Giải thích gom vào nút ?** khắp app: khoảng 70 đoạn giải thích đang hiện sẵn trên màn (Kho, Công việc, Sửa chữa, Thiết bị, Điện, Tăng ca, Lịch trực, Phân công, Máy nén khí, Tài liệu, Kiểm định, Quạt gió, Nhận định chuyền…) nay ẩn sau nút ?. Ô nhập có giải thích thì có nút ? nhỏ bên phải tên ô; đoạn giải thích dài của một màn thì thành dòng "? Hướng dẫn 说明". Bấm mới hiện, bấm Đóng là tắt.
+- Ở Kho linh kiện, khi lọc **Thiếu hàng, cần mua**, đoạn "Danh sách này khớp với nút đỏ…" nay nằm trong nút ? cạnh tiêu đề "Linh kiện n".
+- Vẫn để hiện sẵn: câu hỏi xác nhận trước khi xoá, cảnh báo, lỗi, số liệu và trạng thái, các câu ngắn chỉ thao tác (vd "Bấm tên tháng để xem từng ngày").
+- **Cách cập nhật**: đóng hẳn app rồi mở lại. Code.gs chỉ đổi số phiên bản, không cần dán lại.
 
 ## Điểm mới của v2.97.0: bộ lọc kho tách hai ô, tồn kho một dòng
 
