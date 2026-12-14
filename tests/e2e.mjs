@@ -4756,18 +4756,8 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
   await kq.click(); await w(700);
   assert.deepEqual(await pg.evaluate(() => [topV().v, S.f.calSt]), ['cal', 'qua']);
   await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(600);
-  // Đến hạn trong tuần: chuyển tuần sau / về tuần này; khớp với lịch (planRange)
-  const tuan = () => pg.evaluate(() => ({ rng: document.querySelector('#dkTuan .dk-wnav').innerText.replace(/\s+/g, ' '), n: document.querySelectorAll('#dkTuan .dk-wr[data-ma]').length,
-    truoc: !!document.querySelector('#dkTuan .dk-wr.truoc') }));
-  let t0 = await tuan();
-  assert.match(t0.rng, /Tuần này · 本周 07\/12 – 13\/12/); assert.ok(t0.truoc, 'tuần này báo máy quá hạn từ trước');
-  await pg.click('#dkTuan [data-act="dskTuan"][data-v="1"]'); await w(300);
-  const t1 = await tuan();
-  assert.match(t1.rng, /14\/12 – 20\/12/); assert.equal(t1.truoc, false);
-  const kv = await pg.evaluate(() => { const r = dskTuanDS(1); let n = 0; activeMay().forEach((m) => { n += planRange(m, r.d0, r.d6, TODAY()).size; }); return [r.ds.length, n]; });
-  assert.equal(kv[0], kv[1], 'số mục trong tuần = số ô trên lịch bảo dưỡng');
-  await pg.click('#dkTuan [data-act="dskTuan"][data-v="0"]'); await w(300);
-  assert.match((await tuan()).rng, /07\/12 – 13\/12/);
+  // v2.99.1: khối Bảo dưỡng trên trang chủ không còn danh sách Đến hạn trong tuần
+  assert.deepEqual(await pg.evaluate(() => [!!document.querySelector('#dkTuan'), document.querySelectorAll('#dkBd .dk-kpi').length]), [false, 4]);
   if (SHOTS) { await w(250); await pg.screenshot({ path: join(SHOTS, '82-may-tinh-trang-chu.png') }); }
   // Quản trị đổi ảnh nền: lưu qua máy chủ (riêng tư), hiện ảnh thay hình minh hoạ; bỏ ảnh thì về lại hình minh hoạ
   await pg.setInputFiles('#dkBanFile', { name: 'nha-may.png', mimeType: 'image/png', buffer: PNG65 });

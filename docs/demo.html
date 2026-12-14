@@ -1662,27 +1662,7 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
   .dk-h h3 .zi{font-weight:500;color:var(--ink3);font-size:13.5px;margin-left:6px}
   .dk-h .cnt{font-family:var(--f-mono);color:var(--ink3);font-size:13px;font-weight:600}
   .dk-h .btn{min-height:36px;padding:6px 14px;font-size:13.5px}
-  .dk-wnav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
-  .dk-nb{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer}
-  .dk-nb svg{width:16px;height:16px;stroke-width:1.8}
-  .dk-nb.nay{width:auto;padding:0 10px;font-size:12.5px;font-weight:700}
-  .dk-wl{display:flex;flex-direction:column}
-  .dk-wr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;text-align:left;cursor:pointer;width:100%}
-  .dk-wr:first-child{border-top:0}
-  .dk-wr:hover{background:var(--soft)}
-  .dk-wd{display:flex;flex-direction:column;line-height:1.2}
-  .dk-wd b{font-size:13px}
-  .dk-wd small{font-family:var(--f-mono);font-size:12px;color:var(--ink3)}
-  .dk-wm{min-width:0;line-height:1.3}
-  .dk-wm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dk-wm small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dk-wr .pill{flex-direction:row;gap:5px}
-  .dk-wr .pill .zi{display:inline;margin:0}
-  .dk-wr .p-xong{background:var(--green-bg);color:var(--green)}
-  .dk-wr.truoc{grid-template-columns:minmax(0,1fr) auto;color:var(--red);font-weight:600;font-size:13.5px}
-  .dk-wr.truoc .zi{color:var(--red)}
   .dk-wempty{color:var(--ink3);font-size:13.5px;padding:18px 4px;text-align:center}
-  .dk-wmore{border:0;background:none;color:var(--brand);font-weight:700;font-size:13px;padding:10px 4px 0;cursor:pointer;text-align:left}
   .dk-card .alerts{gap:0}
   .dk-card .alert{border:0;border-top:1px solid var(--line);border-radius:0;background:none;min-height:54px;padding:10px 4px}
   .dk-card .alert:first-child{border-top:0}
@@ -1744,9 +1724,6 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
   .dk-sxca>span small{display:block;font-size:11.5px;color:var(--ink3);font-weight:500}
   .dk-sxca .zi{color:var(--ink3);font-weight:500}
   .dk-sxca .pill{background:var(--green-bg);color:var(--green)}
-  .dk-tuan{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-  .dk-tuan h4{margin:0;font-size:15px;font-weight:800;flex:1;min-width:0}
-  .dk-wso{color:var(--acd);font-weight:800}
   .dk-viec{border-top:4px solid #E5484D}
 }
 @media (min-width:1024px) and (max-width:1599px){.dk-luc{display:none}}
@@ -2102,7 +2079,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.99.0";
+const APP_VER = "2.99.1";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2506,7 +2483,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.99.0';
+var PHIEN_BAN = '2.99.1';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -11564,7 +11541,7 @@ function dskBd(g) {
   h += dskO('dskBdNay', null, g.nay.length, '', false, 'data-act="listSt" data-st="nay"');
   h += dskO('dskBdSap', null, g.sap.length, '', false, 'data-act="listSt" data-st="sap"');
   h += dskO('dskKpiBd', { m: mo }, `${done}<small>/${plan}</small>`, t('mXongKH'), false, 'data-act="tab" data-v="cal"');
-  return dskSec('dkBd', 'bd', 'wrench', 'navBD', '', dskHang(h) + dskTuanHtml(), 'data-act="tab" data-v="cal"');
+  return dskSec('dkBd', 'bd', 'wrench', 'navBD', '', dskHang(h), 'data-act="tab" data-v="cal"');
 }
 // 4. Kho linh kiện: số mã, còn hàng, phiếu mua hàng và dòng chờ về (thiếu hàng chỉ xem trong Kho, không báo ra trang chủ)
 function dskKho() {
@@ -11603,44 +11580,6 @@ function dskDien() {
   }
   if (coNuoc) { const nu = gan('nuoc'); if (nu.v !== null) h += dskO('dskNuocM3', null, `${fmtNum(nu.v)}<small> m³</small>`, esc(tp('mNuocKy', { d: fmtDM(nu.k) })), false, 'data-act="dienLoai" data-l="nuoc"'); }
   return dskSec('dkDien', 'dien', 'bolt', 'nhomDien', '', dskHang(h), 'data-act="tab" data-v="dien"');
-}
-// Bảo dưỡng trong một tuần (thứ Hai → Chủ nhật), cùng cách tính với lịch Bảo dưỡng (planRange): đã làm / quá hạn / hôm nay / kế hoạch.
-// Tuần này còn đếm riêng số máy đã quá hạn từ các tuần trước.
-function dskTuanDS(off) {
-  const today = TODAY(), d0 = addD(today, 7 * off - ((wday(today) + 6) % 7)), d6 = addD(d0, 6), ds = [];
-  let truoc = 0;
-  activeMay().forEach((m) => {
-    if (off === 0 && m.hoatDong && m.hanKeTiep && m.hanKeTiep < d0) truoc++;
-    planRange(m, d0, d6, today).forEach((k, d) => ds.push({ d, m, k }));
-  });
-  const thu = { qua: 0, nay: 1, kh: 2, xong: 3 };
-  ds.sort((a, b) => a.d.localeCompare(b.d) || thu[a.k] - thu[b.k] || a.m.ten.localeCompare(b.m.ten));
-  return { d0, d6, ds, truoc };
-}
-// Số tuần ISO 8601 (tuần bắt đầu thứ Hai; tuần 1 chứa thứ Năm đầu tiên của năm)
-function soTuan(d) {
-  const x = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))), w = x.getUTCDay() || 7;
-  x.setUTCDate(x.getUTCDate() + 4 - w);
-  return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
-}
-function dskTuanHtml() {
-  const off = S.f.dskTuan || 0, r = dskTuanDS(off), MAX = 10, sw = soTuan(r.d0);
-  const P = { xong: ['p-xong', 'dskPXong'], qua: ['p-qua', 'dskPQua'], nay: ['p-nay', 'dskPNay'], kh: ['p-sap', 'dskPKh'] };
-  const row = (x) => { const w = wday(x.d), p = P[x.k];
-    return `<button class="dk-wr" data-act="may" data-ma="${esc(x.m.ma)}"><span class="dk-wd"><b>${WD_VI[w]} · ${WD_ZH[w]}</b><small>${fmtDM(x.d)}</small></span>
-      <span class="dk-wm"><b>${esc(x.m.ten)}</b><small>${esc(mh(x.m.ma))}${x.m.nhom ? ' · ' + esc(x.m.nhom) : ''}${x.m.viTri ? ' · ' + esc(x.m.viTri) : ''}</small></span>
-      <span class="pill ${p[0]}">${esc(tv(p[1]))}<span class="zi">${esc(tz(p[1]))}</span></span></button>`; };
-  let b = r.truoc ? `<button class="dk-wr truoc" data-act="listSt" data-st="qua"><span>${esc(tv('dskTuanTruoc', { n: r.truoc }))} <span class="zi">${esc(tz('dskTuanTruoc', { n: r.truoc }))}</span></span>${IC.chev}</button>` : '';
-  b += r.ds.slice(0, MAX).map(row).join('');
-  if (!r.ds.length && !r.truoc) b = `<div class="dk-wempty">${t('dskTuanTrong')}</div>`;
-  const them = r.ds.length > MAX ? `<button class="dk-wmore" data-act="tab" data-v="cal">${t('dskThem', { n: r.ds.length - MAX })} ›</button>` : '';
-  return `<div class="dk-tuan" id="dkTuan"><div class="dk-h"><h4>${t('dskTuanDen')}</h4><div class="dk-wnav">
-    <button class="dk-nb" data-act="dskTuan" data-v="-1" aria-label="‹">${IC.left}</button>
-    <b class="dk-wso">${esc(tv('dskTuanSo', { n: sw }))} · <span lang="zh-CN">${esc(tz('dskTuanSo', { n: sw }))}</span></b>
-    ${off ? `<button class="dk-nb nay" data-act="dskTuan" data-v="0">${esc(tp('dskTuanNay'))}</button>` : `<span>${esc(tp('dskTuanNay'))}</span>`}
-    <span>${fmtDM(r.d0)} – ${fmtDM(r.d6)}</span>
-    <button class="dk-nb" data-act="dskTuan" data-v="1" aria-label="›">${IC.chev}</button></div></div>
-    <div class="dk-wl">${b}</div>${them}</div>`;
 }
 // Màu từng mục (lối tắt, thanh bên): cùng màu với khối trên trang chủ
 const DSK_MAU = { sx: 'sx', sp: 'sx', mnk: 'sx', nhanDinh: 'sx', list: 'tb', kd: 'tb', tlTb: 'tb', tt: 'tb', cal: 'bd', ngt: 'bd', kho: 'kho', cv: 'cv', dien: 'dien', tc: 'ns', truc: 'ns', me: 'ht' };
@@ -14414,7 +14353,6 @@ const ACT = {
   khoLoc: (el) => { S.f.khoF = el.dataset.v; S.f.khoQ = ''; S.f.khoTab = 'ton'; tab('kho'); },
   khoMo: (el) => { S.f.khoTab = (el && el.dataset.v) || 'ton'; tab('kho'); },
   // Trang chủ máy tính: chuyển tuần ở khung "Bảo dưỡng đến hạn trong tuần"; bỏ ảnh nền
-  dskTuan: (el) => { const v = +el.dataset.v; S.f.dskTuan = v ? Math.max(-26, Math.min(26, (S.f.dskTuan || 0) + v)) : 0; const b = $('#dkTuan'); if (b) b.outerHTML = dskTuanHtml(); },
   dskBanXoa: async () => {
     if (!confirm(tp('dskAnhXoa'))) return;
     try { await api('saveBanner', { xoa: 1 }); S.base.banner = ''; render(); } catch (x) { toast(errMsg(x), true); }
