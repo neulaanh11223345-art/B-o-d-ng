@@ -4729,7 +4729,7 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
     tat: [...document.querySelectorAll('.dk-tile')].map((x) => x.dataset.v || x.dataset.act), side2: sideDSDk().map((x) => x[0]),
     secs: [...document.querySelectorAll('.dk-home .dk-sec')].map((x) => x.id), nhom: [...document.querySelectorAll('.side .navnhom')].map((x) => x.textContent.trim()),
     sideV: [...document.querySelectorAll('.side .nav')].map((x) => x.dataset.v), sxCa: (document.querySelector('#sxTile') || {}).innerText || '',
-    lns: document.querySelectorAll('#dkSxChuyen .dk-ln').length, chApp: khChApp().length, lnOn: document.querySelectorAll('#dkSxChuyen .dk-ln.on').length,
+    lns: document.querySelectorAll('#dkSx .dk-ln, #dkSxChuyen').length, kpiSx: document.querySelectorAll('#dkSx .dk-kpi').length,
     alerts: document.querySelectorAll('#homeAlerts .alert').length, mtiles: document.querySelectorAll('.mtiles').length }));
   assert.equal(g.side, 'rgb(255, 255, 255)', 'thanh bên nền trắng');
   assert.notEqual(g.on, 'rgb(255, 255, 255)', 'mục đang chọn có nền xanh nhạt');
@@ -4746,7 +4746,7 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
   const vi = (v) => g.sideV.indexOf(v);
   assert.ok(vi('sx') < vi('list') && vi('list') < vi('kho') && vi('kho') < vi('cv'), 'thanh bên: Sản xuất, Thiết bị, Kho linh kiện, Công việc');
   assert.match(g.sxCa.replace(/\s+/g, ' '), /\d+\/\d+ chạy/, 'khối Sản xuất: số chuyền chạy trên tổng');
-  assert.equal(g.lns, g.chApp, 'khối Sản xuất: đủ các chuyền'); assert.ok(g.lnOn > 0, 'có chuyền đang chạy');
+  assert.equal(g.lns, 0, 'khối Sản xuất: không liệt kê từng chuyền (v2.98.3)'); assert.ok(g.kpiSx >= 2, 'khối Sản xuất: có các ô số');
   await pg.click('#sxTile'); await w(500);
   assert.equal(await pg.evaluate(() => topV().v), 'sx', 'bấm khối Sản xuất mở màn Sản xuất');
   await pg.evaluate(() => { while (S.stack.length > 1) back(); tab('home'); }); await w(500);
