@@ -1734,15 +1734,6 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
   .dk-sxca>span small{display:block;font-size:11.5px;color:var(--ink3);font-weight:500}
   .dk-sxca .zi{color:var(--ink3);font-weight:500}
   .dk-sxca .pill{background:var(--green-bg);color:var(--green)}
-  .dk-lns{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:14px}
-  .dk-ln{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 11px;text-align:left;cursor:pointer;min-width:0}
-  .dk-ln i{width:10px;height:10px;border-radius:50%;background:#B8C2D1;grid-row:span 2}
-  .dk-ln b{font-size:13.5px;color:var(--ink3)}
-  .dk-ln small{grid-column:2;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dk-ln.on{background:#F1FBF4;border-color:#BFE8CC}
-  .dk-ln.on i{background:#16A34A;box-shadow:0 0 0 3px #D7F5E0}
-  .dk-ln.on b{color:var(--ink)} .dk-ln.on small{color:var(--ink2)}
-  .dk-ln:hover{border-color:var(--ac)}
   .dk-tuan{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
   .dk-tuan h4{margin:0;font-size:15px;font-weight:800;flex:1;min-width:0}
   .dk-wso{color:var(--acd);font-weight:800}
@@ -2101,7 +2092,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.98.2";
+const APP_VER = "2.98.3";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2505,7 +2496,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.98.2';
+var PHIEN_BAN = '2.98.3';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -11537,11 +11528,7 @@ function dskSx() {
   h += dskO('dskSxKH', null, `${co}<small>/${ba.length}</small>`, thieu ? `<span class="warnx">${esc(tv('dskSxKHThieu', { c: khNhanVi(thieu) }))} <span class="zi" lang="zh-CN">${esc(tz('dskSxKHThieu', { c: khNhanZh(thieu) }))}</span></span>` : t('dskSxKHDu', { n: ba.length }), false,
     khSua() ? 'data-act="go" data-v="khNhap"' : 'data-act="go" data-v="sxCa"');
   let body = dskHang(h);
-  if (tt) {
-    const ln = (c, chay) => { const x = xsp ? khDauCa(o.kh.theo, khLine(c.ma)) : null;
-      return `<button class="dk-ln${chay ? ' on' : ''}" data-act="chuyen" data-ma="${esc(c.ma)}"><i></i><b class="mono">${esc(mh(c.ma))}</b><small>${x ? esc(x.ten) : esc(tv(chay ? 'khDangChay' : 'khSoDung'))}</small></button>`; };
-    body += `<div class="dk-lns" id="dkSxChuyen">${tt.chay.map((c) => ln(c, true)).join('')}${tt.dung.map((c) => ln(c, false)).join('')}</div>`;
-  } else body += `<div class="dk-wempty">${t('dskSxChuaKH')}</div>`;
+  if (!tt) body += `<div class="dk-wempty">${t('dskSxChuaKH')}</div>`;
   return dskSec('dkSx', 'sx', 'cal', 't_sx', ca, body, 'data-act="go" data-v="sx"');
 }
 // 2. Thiết bị: số máy theo dõi, sửa chữa đang mở, nhận định chuyền, kiểm định quá hạn
