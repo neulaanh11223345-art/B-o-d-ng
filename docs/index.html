@@ -2079,7 +2079,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.99.1";
+const APP_VER = "2.100.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -10427,6 +10427,7 @@ Object.assign(TX, {
     '库存比上次增加但不在任何请购单中：可能是他人采购、退库或盘点调整。'],
   khoTangN: ['{n} mã tăng tồn', '{n}个编码库存增加'], khoVeN: ['về {n}', '到货{n}'],
   khoChoMaHelp: ['Linh kiện nhập không mã: xuất bảng, tạo mã trên ERP rồi nạp lại', '无编号零件：导出表格，在ERP建编号后导回'],
+  khoChoMaN: ['Linh kiện chờ xác nhận mã ({n})', '待确认编号零件（{n}）'],
   khoDaLuuVe: [' · {n} hàng đặt đã về', ' · 请购物料到货{n}项'],
   khoLapPhieu: ['Lập phiếu đề nghị mua hàng', '填写请购单'],
   dmCoMa: ['Hàng có mã', '有编号物料'], dmChuaMa: ['Hàng chưa có mã', '无编号物料'],
@@ -10484,6 +10485,8 @@ function khoTabTonHtml() {
     <button class="lnkbtn" style="min-height:0;padding:4px 0 0;display:flex" data-act="khoTab" data-v="nhap">${IC.dl} ${t('khoTabNhap')}</button></div>`;
   const nhac = k.ds.length ? khoNhacDS() : { n: 0 };
   if (nhac.n) o += `<button class="btn r wide" style="margin-top:10px" data-act="khoNhac">${IC.warn} ${t('khoNhacN', { n: nhac.n })}</button>`;
+  const choMa = can('may') && S.V && k.ds.length ? cmDS().length : 0;
+  if (choMa) o += `<button class="btn ghost wide kchoma" style="margin-top:8px" data-act="cmMo">${IC.list} ${esc(tv('khoChoMaN', { n: choMa }))}<span class="zi">${esc(tz('khoChoMaN', { n: choMa }))}</span></button>`;
   // Hai mức báo gói trong một ô, bấm mới mở cho gọn
   if (can('may') && !srvOld('khonhac') && k.ds.length) o += `<details class="kdet kset" style="margin-top:12px"${S.f.khoCfgMo ? ' open' : ''} id="khoCfg">
     <summary>${t('khoMucDat')} <span class="cnt mono">${esc(soG(khoPhanTramN()))}% · ${esc(soG(khoGanHetN()))}</span></summary>
@@ -10636,7 +10639,9 @@ function khoBody() {
   // Chưa tìm, chưa lọc, chưa chọn mục: xem tổng quan theo mục phân loại
   if (!norm(f.khoQ) && !f.khoF && !f.khoLoai) return khoMucTongHtml();
   const dung = khoDungMap(), locMuc = khoLocMuc(f.khoLoai), filt0 = khoLocTT(f.khoF), mucDs = khoMucDs(f.khoLoai);
-  const filt = filt0 && locMuc ? (x) => filt0(x) && locMuc(x) : filt0 || locMuc;
+  const filt1 = filt0 && locMuc ? (x) => filt0(x) && locMuc(x) : filt0 || locMuc;
+  // Hàng chờ tạo mã không hiện trong danh sách kho, trừ khi lọc đúng "Thêm trong app"
+  const filt = f.khoF === 'app' ? filt1 : filt1 ? (x) => !khoChoMa(x) && filt1(x) : (x) => !khoChoMa(x);
   let list = khoFind(f.khoQ, filt);
   // Chưa đặt tồn an toàn: hàng đang lắp trên máy lên trước, rồi hàng còn tồn — đó là những thứ cần đặt ngưỡng trước
   if (f.khoF === 'chuaAT') {
@@ -10960,8 +10965,10 @@ function khoLocMucHtml() {
   return o;
 }
 // Tổng quan: mỗi nhóm một thẻ, trong đó từng mục nhỏ (số mã, số hết hàng, số thiếu tồn an toàn)
+// Linh kiện thêm trong app (mã tạm APP-…, thường từ sửa chữa) chưa gán mã ERP: để riêng ở mục Chờ tạo mã, không lẫn vào danh sách kho (v2.100.0)
+const khoChoMa = (x) => x.ng === 'APP' && !x.gop && !x.an;
 function khoMucTongHtml() {
-  const vis = S.kho.ds.filter((x) => !x.an && !x.gop), dem = {}, mua = khoCanMuaMap();
+  const vis = S.kho.ds.filter((x) => !x.an && !x.gop && !khoChoMa(x)), dem = {}, mua = khoCanMuaMap();
   // Số "cần mua" của mỗi mục tính đúng như nút đỏ "… linh kiện cần mua" (v2.95; trước đó hai ô hết / thiếu tính khác nhau)
   vis.forEach((x) => {
     const id = khoMucOf(x), d = dem[id] = dem[id] || { n: 0, mua: 0 };
@@ -21543,9 +21550,17 @@ function dmCanMuaDS() {
   const d = khoNhacDS();
   return [].concat(d.vuaHet, d.dangHet, d.thieu, d.ganHet);
 }
+// Máy đã nhập cùng linh kiện (ghi chú "Thêm từ máy · 从设备添加 VKY01 · …"): làm máy mặc định trên phiếu mua
+// khi linh kiện chưa gắn máy nào, để khỏi chọn lại (v2.100.0)
+function khoMayNhap(x) {
+  if (!x || !S.V) return '';
+  const m = String(x.gc || '').match(/(?:从设备添加|Thêm từ máy)\s+([^\s·]+)/), ma = m ? m[1] : '';
+  return ma && (S.V.byMa[ma] || S.V.chByMa[ma]) ? ma : '';
+}
+const dmMayMacDinh = (x) => (x && !(khoDaDungMap()[x.ma] || []).length ? khoMayNhap(x) : '');
 function dmThemMa(v, ma, sl) {
   const x = khoGet(ma); if (!x || v.ds.some((r) => r.ma === ma)) return false;
-  v.ds.push({ ma, sl: sl || dmGoiY(x) || 1, gc: '' });
+  v.ds.push({ ma, sl: sl || dmGoiY(x) || 1, gc: '', may: dmMayMacDinh(x) });
   return true;
 }
 // Mặt hàng đã có trong phiếu đã lập nào gần nhất: so theo mã kho; hàng chưa có mã so theo tên + quy cách
@@ -21575,7 +21590,7 @@ function dmDongHtml(r, i) {
       <label class="mini"><span>${tv('dmSL')}<span class="zi">${tz('dmSL')}</span></span><input class="inp mono${dmSLTrong(r) ? ' canghi' : ''}" inputmode="decimal" data-dmsl="${i}" value="${esc(r.sl)}" placeholder="${esc(tv('dmGhiSLPh'))}"></label>
       <label class="mini"><span>${tv('dmGhiChu')}<span class="zi">${tz('dmGhiChu')}</span></span><input class="inp" maxlength="120" data-dmgc="${i}" value="${esc(r.gc || '')}"></label></div>
     ${x ? '' : `<label class="mini" style="margin-top:6px"><span>${tv('dmNgoaiTenZh')}${r.tuDich ? ` <span class="tag">${esc(tv('dmTuDich'))}</span>` : ''}<span class="zi">${tz('dmNgoaiTenZh')}</span></span><input class="inp" maxlength="120" lang="zh-CN" data-dmzh="${i}" value="${esc(r.tenZh || '')}"></label>`}
-    <div class="mini" style="margin-top:6px"><span>${tv('dmMay')}<span class="zi">${tz('dmMay')}</span></span>${tbChon('dmMay' + i, r.may || '', 'dmKhongMay', false)}</div>
+    <div class="mini" style="margin-top:6px"><span>${tv('dmMay')}<span class="zi">${tz('dmMay')}</span></span>${tbChon('dmMay' + i, r.may || (r.mayTay ? '' : dmMayMacDinh(x)), 'dmKhongMay', false)}</div>
     ${dmNhacHtml(dmDaDat(r))}</div>`;
 }
 // Danh sách hàng để chọn theo bộ lọc đang bật (cần mua / hết hàng / tìm tất cả) và chữ đang gõ
@@ -21675,7 +21690,7 @@ VIEWS.datMua = {
     }
     $$('[data-dmgc]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmgc]; if (r) { r.gc = el.value; dmLuu(d); } }));
     $$('[data-dmzh]').forEach((el) => el.addEventListener('input', () => { const d = v(), r = d.ds[+el.dataset.dmzh]; if (r) { r.tenZh = el.value.trim(); r.tuDich = false; dmLuu(d); } }));
-    v().ds.forEach((r, i) => { const el = $('#dmMay' + i); if (el) el.addEventListener('change', () => { const d = v(); if (d.ds[i]) { d.ds[i].may = el.value; dmLuu(d); } }); });
+    v().ds.forEach((r, i) => { const el = $('#dmMay' + i); if (el) el.addEventListener('change', () => { const d = v(); if (d.ds[i]) { d.ds[i].may = el.value; d.ds[i].mayTay = 1; dmLuu(d); } }); });
     const bp = $('#dmBP'); if (bp) bp.addEventListener('input', () => { const d = v(); d.boPhan = bp.value; dmLuu(d); });
     const tim = $('#dmTim'); if (tim) tim.addEventListener('input', () => { p.q = tim.value; $('#dmDs').innerHTML = dmChonHtml(p, v()); dmChonGan(p); });
     dmChonGan(p);
@@ -21777,7 +21792,7 @@ Object.assign(TX, {
   khoDMMo: ['Mở phiếu đang soạn ({n})', '打开正在填写的请购单（{n}）'],
   khoDMDaThem: ['Đã cho vào phiếu: {n} mặt hàng', '已加入请购单：共{n}项'], khoDMDaLuu: ['Đã lưu số lượng', '已保存数量'],
   khoDMDaBo: ['Đã bỏ khỏi phiếu', '已从请购单移除'], khoDMCanSL: ['Nhập số lượng lớn hơn 0', '请输入大于0的数量'],
-  khoDMHelp: ['Phiếu đang soạn lưu trên máy này. Thêm đủ hàng rồi mở phiếu để ghi máy dùng, ghi chú và bấm Lưu phiếu, sau đó xuất Excel như trước.',
+  khoDMMay: ['Dùng cho máy: {m} (máy đã nhập linh kiện này)', '使用设备：{m}（录入此零件的设备）'], khoDMHelp: ['Phiếu đang soạn lưu trên máy này. Thêm đủ hàng rồi mở phiếu để ghi máy dùng, ghi chú và bấm Lưu phiếu, sau đó xuất Excel như trước.',
     '正在填写的请购单保存在本机。添加完物料后打开请购单，填写使用设备、备注并保存，然后照常导出Excel。']
 });
 const khoDMDuoc = () => xemDuoc('datMua') && !srvOld('datmua');
@@ -21800,6 +21815,7 @@ function khoDMMo(ma) {
     <div class="dmsl"><label class="fld"><span>${t('khoDMSL')}${dv ? ` <span class="mono muted">(${esc(dv)})</span>` : ''}</span>
       <input class="inp mono" id="kdmSL" inputmode="decimal" maxlength="10" value="${esc(sl)}" placeholder="${esc(gy > 0 ? soG(gy) : '')}" autocomplete="off"></label>
       ${gy > 0 ? `<div class="chips"><button type="button" class="chip" data-act="khoDMGoiY" data-v="${esc(soG(gy))}">${esc(tv('khoDMGoiY', { n: soG(gy) }))}</button></div>` : ''}</div>
+    ${!r && dmMayMacDinh(x) ? `<div class="sub muted" style="margin-top:6px">${esc(tv('khoDMMay', { m: tbNhanChon(dmMayMacDinh(x)) }))}<span class="zi">${esc(tz('khoDMMay', { m: dmMayMacDinh(x) }))}</span></div>` : ''}
     ${dmNhacHtml(dmDaDat({ ma: x.ma }))}
     <div class="err" id="kdmErr" hidden></div>
     <div class="btns" style="margin-top:14px"><button class="btn" data-act="khoDMLuu" data-ma="${esc(x.ma)}">${r ? IC.check : IC.plus} ${t(r ? 'khoDMNutLuu' : 'khoDMNutThem')}</button>
@@ -21819,7 +21835,7 @@ Object.assign(ACT, {
     const n = parseSo(i ? i.value : '');
     if (!(n > 0)) { if (e) { e.innerHTML = t('khoDMCanSL'); e.hidden = false; } if (i) i.focus(); return; }
     const d = dmLay(), j = d.ds.findIndex((r) => r.ma === ma), moi = j < 0;
-    if (moi) d.ds.push({ ma, sl: n, gc: '' }); else d.ds[j].sl = n;
+    if (moi) d.ds.push({ ma, sl: n, gc: '', may: dmMayMacDinh(khoGet(ma)) }); else d.ds[j].sl = n;
     dmLuu(d); closeSheet(); khoDMVe(ma);
     toast(moi ? t('khoDMDaThem', { n: d.ds.length }) : t('khoDMDaLuu'));
     if (moi) dmNhacToast({ ma });
@@ -21832,12 +21848,12 @@ Object.assign(ACT, {
 function dmChup(r, dung) {
   if (r.chup) return r;
   const x = r.ma ? khoGet(r.ma) : null, kt0 = x ? khoTen(x) : null, tt = x ? { vi: kt0.vi || kt0.zh, zh: kt0.vi ? kt0.zh : '' } : { vi: r.ten, zh: r.tenZh || '' };
-  const chon = r.may && (S.V.byMa[r.may] || S.V.chByMa[r.may]);
-  const mayTen = chon ? mh(r.may) + ' ' + (chon.ten || '') : x ? ((dung || khoDaDungMap())[x.ma] || []).map((u) => mh(u.m.ma) + ' ' + u.m.ten).slice(0, 4).join('\n') : '';
+  const may = r.may || (r.mayTay ? '' : dmMayMacDinh(x)), chon = may && (S.V.byMa[may] || S.V.chByMa[may]);
+  const mayTen = chon ? mh(may) + ' ' + (chon.ten || '') : x ? ((dung || khoDaDungMap())[x.ma] || []).map((u) => mh(u.m.ma) + ' ' + u.m.ten).slice(0, 4).join('\n') : '';
   const n = x ? tonOf(x) : null;
   return { chup: 1, ma: x ? x.ma : '', erp: !!(x && lsLaERP(x)), ten: tt.vi || '', tenZh: tt.zh || '', qc: x ? x.qc || '' : r.qc || '',
     dv: x ? dvTxt(x.dv || '') : r.dv || '', ton: n === null ? '' : n, tonMin: x && x.tonMin !== undefined && x.tonMin !== '' ? x.tonMin : '',
-    sl: parseSo(String(r.sl)), may: r.may || '', mayTen, gc: r.gc || '' };
+    sl: parseSo(String(r.sl)), may: may || '', mayTen, gc: r.gc || '' };
 }
 // Excel phiếu đề nghị mua hàng: logo, số phiếu, người lập, bộ phận, bảng hàng, chữ ký.
 // d: bản nháp { ds, boPhan } hoặc phiếu đã lưu { soPhieu, ngay, nguoiTao, boPhan, ds (ảnh chụp) }
@@ -22692,12 +22708,13 @@ Object.assign(TX, {
   lktVuaThem: ['Vừa thêm', '刚添加'], lktChoMa: ['chờ tạo mã', '待建编号'], lktChonLai: ['Chọn lại', '重新选择'],
   lktCanMang: ['Cần có mạng để tìm trong kho và lưu.', '需要网络才能查找库存并保存。'],
   srvMissLKThem: ['Máy chủ chưa nhận nhập linh kiện từ chuyền. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不支持从产线录入零件。请更新 Code.gs 并重新部署。'],
-  t_lkChoMa: ['Linh kiện chờ tạo mã', '待建编号零件'], cmMo: ['Chờ tạo mã ({n})', '待建编号（{n}）'],
+  t_lkChoMa: ['Linh kiện chờ tạo mã', '待建编号零件'], cmNguon: ['Nguồn', '来源'],
+  cmThieuQc: ['Chưa có quy cách', '缺少规格'], cmThieuDv: ['Chưa có đơn vị', '缺少单位'], cmThieuQcDv: ['Chưa có quy cách, đơn vị', '缺少规格、单位'], cmSuaTT: ['Sửa tên, quy cách', '修改名称、规格'], cmMo: ['Chờ tạo mã ({n})', '待建编号（{n}）'],
   cmHelp: ['Linh kiện nhân viên nhập không mã (mã tạm APP-…). Xuất Excel → tạo mã trong ERP → điền cột "Mã ERP mới" → Nhập lại file. Hoặc gõ mã ngay ở từng dòng rồi bấm Gán. Mọi máy, mọi chuyền đang dùng mã tạm sẽ đổi sang mã ERP.',
     '员工无编号录入的零件（临时编号 APP-…）。导出Excel → 在ERP中建编号 → 填写“新ERP编号”列 → 重新导入。也可在每行直接输入编号并点“分配”。所有使用该临时编号的设备和产线将改为ERP编号。'],
   cmXuat: ['Xuất Excel để tạo mã', '导出Excel以建编号'], cmNhap: ['Nhập file đã điền mã', '导入已填编号的文件'],
   cmTrong: ['Không còn linh kiện nào chờ tạo mã', '没有待建编号的零件'], cmDungO: ['Dùng ở', '使用位置'], cmTong: ['Tổng lắp', '合计装机'],
-  cmNguoi: ['Người nhập', '录入人'], cmMaERP: ['Mã ERP', 'ERP编号'], cmGan: ['Gán', '分配'], cmGoiY: ['Gần giống trong kho', '库存中相似'],
+  cmNguoi: ['Người nhập', '录入人'], cmNgayNhap: ['Ngày nhập', '录入日期'], cmMaERP: ['Mã ERP', 'ERP编号'], cmGan: ['Gán', '分配'], cmGoiY: ['Gần giống trong kho', '库存中相似'],
   cmTrungQC: ['Trùng quy cách', '规格相同'], cmGanQC: ['Quy cách gần giống', '规格相近'], cmChiTen: ['chỉ giống tên', '仅名称相似'],
   cmDaGan: ['Đã gán mã ERP cho {n} linh kiện', '已为{n}个零件分配ERP编号'], cmFileTrong: ['File không có dòng nào điền "Mã ERP mới"', '文件中没有填写“新ERP编号”的行'],
   cmFileCot: ['Không thấy cột "Mã tạm" và "Mã ERP mới" — dùng đúng file xuất từ màn này', '找不到“临时编号”和“新ERP编号”列——请使用本页面导出的文件'],
@@ -22817,6 +22834,11 @@ function cmDS() {
   };
   (S.V.ch || []).forEach((c) => lkOf(c).forEach((k) => them(k, mh(c.ma) + ' · ' + tv('lkThanCh'))));
   (S.V.may || []).filter((m) => m.hoatDong).forEach((m) => lkOf(m).forEach((k) => them(k, (m.chuyen ? mh(m.chuyen) + ' · ' : '') + mh(m.ma) + ' ' + m.ten)));
+  // Mã tạm trong kho mà không máy nào đang lắp (vd thêm lúc ghi sửa chữa): vẫn phải xác nhận mã (v2.100.0)
+  S.kho.ds.forEach((x) => {
+    if (!khoChoMa(x) || by[x.ma]) return;
+    by[x.ma] = { ma: x.ma, ten: x.ten || '', qc: x.qc || '', dv: x.dv || '', nhom: '', sl: 0, noi: x.gc ? [x.gc] : [], nt: new Set(), lt: String(x.cn || '').slice(0, 10), kho: 1 };
+  });
   return Object.values(by).sort((a, b) => String(b.lt).localeCompare(String(a.lt)) || a.ten.localeCompare(b.ten));
 }
 // Gợi ý mã ERP cho một linh kiện chờ tạo mã: quy cách là chính — trùng quy cách lên đầu, rồi quy cách gần giống,
@@ -22854,8 +22876,9 @@ VIEWS.lkChoMa = {
     o += `<div class="list" style="margin-top:12px">${ds.map((g, i) => {
       return `<div class="row" style="display:block"><div class="nm" style="font-weight:700">${lkTenH(g.ten)}${g.qc ? ` <span class="mono qc">${esc(g.qc)}</span>` : ''}</div>
         <div class="sub">${g.ma ? `<span class="code">${esc(g.ma)}</span> · ` : `<span class="tag">${esc(tv('cmChuaMa'))}</span> · `}${[g.sl ? esc(tv('cmTong')) + ' <b>' + esc(soG(g.sl)) + '</b>' + (g.dv ? ' ' + esc(dvTxt(g.dv)) : '') : '', esc(g.nhom || '')].filter(Boolean).join(' · ')}</div>
-        <div class="sub">${esc(tv('cmDungO'))}: ${esc(g.noi.slice(0, 3).join(' · '))}${g.noi.length > 3 ? ` <b>+${g.noi.length - 3}</b>` : ''}</div>
-        ${g.nt.size || g.lt ? `<div class="sub muted">${esc(tv('cmNguoi'))}: ${esc([...g.nt].join(', '))}${g.lt ? ' · ' + esc(fmtD(g.lt)) : ''}</div>` : ''}
+        ${g.noi.length ? `<div class="sub">${esc(tv(g.kho ? 'cmNguon' : 'cmDungO'))}: ${esc(g.noi.slice(0, 3).join(' · '))}${g.noi.length > 3 ? ` <b>+${g.noi.length - 3}</b>` : ''}</div>` : ''}
+        ${!g.qc || !g.dv ? `<div class="sub"><span class="ktag het">${esc(tv(!g.qc && !g.dv ? 'cmThieuQcDv' : !g.qc ? 'cmThieuQc' : 'cmThieuDv'))}</span>${g.ma && khoGet(g.ma) && can('may') ? ` <button type="button" class="lnkbtn" style="min-height:0;padding:0 4px;display:inline" data-act="khoItem" data-ma="${esc(g.ma)}">${IC.edit} ${esc(tv('cmSuaTT'))}</button>` : ''}</div>` : ''}
+        ${g.nt.size ? `<div class="sub muted">${esc(tv('cmNguoi'))}: ${esc([...g.nt].join(', '))}${g.lt ? ' · ' + esc(fmtD(g.lt)) : ''}</div>` : g.lt ? `<div class="sub muted">${esc(tv('cmNgayNhap'))}: ${esc(fmtD(g.lt))}</div>` : ''}
         ${g.ma ? `<div style="display:flex;gap:8px;margin-top:8px"><input class="inp mono" data-cm="${i}" placeholder="${esc(tp('cmMaERP'))}" value="${esc(p.ma[g.ma] || '')}" style="flex:1">
           <button class="btn sm" data-act="cmGan" data-i="${i}">${t('cmGan')}</button></div>
           ${cmGoiYHtml(g, i)}` : ''}</div>`;

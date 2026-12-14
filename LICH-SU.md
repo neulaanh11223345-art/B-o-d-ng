@@ -1,8 +1,26 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.98.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.98.3, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.98.3: khối Sản xuất trên trang chủ gọn lại
+
+- **Trang chủ máy tính, khối Sản xuất**: bỏ danh sách từng chuyền (VKY01 … VKY23). Khối chỉ còn tiêu đề với ca đang chạy, bốn ô số (chuyền chạy, đổi mã, khí nén cần mở, ca có kế hoạch) và nút **Mở**. Xem từng chuyền: bấm ô **Chuyền chạy** hoặc **Mở**.
+- **Cách cập nhật**: đăng lại app (thư mục `docs/`), trên máy tính bấm Ctrl+F5. Máy chủ chỉ đổi số phiên bản, không bắt buộc dán lại Code.gs.
+
+## Điểm mới của v2.98.2: trang chủ chỉ còn một nút cập nhật
+
+- Trang chủ trên điện thoại bỏ nút viên thuốc **Cập nhật 更新** dưới lời chào, vì trùng với nút tròn mũi tên trên thanh trên cùng (nút này có ở mọi màn). Dòng *Cập nhật lúc …* vẫn giữ để biết số liệu mới hay cũ.
+- **Cách cập nhật**: đăng lại app (thư mục `docs/`), điện thoại tự lên bản mới. Máy chủ chỉ đổi số phiên bản, không bắt buộc dán lại Code.gs.
+
+## Điểm mới của v2.98.1: sửa sao lưu hằng đêm
+
+- **Lỗi**: file Google Sheet mới tạo luôn có sẵn một trang trống tên theo ngôn ngữ tài khoản ("Trang tính1"). Sheet chính cũng có một trang trống trùng tên đó, nên lúc chép trang, máy chủ báo trùng tên và dừng giữa chừng. Mỗi đêm chỉ còn lại một file dở (2 trang trống) nằm ở thư mục gốc Drive thay vì `CMMS_SaoLuu`, và bản cũ không được dọn. Lỗi chỉ hiện ở màn **Sao lưu** (dòng Lỗi gần nhất).
+- **Sửa**: trước khi chép, máy chủ đổi trang trống của file mới sang một tên tạm không trùng trang nào, chép xong mới xoá. Sheet chính có trang tên gì cũng sao lưu đủ.
+- Nếu sao lưu vẫn hỏng giữa chừng vì lý do khác, file dở được bỏ vào thùng rác, không còn sót ở thư mục gốc Drive; lỗi vẫn ghi ở màn Sao lưu như cũ.
+- Kiểm thử mới chạy đúng tình huống trên: bản cũ báo lỗi trùng tên y như máy thật, bản mới sao lưu đủ trang.
+- **Cách cập nhật**: chỉ máy chủ đổi. Đã cài script **Tự cập nhật máy chủ** thì script tự cập nhật trong vòng 1 giờ, không phải làm gì. Chưa cài thì dán `Code.gs-v2.98.2.txt` như mục Nâng cấp máy chủ. App trên điện thoại không cần cập nhật.
 
 ## Điểm mới của v2.98.0: hết chữ "undefined", giải thích gom vào nút ?
 
