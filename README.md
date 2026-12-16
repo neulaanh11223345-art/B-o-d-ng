@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.100.0
+# Credible Việt Nam CMMS · 设备管理 — v2.101.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,22 +11,22 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.100.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.101.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.100.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.100.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.101.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.101.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
 | `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0 … v2.88.1, v2.89.0, v2.90.0 … v2.99.1), giữ lại để đối chiếu hoặc quay lại khi cần |
-| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.98.3) |
+| `LICH-SU.md` | Điểm mới của từng bản trước (v2.0.0 → v2.99.0) |
 | `tools/tu-cap-nhat/` | Script **Tự cập nhật máy chủ** cho cả hai app (cài một lần, xem `HUONG-DAN.md` trong đó) |
 
 > Chỉ sửa trong `src/`, rồi chạy `node tools/build.mjs`. Không sửa trực tiếp các file đã tạo.
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.100.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.101.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 > **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.100.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.101.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -63,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.100.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.101.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -101,6 +101,15 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
 
+## Điểm mới của v2.101.0: tem QR song ngữ, nhập file không còn mã trùng
+
+- **Tem QR của từng quạt** (màn **In tem QR**): thêm dòng tên tiếng Trung, ví dụ *VKY15风机 5号 · 输送风机*, lấy từ tên Trung của nhóm quạt, số thứ tự quạt và cột **Chức năng (中文)**. Ô chức năng ghi bằng tiếng Việt thì không in vào dòng này. Quét QR cũng thấy dòng 名称.
+- **Tem máy có chu kỳ bảo dưỡng** nay cũng in tên Trung (trước đây chỉ máy không có chu kỳ mới in). Tên dài tự xuống dòng, tối đa 3 dòng tên Việt và 2 dòng tên Trung. Tem nhỏ 70×37 mm bỏ dòng gợi ý quét khi có tên Trung để vừa chỗ.
+- **Xem trước** khi chọn nhiều hơn 6 tem có ghi chú: chỉ hiện 6 tem đầu, khi in ra đủ số tem đã chọn.
+- **Danh sách quạt** trong chi tiết nhóm quạt hiện tên Trung bên cạnh tên.
+- **Nhập thiết bị từ file**: mã thiết bị nhà máy hoặc mã quạt trùng nhau ngay trong cùng một file không còn lọt vào sheet. Máy mới bị trùng được cấp mã khác theo loại, máy cũ giữ mã cũ; quạt trùng mã được để trống rồi đánh số tiếp. Kết quả nhập liệt kê các mã đã đổi. Nhóm quạt chưa có quạt nào mang mã nay cũng được đánh mã.
+- **Cách cập nhật**: dán lại `Code.gs-v2.101.0.txt` (máy chủ đổi cách nhập file), rồi đăng lại app (thư mục `docs/`) và đóng hẳn app mở lại.
+
 ## Điểm mới của v2.100.0: linh kiện chưa có mã để riêng, phiếu mua lấy sẵn máy đã nhập
 
 - **Linh kiện chờ xác nhận mã**: linh kiện thêm trong app khi sửa chữa hoặc từ máy (mã tạm `APP-…`, chưa gán mã ERP) không còn lẫn trong danh sách **Kho linh kiện** và các số đếm theo mục. Chúng nằm riêng ở màn **Linh kiện chờ xác nhận mã**, mở bằng nút cùng tên (kèm số lượng) ở tab **Kiểm tra kho**.
@@ -114,18 +123,9 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - **Trang chủ máy tính, khối Bảo dưỡng**: bỏ danh sách *Đến hạn trong tuần* (chọn tuần, dòng máy quá hạn từ các tuần trước, từng máy theo ngày, *Xem thêm*). Khối chỉ còn tiêu đề, bốn ô số (quá hạn, hôm nay, sắp đến hạn, bảo dưỡng tháng) và nút **Mở**. Máy đến hạn theo ngày vẫn xem ở lịch trong màn **Bảo dưỡng**.
 - **Cách cập nhật**: đăng lại app (thư mục `docs/`), trên máy tính bấm Ctrl+F5. Máy chủ chỉ đổi số phiên bản, không bắt buộc dán lại Code.gs.
 
-## Điểm mới của v2.99.0: nút + ở Kho linh kiện cho hàng vào phiếu mua
-
-- Mỗi dòng ở **Kho linh kiện** (danh sách kho, danh sách cần mua, kết quả tìm kiếm) có nút **+** bên phải. Bấm vào, gõ **số lượng cần mua** rồi bấm **Cho vào phiếu**. Có sẵn nút gợi ý số lượng khi mã đang thiếu so với tồn an toàn.
-- Mã đã có trong phiếu thì nút đổi thành biểu tượng giỏ hàng kèm số lượng. Bấm lại để sửa số, bỏ khỏi phiếu, hoặc **Mở phiếu đang soạn**.
-- Hàng được cho vào đúng phiếu đề nghị mua hàng đang soạn ở màn Lập phiếu đặt mua (lưu trên máy này), không tạo phiếu thứ hai. Ghi máy dùng, ghi chú, lưu phiếu và xuất Excel như trước.
-- Mã từng có trong phiếu đã lập thì app nhắc ngày đặt, số phiếu và trạng thái.
-- Bấm vào phần còn lại của dòng vẫn mở chi tiết linh kiện như cũ.
-- **Cách cập nhật**: đóng hẳn app rồi mở lại. Code.gs chỉ đổi số phiên bản, không cần dán lại.
-
 ## Các bản trước
 
-Điểm mới của các bản v2.0.0 → v2.98.3 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
+Điểm mới của các bản v2.0.0 → v2.99.0 (cách dùng chi tiết từng mục: công việc, bảo dưỡng, kho, điện, tăng ca, lịch trực, kiểm định, máy nén khí, sản xuất…) nằm ở [`LICH-SU.md`](LICH-SU.md).
 
 ## Đối chiếu checklist nghiệm thu
 

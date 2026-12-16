@@ -442,6 +442,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .qlabel .ti{min-width:0;display:flex;flex-direction:column;gap:3px}
 .qlabel .cd{font-family:var(--f-mono);font-weight:700;font-size:13px}
 .qlabel .nm{font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qlabel .zh{font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .qlabel .ck{font-size:11px;color:#3D4A47}
 .qlabel .hn{font-size:9.5px;color:#55625F;line-height:1.25}
 .checkrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
@@ -602,7 +603,10 @@ table.ngtky .ten{font-weight:600}
   .s8 .pl svg{width:46mm;height:46mm;flex:none}
   .pl .ti{min-width:0;display:flex;flex-direction:column;gap:1mm}
   .pl .cd{font-family:var(--f-mono);font-weight:700;font-size:10pt}
-  .pl .nm{font-weight:700;font-size:9.5pt;line-height:1.2;overflow-wrap:anywhere}
+  .pl .nm{font-weight:700;font-size:9.5pt;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .pl .zh{font-weight:600;font-size:8.5pt;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .s8 .pl .zh{font-size:12pt}
+  .s24 .pl .ti.cozh .hn{display:none}
   .s8 .pl .cd{font-size:14pt}
   .s8 .pl .nm{font-size:13pt}
   .pl .ck{font-size:7.5pt}
@@ -2079,7 +2083,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.100.0";
+const APP_VER = "2.101.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2483,7 +2487,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.100.0';
+var PHIEN_BAN = '2.101.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -6329,7 +6333,10 @@ function nhapThietBi(u, p) {
     if (x.maHT) theoHT[x.maHT.toUpperCase()] = x;
   });
   // Đánh mã mới dựa trên cả máy đã xoá, để không cấp lại mã của dòng cũ còn nằm trong sheet
-  var them = [], sua = [], loi1 = [], maCap = dsMayHet();
+  var them = [], sua = [], loi1 = [], canhBao = [], maCap = dsMayHet();
+  // Mã đã cấp cho dòng trước trong cùng file (v2.101.0): trước đây hai dòng cùng một mã hiển thị
+  // (vd hai dây cùng ghi VKY-XL-023) đều lọt qua vì kiểm trùng chỉ nhìn các máy đã có trong sheet
+  var htLo = {};
   for (var i = 0; i < dong.length; i++) {
     var r = dong[i] || {}, stt = i + 1;
     var ten = catChu(r.ten, 120);
@@ -6373,15 +6380,41 @@ function nhapThietBi(u, p) {
     // Ô chu kỳ ghi đúng số 0 (app gửi tatBD) = tắt theo dõi bảo dưỡng: chỉ ghi sổ (quạt gió, cáp điện…)
     else if (r.tatBD === true) { m.chuKy = 0; m.hanKeTiep = ''; }
     if (r.maHT !== undefined && s(r.maHT)) {
-      try { m.maHT = kiemMaHT(r.maHT, m.ma); } catch (e) { m.maHT = ''; }
+      var kHT = s(r.maHT).toUpperCase(), cuHT = m.maHT || '';
+      try {
+        if (htLo[kHT] && htLo[kHT] !== m.ma) throw loi('MA_HT_TRUNG', htLo[kHT]);
+        m.maHT = kiemMaHT(r.maHT, m.ma);
+      } catch (e) {
+        m.maHT = m._moi ? '' : cuHT;
+        canhBao.push({ dong: stt, vi: 'Mã ' + s(r.maHT) + ' trùng với máy khác — ' + (m._moi ? 'cấp mã mới' : 'giữ mã cũ'),
+          zh: '编号 ' + s(r.maHT) + ' 与其他设备重复——' + (m._moi ? '分配新编号' : '保留原编号') });
+      }
     }
     if (m._moi && !m.maHT && !(m.chiTiet || []).length) m.maHT = maTheoLoai(m.nhom, maCap);
+    if (m.maHT) htLo[s(m.maHT).toUpperCase()] = m.ma;
+    // Mã riêng của từng quạt gõ trong file: trùng mã của máy / quạt khác (hoặc lặp trong cùng bản ghi) thì bỏ,
+    // để ganMaDVThieu cấp số kế tiếp thay vì để hai quạt cùng một mã
+    if ((m.chiTiet || []).length) {
+      var maKhac = {};
+      maCap.forEach(function (x) {
+        if (x === m || x.ma === m.ma) return;      // maCap giữ bản sao cũ của chính máy đang cập nhật
+        maKhac[s(x.ma).toUpperCase()] = 1; if (x.maHT) maKhac[s(x.maHT).toUpperCase()] = 1;
+        (x.chiTiet || []).forEach(function (ct) { var v = maDV(ct); if (v) maKhac[v] = 1; });
+      });
+      Object.keys(htLo).forEach(function (k) { if (htLo[k] !== m.ma) maKhac[k] = 1; });
+      m.chiTiet = m.chiTiet.map(function (ct) {
+        var v = maDV(ct);
+        if (!v || !maKhac[v]) { if (v) maKhac[v] = 1; return ct; }
+        canhBao.push({ dong: stt, vi: 'Mã ' + v + ' (' + (tenDV(ct) || '?') + ') trùng — cấp mã mới', zh: '编号 ' + v + ' 重复——分配新编号' });
+        return { cot: (ct.cot || []).filter(function (kv) { return s(kv[0]) !== KHOA_MA_DV; }) };
+      });
+    }
     ganMaDVThieu(m, maCap);       // quạt mới thêm vào bản ghi gộp đã đánh mã thì tự lấy số kế tiếp
     m.capNhat = bay;
     (m._moi ? them : sua).push(m);
   }
   if (p.xemTruoc) {
-    return { xemTruoc: true, them: them.length, capNhat: sua.length, loi: loi1,
+    return { xemTruoc: true, them: them.length, capNhat: sua.length, loi: loi1, canhBao: canhBao,
       mau: them.concat(sua).slice(0, 8).map(function (m) { return { ma: m.ma, ten: m.ten, nhom: m.nhom, moi: !!m._moi }; }) };
   }
   if (!them.length && !sua.length) throw loi('KHONG_CO', 'Không có dòng nào nhập được · 没有可导入的行');
@@ -6389,7 +6422,7 @@ function nhapThietBi(u, p) {
   if (them.length) themNhieu("May", them.map(mayThanhDong));
   sua.forEach(function (m) { suaDong('May', m._r, mayThanhDong(m)); });
   ghiNhatKy(u, 'nhap', 'May', '', {}, { them: them.length, capNhat: sua.length }, 'Nhập thiết bị từ file · 从文件导入设备');
-  return { them: them.length, capNhat: sua.length, loi: loi1, dsMay: mayChoXem(u) };
+  return { them: them.length, capNhat: sua.length, loi: loi1, canhBao: canhBao, dsMay: mayChoXem(u) };
 }
 
 // ===================== Mục kiểm tra, linh kiện của máy =====================
@@ -6923,7 +6956,8 @@ function luuDonVi(u, p) {
 }
 // Đơn vị chưa có mã (quạt thêm vào bản ghi gộp khi nhập file): cấp số kế tiếp nếu loại đã có mã loại
 function ganMaDVThieu(m, pool) {
-  if (!(m.chiTiet || []).length || !(m.chiTiet.some(function (ct) { return maDV(ct); }))) return;
+  // Loại đã có mã loại thì quạt nào cũng được cấp mã (kể cả bản ghi chưa có quạt nào có mã), để in được QR (v2.101.0)
+  if (!(m.chiTiet || []).length) return;
   m.chiTiet = m.chiTiet.map(function (ct) {
     if (maDV(ct)) return ct;
     var mt = maTheoLoai(m.nhom, pool.concat([m]));
@@ -10278,6 +10312,7 @@ const TX = {
     '设备信息：二维码内含编号、名称、类别、产线、位置和主要参数——任何手机相机扫码即可直接显示文字，无需打开链接，无需账号。内容为打印时的信息：设备调换产线或参数变更后请重新打印。用应用内扫码仍可打开对应设备。'], lblKhongBD: ['Không bảo dưỡng định kỳ', '不做定期保养'],
   lblDVSec: ['Từng máy trong bản ghi gộp (từng quạt…)', '合并记录中的单台设备（每台风机…）'], lblHead: ['BẢO DƯỠNG', '保养'],
   preview: ['Xem trước', '预览'], noSel: ['Chưa chọn máy nào', '未选择设备'],
+  lblPrevMore: ['Xem trước {k} tem đầu · khi in ra đủ {n} tem', '预览前{k}张 · 打印时共{n}张'],
   histEmpty: ['Tháng này chưa có lần bảo dưỡng nào', '本月还没有保养记录'], times: ['{n} lần', '{n}次'],
   users: ['Người dùng', '用户'], addUser: ['Thêm người dùng', '添加用户'], tenZh: ['Tên tiếng Trung (tự nhập)', '中文姓名'], hoTen: ['Họ tên', '姓名'], tuDong: ['Tự cấp', '自动生成'], role: ['Vai trò', '角色'], email: ['Email nhận nhắc', '接收提醒的邮箱'],
   pinSet: ['PIN (6 số)', 'PIN（6位）'], pinReset: ['Đặt PIN mới (để trống nếu giữ nguyên)', '设置新PIN（不改请留空）'],
@@ -12998,7 +13033,7 @@ Object.assign(TX, {
     '每类设备一个文件，列与工厂台帐一致。必填列：设备名称。"设备编号"留空则自动编号；填写原编号则更新该设备。'],
   tbNhapChon: ['Chọn file Excel', '选择 Excel 文件'], tbNhapDoc: ['Đang đọc file…', '正在读取文件…'],
   tbNhapThem: ['{n} thêm mới', '新增{n}'], tbNhapSua: ['{n} cập nhật', '更新{n}'],
-  tbNhapLoi: ['{n} dòng bỏ qua', '跳过{n}行'], tbNhapGo: ['Nhập vào app', '导入'],
+  tbNhapLoi: ['{n} dòng bỏ qua', '跳过{n}行'], tbNhapMaTrung: ['{n} mã trùng đã được đổi (dòng vẫn nhập):', '{n}个重复编号已更换（该行仍已导入）：'], tbNhapGo: ['Nhập vào app', '导入'],
   tbNhapXong: ['Đã nhập: {a} thêm mới, {b} cập nhật', '已导入：新增{a}，更新{b}'],
   tbNhapTrong: ['File này không có dòng thiết bị nào đọc được', '该文件没有可读取的设备行'],
   tbMaMoi: ['mã mới', '新编号'], tbThem1: ['Thêm mới', '新增'], tbSua1: ['Cập nhật', '更新'],
@@ -13305,9 +13340,12 @@ VIEWS.tbNhap = {
     if (p.chuyenMd || p.nhomMd) o += `<div class="note" style="margin-bottom:10px">${esc(tv('tbNhapMd', { c: p.chuyenMd ? mh(p.chuyenMd) : '—', g: p.nhomMd || '—' }))}<span class="zi">${esc(tz('tbNhapMd', { c: p.chuyenMd ? mh(p.chuyenMd) : '—', g: p.nhomMd || '—' }))}</span></div>`;
     if (p.ketQua) {
       const k = p.ketQua;
-      o += `<div class="card pad" style="margin-bottom:12px"><b>${esc(tv('tbNhapCoLoi', { a: k.them, b: k.capNhat, n: k.loi.length }))}</b>
-        <div class="help">${esc(tz('tbNhapCoLoi', { a: k.them, b: k.capNhat, n: k.loi.length }))}</div>
-        <ul style="margin:8px 0 0;padding-left:18px">${k.loi.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul></div>`;
+      const kk = k.loi.length ? 'tbNhapCoLoi' : 'tbNhapXong';
+      o += `<div class="card pad" style="margin-bottom:12px"><b>${esc(tv(kk, { a: k.them, b: k.capNhat, n: k.loi.length }))}</b>
+        <div class="help">${esc(tz(kk, { a: k.them, b: k.capNhat, n: k.loi.length }))}</div>
+        <ul style="margin:8px 0 0;padding-left:18px">${k.loi.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul>
+        ${(k.canhBao || []).length ? `<div style="margin-top:10px"><b>${esc(tv('tbNhapMaTrung', { n: k.canhBao.length }))}</b> <span class="zi">${esc(tz('tbNhapMaTrung', { n: k.canhBao.length }))}</span></div>
+        <ul style="margin:6px 0 0;padding-left:18px">${k.canhBao.slice(0, 30).map((x) => `<li>${esc(tv('tbNhapDongLoi', { d: x.dong, m: x.vi }))} <span class="zi">${esc(x.zh || '')}</span></li>`).join('')}</ul>` : ''}</div>`;
     }
     o += `<div class="card pad">${hoiDong('tbNhapHelp', null, 'margin:0 0 12px')}
       <label class="btn y filebtn wide"><span class="stk">${tv('tbNhapChon')}<span class="zi">${tz('tbNhapChon')}</span></span><input type="file" id="tbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
@@ -13614,7 +13652,7 @@ function qrChu(v) {
   const them = (nhan, gt) => { gt = String(gt === undefined || gt === null ? '' : gt).replace(/\s+/g, ' ').trim(); if (gt) dong.push(nhan + ': ' + gt); };
   if (v.dv) {
     const q = v.dv, m = q.m;
-    them('Mã · 编号', q.maDV); them('Tên · 名称', tenQuat(q)); them('Loại · 类别', m.nhom);
+    them('Mã · 编号', q.maDV); them('Tên · 名称', tenQuat(q)); them('名称', tenZhQuat(q)); them('Loại · 类别', m.nhom);
     const c = m.chuyen && S.V.chByMa[m.chuyen];
     them('Chuyền · 产线', m.chuyen ? mh(m.chuyen) + (c && c.tenZh ? ' ' + c.tenZh : '') : '');
     q.ts.forEach(([k, x]) => ts.push([k, x]));
@@ -13663,9 +13701,12 @@ function lblVat(k) {
 const lblDVs = () => activeMay().filter((m) => (m.chiTiet || []).length).flatMap((m) => quatCua(m).filter((q) => q.maDV));
 function labelInner(m, big) {
   if (m.dv) {
-    const q = m.dv, cs = tsLay(q.ts, RE_CS, 1);
-    const body = `${qrSvg(qrNoiDung(m))}<div class="ti"><div class="cd">${esc(q.maDV)}</div><div class="nm">${esc(tenQuat(q))}</div>
-      <div class="ck">${esc([q.m.chuyen ? tv('chuyenNgan') + ' ' + mh(q.m.chuyen) : '', cs ? cs + ' kW' : ''].filter(Boolean).join(' · '))}</div>
+    const q = m.dv, cs = tsLay(q.ts, RE_CS, 1), ten = tenQuat(q), zh = tenZhQuat(q);
+    // Tên đã có mã chuyền ("Quạt gió chuyền VKY15 · Quạt số 1") thì dòng dưới không nhắc lại chuyền, để tem nhỏ đủ chỗ
+    const ch = q.m.chuyen && ten.toUpperCase().indexOf(mh(q.m.chuyen).toUpperCase()) < 0 ? tv('chuyenNgan') + ' ' + mh(q.m.chuyen) : '';
+    const body = `${qrSvg(qrNoiDung(m))}<div class="ti${zh ? ' cozh' : ''}"><div class="cd">${esc(q.maDV)}</div><div class="nm">${esc(ten)}</div>
+      ${zh ? `<div class="zh">${esc(zh)}</div>` : ''}
+      <div class="ck">${esc([ch, cs ? cs + ' kW' : ''].filter(Boolean).join(' · '))}</div>
       <div class="hn">${esc(tv(lblQrChe() === 'link' ? 'lblScan' : 'lblCam'))}<br>${esc(tz(lblQrChe() === 'link' ? 'lblScan' : 'lblCam'))}</div></div>`;
     return big ? `<div class="hz"></div><div class="bd">${body}</div>` : body;
   }
@@ -13673,9 +13714,12 @@ function labelInner(m, big) {
   const info = ct ? `${esc(tv('heSo'))} ×${fmtNum(m.heSo, 'raw')}${m.soCongTo ? ' · ' + esc(m.soCongTo) : ''}`
     : ch ? esc(m.tenZh || '') + (m.maHT ? ' · ' + esc(m.ma) : '')
     : m.chuKy > 0 ? `${esc(tv('cycle'))} ${m.chuKy} ${esc(tv('days', { n: '' }).trim())} · ${esc(tz('cycle'))}${m.chuKy}${esc(tz('days', { n: '' }))}`
-    : esc([m.chuyen ? tv('chuyenNgan') + ' ' + mh(m.chuyen) : '', m.tenPhu || ''].filter(Boolean).join(' · ') || tv('lblKhongBD'));
+    : esc([m.chuyen ? tv('chuyenNgan') + ' ' + mh(m.chuyen) : '', CO_HAN.test(m.tenPhu || '') ? '' : m.tenPhu || ''].filter(Boolean).join(' · ') || tv('lblKhongBD'));
   const hint = ct ? 'lblDien' : lblQrChe() !== 'link' ? 'lblCam' : ch ? 'lblCh' : 'lblScan';
-  const body = `${qrSvg(qrNoiDung(m))}<div class="ti"><div class="cd">${esc(ct ? m.ma : mh(m.ma))}</div><div class="nm">${esc(ch ? (m.ten || m.ma) : m.ten)}</div>
+  // Tên tiếng Trung in riêng một dòng cho mọi máy (trước đây máy có chu kỳ bảo dưỡng không in tên Trung)
+  const zh = ct || ch ? '' : tenZhMay(m);
+  const body = `${qrSvg(qrNoiDung(m))}<div class="ti${zh ? ' cozh' : ''}"><div class="cd">${esc(ct ? m.ma : mh(m.ma))}</div><div class="nm">${esc(ch ? (m.ten || m.ma) : m.ten)}</div>
+    ${zh ? `<div class="zh">${esc(zh)}</div>` : ''}
     <div class="ck">${info}</div>
     <div class="hn">${esc(tv(hint))}<br>${esc(tz(hint))}</div></div>`;
   return big ? `<div class="hz"></div><div class="bd">${body}</div>` : body;
@@ -13706,7 +13750,7 @@ VIEWS.labels = {
     const dvs = lblDVs();
     if (dvs.length) {
       o += `<div class="sec"><h2 style="font-size:13px;color:var(--ink2)">${t('lblDVSec')}</h2></div><div class="list">${dvs.map((q) =>
-        `<label class="checkrow"><input type="checkbox" data-ma="DV:${esc(q.maDV)}" ${sel.has('DV:' + q.maDV) ? 'checked' : ''}><span class="main"><span class="nm" style="font-weight:600">${esc(tenQuat(q))}</span><br><span class="code">${esc(q.maDV)}</span></span></label>`).join('')}</div>`;
+        `<label class="checkrow"><input type="checkbox" data-ma="DV:${esc(q.maDV)}" ${sel.has('DV:' + q.maDV) ? 'checked' : ''}><span class="main"><span class="nm" style="font-weight:600">${esc(tenQuat(q))}</span>${tenZhQuat(q) ? ` <span class="zi">${esc(tenZhQuat(q))}</span>` : ''}<br><span class="code">${esc(q.maDV)}</span></span></label>`).join('')}</div>`;
     }
     if (cts.length) {
       o += `<div class="sec"><h2 style="font-size:13px;color:var(--ink2)">${t('meterSec')}</h2></div><div class="list">${cts.map((m) =>
@@ -13721,8 +13765,9 @@ VIEWS.labels = {
     }));
     loadScript(LIB.qr).then(() => {
       const el = $('#lblPrev'); if (!el) return;
-      const ms = p.sel.slice(0, 6).map(lblVat).filter(Boolean);
-      el.innerHTML = ms.length ? ms.map((m) => `<div class="qlabel">${labelInner(m, false)}</div>`).join('') : `<div class="empty">${t('noSel')}</div>`;
+      const ms = p.sel.slice(0, 6).map(lblVat).filter(Boolean), n = p.sel.map(lblVat).filter(Boolean).length;
+      el.innerHTML = ms.length ? ms.map((m) => `<div class="qlabel">${labelInner(m, false)}</div>`).join('') +
+        (n > ms.length ? `<p class="help" style="grid-column:1/-1;margin:0">${t('lblPrevMore', { k: ms.length, n })}</p>` : '') : `<div class="empty">${t('noSel')}</div>`;
     }).catch(() => { const el = $('#lblPrev'); if (el) el.innerHTML = `<div class="empty">${t('MANG')}</div>`; });
   }
 };
@@ -19723,9 +19768,9 @@ Object.assign(ACT, {
     if (r.err) { fe.innerHTML = errMsg(r.err); fe.hidden = false; return; }
     // send() trả về { data: kết quả máy chủ } (trước đây đọc nhầm r.them nên thông báo mất số)
     if (r.queued) { toast(t('tbNhapCho')); p.ds = null; back(); return; }
-    const d = r.data || {}, loi = d.loi || [];
+    const d = r.data || {}, loi = d.loi || [], canhBao = d.canhBao || [];
     p.ds = null;
-    if (loi.length) { p.ketQua = { them: d.them || 0, capNhat: d.capNhat || 0, loi }; render(); window.scrollTo(0, 0); return; }
+    if (loi.length || canhBao.length) { p.ketQua = { them: d.them || 0, capNhat: d.capNhat || 0, loi, canhBao }; render(); window.scrollTo(0, 0); return; }
     toast(tp('tbNhapXong', { a: d.them || 0, b: d.capNhat || 0 }));
     back();
   }
@@ -29422,6 +29467,16 @@ function moQuat(code) {
   return true;
 }
 const tenQuat = (q) => (q.ten ? q.m.ten.replace(/\s*\(\s*\d+[^)]*\)\s*$/, '') + ' · ' + q.ten : q.m.ten);
+// Tên tiếng Trung của một máy trong bản ghi gộp, để in tem (v2.101.0): tên Trung của bản ghi (vd "VKY15风机")
+// + số thứ tự "5号" lấy từ "Quạt số 5" + chức năng tiếng Trung (cột "Chức năng (中文)") — chỉ lấy ô có chữ Hán
+const CO_HAN = /[\u3400-\u9fff]/, RE_CN_ZH = /^ch[uứ]c n[aă]ng|功能|用途/i;
+function tenZhQuat(q) {
+  const goc = CO_HAN.test(q.m.tenPhu || '') ? q.m.tenPhu.trim() : '', so = /s[oố]\s*(\d+)\s*$/i.exec(q.ten || '');
+  const cn = tsLay(q.ts, RE_CN_ZH);
+  return [[goc, so ? so[1] + '号' : ''].filter(Boolean).join(' '), CO_HAN.test(cn) ? cn : ''].filter(Boolean).join(' · ');
+}
+// Tên tiếng Trung của một máy thường: cột tên phụ khi có chữ Hán và chưa nằm sẵn trong tên chính
+const tenZhMay = (m) => (CO_HAN.test(m.tenPhu || '') && (m.ten || '').indexOf(m.tenPhu.trim()) < 0 ? m.tenPhu.trim() : '');
 // Gom theo chuyền (VKY01, VKY02…, chưa gắn chuyền để cuối)
 function quatTheoChuyen(g) {
   const by = {};

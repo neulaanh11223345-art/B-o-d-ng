@@ -3510,3 +3510,28 @@ test('ảnh nền trang chủ máy tính (v2.90): chỉ Quản trị đổi, lư
   assert.equal(b.ctx.DriveApp.__files[id2].trashed, true);
   assert.equal(ok(b.call('data', {}, b.ql)).banner, '');
 });
+
+test('nhập file: mã hiển thị / mã quạt trùng trong cùng file không lọt vào sheet (v2.101.0)', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
+  const ql = b.login('NV002', '222222');
+  const nh = ok(b.call('importMachines', { rows: [
+    { ten: 'Dây A', nhom: 'Cáp điện', maHT: 'VKY-XL-923' }, { ten: 'Dây B', nhom: 'Cáp điện', maHT: 'vky-xl-923' }] }, ql));
+  assert.equal(nh.them, 2, 'cả hai dòng vẫn nhập');
+  const a = nh.dsMay.find((x) => x.ten === 'Dây A'), bb = nh.dsMay.find((x) => x.ten === 'Dây B');
+  assert.equal(a.maHT, 'VKY-XL-923');
+  assert.notEqual(bb.maHT.toUpperCase(), 'VKY-XL-923', 'dòng sau không nhận mã trùng');
+  assert.equal(nh.canhBao.length, 1); assert.equal(nh.canhBao[0].dong, 2);
+  // Quạt gõ mã trùng mã quạt khác trong cùng file → cấp mã mới, không trùng
+  const ct = (ma, n) => Array.from({ length: n }, (_, i) => ({ cot: [['Mã máy', ma[i]], ['Tên', 'Quạt số ' + (i + 1)]] }));
+  const r = ok(b.call('importMachines', { rows: [
+    { ten: 'Quạt gió chuyền VKY01 (2 quạt)', nhom: 'Quạt gió · 风机', chuyen: 'VKY01', chiTiet: ct(['M09001', 'M09002'], 2) },
+    { ten: 'Quạt gió chuyền VKY02 (2 quạt)', nhom: 'Quạt gió · 风机', chuyen: 'VKY02', chiTiet: ct(['M09002', 'M09002'], 2) }] }, ql));
+  const ma = r.dsMay.filter((x) => /Quạt gió chuyền VKY0[12] \(/.test(x.ten)).flatMap((x) => x.chiTiet.map((c) => c.cot.find((kv) => kv[0] === 'Mã máy')[1]));
+  assert.equal(ma.length, 4); assert.equal(new Set(ma).size, 4, 'bốn quạt bốn mã khác nhau: ' + ma.join(','));
+  assert.equal(r.canhBao.length, 2);
+  // Nhập lại đúng bản ghi đó (khớp theo mã hệ thống): giữ nguyên mã quạt, không báo trùng với chính nó
+  const q1 = r.dsMay.find((x) => /VKY01 \(/.test(x.ten));
+  const r2 = ok(b.call('importMachines', { rows: [{ ma: q1.ma, ten: q1.ten, nhom: q1.nhom, chuyen: 'VKY01', chiTiet: q1.chiTiet }] }, ql));
+  assert.equal(r2.canhBao.length, 0);
+  assert.deepEqual(r2.dsMay.find((x) => x.ma === q1.ma).chiTiet.map((c) => c.cot[0][1]), q1.chiTiet.map((c) => c.cot[0][1]));
+});
