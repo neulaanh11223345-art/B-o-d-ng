@@ -1116,7 +1116,7 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 .khr.doi{border-color:var(--orange);background:var(--orange-bg)}.khr.chon{border-color:var(--red);background:var(--red-bg)}
 .khrh{display:flex;align-items:center;justify-content:space-between;gap:6px}.khrh b{font-size:15px}.khrh .pill{padding:2px 7px;font-size:11px}
 .khp{font-weight:600;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.khp.vg{background:#FFF3A0;color:#0F1B2D;border-radius:4px;padding:0 4px}
-.khr small{color:var(--ink2);font-size:11.5px;overflow-wrap:anywhere}.khr .khtu{color:var(--orange)}.khr select{margin-top:4px;font-size:13px;padding:6px;min-height:0}
+.khr small{color:var(--ink2);font-size:11.5px;overflow-wrap:anywhere}.khr .khtu,.khr .khtc{color:var(--orange)}.khr .khtc{font-weight:600}.khr .khtc.dg{color:var(--ink2);font-weight:400}.khr .khtc .khp{font-size:12px}.khr select{margin-top:4px;font-size:13px;padding:6px;min-height:0}
 .khtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .khtabs button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-width:0}
 .khtabs button b{font-size:24px;color:var(--ink)}.khtabs button span{font-size:12px;font-weight:600;text-align:center}.khtabs button span .zi{display:block;margin:0;font-weight:500}
@@ -2084,7 +2084,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.102.0";
+const APP_VER = "2.103.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2488,7 +2488,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.102.0';
+var PHIEN_BAN = '2.103.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -23332,7 +23332,7 @@ Object.assign(TX, {
   khCaNgay: ['Ca ngày {d}', '白班 {d}'], khCaDem: ['Ca đêm {d}', '夜班 {d}'],
   khChuaKH: ['Chưa có kế hoạch', '无计划'], khChayDung: ['{a} chạy · {b} dừng', '{a}开 · {b}停'],
   khDangChay: ['Đang chạy', '运行中'], khCaTruoc: ['Ca trước', '上一班'], khCaHienTai: ['Ca hiện tại', '当前班'], khCaSau: ['Ca sau', '下一班'], khDaXN: ['đã xác nhận {t}', '已确认 {t}'],
-  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'],
+  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'], khTrongCa: ['Đổi trong ca', '班中换料'], khTrongCaDG: ['Đổi đóng gói trong ca', '班中换包装'],
   khDungDS: ['Dừng (không có trên biểu)', '停机（计划表中无）'],
   khCanChon: ['{n} chuyền cần chọn sản phẩm', '{n}条线需选择产品'],
   khGiu: ['giữ', '不变'], khDoi: ['đổi', '更换'], khChon: ['chọn', '选择'], khTu: ['từ', '原'], khChuaCo: ['chưa có', '无'],
@@ -23605,11 +23605,24 @@ function khTrangThai(o) {
 function khLa(theo) { const app = new Set(khChApp().map((c) => khLine(c.ma))); return Object.keys(theo || {}).filter((m) => !app.has(m)); }
 // Sản phẩm của chuyền khi bắt đầu ca: mã đầu tiên không tô vàng (mã vàng là đổi trong ca, xem ở Thay đổi mã)
 function khDauCa(theo, m) { const ds = (theo && theo[m]) || []; return ds.find((y) => !y.vang) || ds[0] || null; }
+// Mã đổi giữa ca (v2.103): các dòng sau mã đầu ca của cùng chuyền (thường tô vàng, sản lượng có thể 0), mã khác mã trước là một lần đổi.
+// dg: tên sản phẩm giữ nguyên → chỉ đổi đóng gói
+function khTrongCa(theo, m) {
+  const ds = (theo && theo[m]) || [], dau = khDauCa(theo, m), i = ds.indexOf(dau), out = [];
+  if (i < 0) return out;
+  let tr = dau;
+  ds.slice(i + 1).forEach((y) => {
+    if (!y.ma && !y.ten) return;
+    if (y.ma !== tr.ma) out.push({ x: y, dg: !!(khChuan(tr.ten) && khChuan(tr.ten) === khChuan(y.ten)) });
+    tr = y;
+  });
+  return out;
+}
 function khDongCa(o) {
   return khChApp().map((c) => {
     const m = khLine(c.ma), x = khDauCa(o.kh.theo, m); if (!x) return null;
-    const h = khSpCho(m, x), dg = chSpDang(c);
-    return { c, m, x, h, dang: dg, doi: !!(h.sp && (!dg || h.sp.id !== dg.id)) };
+    const h = khSpCho(m, x), dg = chSpDang(c), trong = khTrongCa(o.kh.theo, m);
+    return { c, m, x, h, dang: dg, doi: !!(h.sp && (!dg || h.sp.id !== dg.id)), trong, doiTrong: trong.some((y) => !y.dg) };
   }).filter(Boolean);
 }
 // Khí nén của một ca: dùng số liệu đã khai ở mục Máy nén khí (lượng khí từng chuyền, lượng khí một máy cấp, máy đang dùng)
@@ -23878,11 +23891,12 @@ VIEWS.sxLs = {
   }
 };
 // ---- Chọn ca sản xuất ----
-const khDongHtml = (d) => `<div class="khr ${d.h.sp ? (d.doi ? 'doi' : 'giu') : 'chon'}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
-  <span class="pill ${d.h.sp ? (d.doi ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : 'khGiu') : 'khChon')}</span></div>
+const khDongHtml = (d) => `<div class="khr ${d.h.sp ? (d.doi || d.doiTrong ? 'doi' : 'giu') : 'chon'}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
+  <span class="pill ${d.h.sp ? (d.doi || d.doiTrong ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : d.doiTrong ? 'khTrongCa' : 'khGiu') : 'khChon')}</span></div>
   <span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${d.x.sl !== '' && d.x.sl !== undefined ? ' · ' + esc(d.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>
   ${d.h.sp && khChuan(d.h.sp.ma) !== khChuan(d.x.ten) ? `<small>▶ ${esc(d.h.sp.ma)}</small>` : ''}
-  ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSua() ? khSelHtml(d.m, d.x.ma, d.h.cua) : ''}</div>`;
+  ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSua() ? khSelHtml(d.m, d.x.ma, d.h.cua) : ''}
+  ${d.trong.map((y) => `<small class="khtc${y.dg ? ' dg' : ''}">${t(y.dg ? 'khTrongCaDG' : 'khTrongCa')} → <span class="khp vg mono">${esc(y.x.ma)}</span> ${esc(y.x.ten)}${y.x.sl !== '' && y.x.sl !== undefined ? ' · ' + esc(y.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>`).join('')}</div>`;
 // Dòng báo tự đổi ở Chọn ca: ca đã tự đổi lúc nào, chuyền chưa khớp; ca chưa tới thì báo giờ sẽ tự đổi
 function khTuDoiHtml(o) {
   if (srvOld('tudong') || !o || !o.kh) return '';
@@ -23901,7 +23915,7 @@ function khCaHtml(o) {
   const xsp = can('xemsp'), sua = khSua();
   if (!o || !o.kh) return `<div class="card empty" style="margin-top:12px">${t('khCaChuaKH')}</div>`
     + (sua ? `<div class="btns" style="margin-top:10px"><button class="btn" data-act="go" data-v="khNhap">${IC.dl} ${t('khNhapBtn')}</button></div>` : '');
-  const tt = khTrangThai(o), dong = xsp ? khDongCa(o) : [], doi = dong.filter((d) => d.doi), chon = dong.filter((d) => !d.h.sp), la = khLa(o.kh.theo);
+  const tt = khTrangThai(o), dong = xsp ? khDongCa(o) : [], doi = dong.filter((d) => d.doi || d.doiTrong), chon = dong.filter((d) => !d.h.sp), la = khLa(o.kh.theo);
   let h = khTuDoiHtml(o) + `<div class="khtt" id="khDem"><div class="on"><b>${tt.chay.length}</b><span>${t('khSoChay')}</span></div><div class="off"><b>${tt.dung.length}</b><span>${t('khSoDung')}</span></div>
     <div class="${doi.length ? 'doi' : ''}"><b>${xsp ? doi.length : '—'}</b><span>${t('khSoDoi')}</span></div></div>`;
   if (tt.dung.length) h += `<div class="khdung" id="khDungDS"><span>${t('khDungDS')}:</span>${tt.dung.map((c) => `<b class="mono">${esc(mh(c.ma))}</b>`).join('')}</div>`;
@@ -23956,9 +23970,9 @@ VIEWS.sxChuyen = {
         ? `<div class="sub" id="chTuDoi" style="margin-top:4px">${IC.clock} ${t('khTuDoiNgan', { t: fmtTG(o.kh.xacNhan.luc) })}</div>` : ''}` : ''}</div>`;
     if (!tt) return h + `<div class="card empty" style="margin-top:12px">${t('khCaChuaKH')}</div>`;
     h += `<div class="khtt"><div class="on"><b>${tt.chay.length}</b><span>${t('khSoChay')}</span></div><div class="off"><b>${tt.dung.length}</b><span>${t('khSoDung')}</span></div><div></div></div>`;
-    const row = (c, chay) => { const x = xsp ? khDauCa(o.kh.theo, khLine(c.ma)) : null, sp = xsp && chSpDang(c);
+    const row = (c, chay) => { const x = xsp ? khDauCa(o.kh.theo, khLine(c.ma)) : null, sp = xsp && chSpDang(c), tc = xsp ? khTrongCa(o.kh.theo, khLine(c.ma)).filter((y) => !y.dg) : [];
       return `<button class="row" data-act="chuyen" data-ma="${esc(c.ma)}"><div class="main"><div class="nm"><span class="mono">${esc(mh(c.ma))}</span>${c.tenZh ? ` <span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</div>
-        <div class="sub">${x ? esc(x.ten) + ' · <span class="mono">' + esc(x.ma) + '</span>' : ''}${sp && (!x || khChuan(sp.ma) !== khChuan(x.ten)) ? ` · ▶ ${esc(sp.ma)}` : ''}${c.khiNen !== '' && c.khiNen !== undefined && c.khiNen !== null ? ` · <span class="mono">${fmtNum(c.khiNen, 1)} m³/phút</span>` : ''}</div></div>
+        <div class="sub">${x ? esc(x.ten) + ' · <span class="mono">' + esc(x.ma) + '</span>' : ''}${tc.map((y) => ` · <b style="color:var(--orange)">${esc(tv('khTrongCa'))} → <span class="mono">${esc(y.x.ma)}</span></b>`).join('')}${sp && (!x || khChuan(sp.ma) !== khChuan(x.ten)) ? ` · ▶ ${esc(sp.ma)}` : ''}${c.khiNen !== '' && c.khiNen !== undefined && c.khiNen !== null ? ` · <span class="mono">${fmtNum(c.khiNen, 1)} m³/phút</span>` : ''}</div></div>
         <span class="pill ${chay ? 'p-xong' : 'p-ok'}">${t(chay ? 'khDangChay' : 'khSoDung')}</span>${IC.chev}</button>`; };
     return h + `<div class="list">${tt.chay.map((c) => row(c, true)).join('')}${tt.dung.map((c) => row(c, false)).join('')}</div>`;
   }
