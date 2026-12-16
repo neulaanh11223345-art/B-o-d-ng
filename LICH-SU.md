@@ -1,8 +1,17 @@
 # Lịch sử phiên bản · Credible Việt Nam CMMS
 
-Điểm mới của các bản v2.0.0 → v2.98.3, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
+Điểm mới của các bản v2.0.0 → v2.99.0, bản mới đứng trước. Cách cài, cách dùng và bản mới nhất xem [`README.md`](README.md). File của một số bản cũ nằm trong thư mục `ban-cu/`; mọi bản đều còn trong lịch sử git.
 
 > Tên file, số bài kiểm thử, tên nút ghi trong từng mục là của đúng bản đó; app hiện tại có thể đã đổi.
+
+## Điểm mới của v2.99.0: nút + ở Kho linh kiện cho hàng vào phiếu mua
+
+- Mỗi dòng ở **Kho linh kiện** (danh sách kho, danh sách cần mua, kết quả tìm kiếm) có nút **+** bên phải. Bấm vào, gõ **số lượng cần mua** rồi bấm **Cho vào phiếu**. Có sẵn nút gợi ý số lượng khi mã đang thiếu so với tồn an toàn.
+- Mã đã có trong phiếu thì nút đổi thành biểu tượng giỏ hàng kèm số lượng. Bấm lại để sửa số, bỏ khỏi phiếu, hoặc **Mở phiếu đang soạn**.
+- Hàng được cho vào đúng phiếu đề nghị mua hàng đang soạn ở màn Lập phiếu đặt mua (lưu trên máy này), không tạo phiếu thứ hai. Ghi máy dùng, ghi chú, lưu phiếu và xuất Excel như trước.
+- Mã từng có trong phiếu đã lập thì app nhắc ngày đặt, số phiếu và trạng thái.
+- Bấm vào phần còn lại của dòng vẫn mở chi tiết linh kiện như cũ.
+- **Cách cập nhật**: đóng hẳn app rồi mở lại. Code.gs chỉ đổi số phiên bản, không cần dán lại.
 
 ## Điểm mới của v2.98.3: khối Sản xuất trên trang chủ gọn lại
 
