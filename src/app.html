@@ -1096,8 +1096,9 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 .khca button.trong em{color:var(--ink3);font-weight:500}
 .khca button.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset;background:var(--brand-bg)}
 .khca .khdg{font-style:normal;order:-1;align-self:flex-start;font-size:10.5px;font-weight:700;background:var(--green);color:#fff;border-radius:6px;padding:1px 6px;margin-bottom:2px}
-.khtruoc{margin-top:8px;width:100%;text-align:left;border:1px dashed var(--line);background:var(--soft);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--ink2)}
-.khtruoc b{color:var(--ink)}.khtruoc.on{border-style:solid;border-color:var(--brand);background:var(--brand-bg)}
+.khca .khvt{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.3px}
+.khca .khvt span{text-transform:none}
+.khca button.qua{background:var(--soft)}.khca button.qua.on{background:var(--brand-bg)}
 .khtt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
 .khtt>div{border-radius:14px;padding:9px 10px;background:var(--soft);display:flex;flex-direction:column;gap:2px}
 .khtt b{font-size:22px;line-height:1.1}.khtt span{font-size:11.5px;color:var(--ink2);font-weight:600}.khtt span .zi{display:block;margin:0;font-weight:500}
@@ -2086,7 +2087,9 @@ const XW = (() => {
 const IS_DEMO = MODE === 'demo';
 const LIB = {
   h5q: 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
-  qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'
+  qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
+  // Chụp tờ in thành ảnh để ghép file PDF trên điện thoại (v2.101); như hai thư viện trên, mở một lần có mạng là app giữ lại dùng khi mất mạng
+  h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
 };
 
 // ===================== Từ điển song ngữ =====================
@@ -2184,7 +2187,8 @@ const TX = {
   setupBad: ['Link không đúng. Link phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec', '链接不正确，应以 https://script.google.com/ 开头、以 /exec 结尾'],
   simOff: ['Giả lập mất mạng', '模拟断网'], simOn: ['Đang giả lập mất mạng', '正在模拟断网'],
   demoHint: ['Bản xem thử — NV001/111111 Quản trị · NV002/222222 Quản lý · NV003/333333 Kỹ thuật', '预览版 — NV001/111111 管理员 · NV002/222222 主管 · NV003/333333 技术员'],
-  fileReady: ['File Excel đã sẵn sàng', 'Excel文件已生成'], download: ['Tải về', '下载'], shareFile: ['Gửi / Lưu vào Tệp', '分享/存到文件'],
+  fileReady: ['File Excel đã sẵn sàng', 'Excel文件已生成'], pdfReady: ['File PDF đã sẵn sàng', 'PDF文件已生成'],
+  pdfDangTao: ['Đang tạo file PDF…', '正在生成PDF…'], pdfLoi: ['Không tạo được file PDF: {m}', '无法生成PDF：{m}'], download: ['Tải về', '下载'], shareFile: ['Gửi / Lưu vào Tệp', '分享/存到文件'],
   fileSaved: ['Đã lưu file', '文件已保存'], fileFail: ['Không lưu được file', '无法保存文件'], noDownloadDemo: ['Trang này không cho tải file', '此页面不能下载文件'],
   exporting: ['Đang tạo file Excel…', '正在生成Excel…'], exportYear: ['Xuất lịch năm {y}', '导出{y}年计划'],
   exportWhat: ['File gồm: lịch cả năm tô màu như file cũ, danh sách nhắc nhở hôm nay, và lịch sử bảo dưỡng của năm.', '包含：全年彩色计划表、今日提醒清单、全年保养记录。'],
@@ -5622,8 +5626,7 @@ async function doPrint() {
   for (let i = 0; i < ms.length; i += per) {
     h += `<div class="psheet ${size}">${ms.slice(i, i + per).map((m) => `<div class="pl">${labelInner(m, size === 's8')}</div>`).join('')}</div>`;
   }
-  $('#printArea').innerHTML = h;
-  setTimeout(() => window.print(), 300);
+  await inGiay(h, 'Tem-QR_' + TODAY() + '.pdf');
 }
 
 // ---------- Lịch sử ----------
@@ -6059,7 +6062,8 @@ async function exportExcel(k, y, ym) {
   const tt = $('.toast'); if (tt) tt.remove();
   await saveFile(blob, 'Lich-bao-duong_' + o.ten + '_' + TODAY() + '.xlsx');
 }
-async function saveFile(blob, name) {
+async function saveFile(blob, name, o) {
+  o = o || {};
   if (IS_DEMO) {
     let dl = null;
     try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
@@ -6072,14 +6076,134 @@ async function saveFile(blob, name) {
   let file = null, canShare = false;
   try { file = new File([blob], name, { type: blob.type }); canShare = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
   S.shareFile = file;
-  openSheet(`<div class="grab"></div><h3>${tv('fileReady')}<span class="zi">${tz('fileReady')}</span></h3>
+  const td = o.td || 'fileReady', hoi = o.hoi === undefined ? 'exportWhat' : o.hoi;
+  openSheet(`<div class="grab"></div><h3>${tv(td)}<span class="zi">${tz(td)}</span></h3>
     <div class="who mono">${esc(name)} · ${Math.max(1, Math.round(blob.size / 1024))} KB</div>
-    ${hoiDong('exportWhat', null, 'margin:-4px 0 14px')}
+    ${hoi ? hoiDong(hoi, null, 'margin:-4px 0 14px') : '<div style="height:10px"></div>'}
     <div class="btns"><a class="btn" id="dlLink" href="${url}" download="${esc(name)}">${IC.dl} ${t('download')}</a>
     ${canShare ? `<button class="btn ghost" data-act="shareFile">${IC.share} ${t('shareFile')}</button>` : ''}</div>`, (bg) => {
     $('#dlLink', bg).addEventListener('click', () => setTimeout(closeSheet, 600));
   });
   setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+// ===================== In / Lưu PDF (v2.101) =====================
+// iPhone (nhất là app mở từ màn hình chính) bỏ qua lệnh in của trang, nên nút In không ra gì. Trên điện thoại app tự vẽ tờ in
+// thành file PDF thật (A4, đúng mẫu như bản in) rồi mở bảng Tải về / Gửi · Lưu vào Tệp như file Excel. Máy tính vẫn mở hộp thoại in.
+function inRaFile() {
+  const ua = navigator.userAgent || '';
+  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || navigator.standalone === true || !isWide();
+}
+async function inGiay(html, ten, o) {
+  if (!inRaFile()) { $('#printArea').innerHTML = html; setTimeout(() => window.print(), 300); return; }
+  await xuatPdf(html, ten, o);
+}
+// Quy tắc @media print của app (và của tờ in) đem áp cho vùng #pdfArea, để ảnh chụp giống hệt bản in
+function pdfCss() {
+  const out = [];
+  const lay = (rules) => Array.from(rules || []).forEach((r) => {
+    if (r.media && r.cssRules) { if (/print/.test(r.media.mediaText)) layIn(r.cssRules); return; }
+  });
+  const layIn = (rules) => Array.from(rules).forEach((r) => {
+    if (!r.selectorText || !r.style) return;
+    const sel = r.selectorText.split(',').map((x) => x.trim()).filter((x) => !/\bbody\b|^html|#printArea/.test(x)).map((x) => '#pdfArea ' + x);
+    if (sel.length) out.push(sel.join(',') + '{' + r.style.cssText + '}');
+  });
+  Array.from(document.styleSheets).forEach((sh) => { let rs = null; try { rs = sh.cssRules; } catch (e) { rs = null; } lay(rs); });
+  // Máy để giao diện tối thì tờ PDF vẫn dùng bảng màu sáng (chữ đen, nền trắng) như bản in
+  Array.from(document.styleSheets).some((sh) => { let rs = []; try { rs = Array.from(sh.cssRules); } catch (e) { rs = []; }
+    const r = rs.find((x) => x.selectorText === ':root' && x.style); if (r) out.unshift('#pdfArea{' + r.style.cssText + ';color-scheme:light}'); return !!r; });
+  // Biên bản nghiệm thu in sát mép giấy; trong file PDF chừa lề như các tờ khác
+  out.push('#pdfArea .ngtsheet{padding:10mm 12mm;box-sizing:border-box}');
+  return out.join('\n');
+}
+const MM = 96 / 25.4;   // 1 mm = 3,78 px CSS
+async function xuatPdf(html, ten, o) {
+  o = o || {};
+  toast(t('pdfDangTao'));
+  try { await loadScript(LIB.h2c); } catch (e) { toast(t('MANG'), true); return; }
+  const ngang = !!o.ngang, W = Math.round((ngang ? 297 : 210) * MM), H = Math.round((ngang ? 210 : 297) * MM);
+  const host = document.createElement('div');
+  host.id = 'pdfArea';
+  host.setAttribute('style', `position:absolute;left:-${W + 400}px;top:0;width:${W}px;background:#fff;color:#000;z-index:-1`);
+  host.innerHTML = html;
+  document.body.appendChild(host);
+  const css = document.createElement('style'); css.textContent = pdfCss(); host.insertBefore(css, host.firstChild);
+  let blob;
+  try {
+    // Chờ ảnh (logo, mã QR) và phông chữ tải xong rồi mới chụp
+    await Promise.all(Array.from(host.querySelectorAll('img')).map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    blob = await pdfTuTo(host, W, H, ngang);
+  } catch (e) {
+    host.remove(); toast(t('pdfLoi', { m: (e && e.message) || e }), true); return;
+  }
+  host.remove();
+  const tt = $('.toast'); if (tt) tt.remove();
+  await saveFile(blob, ten, { td: 'pdfReady', hoi: null });
+}
+// Chia từng tờ trong vùng thành trang A4: tờ dài thì cắt ở mép dưới dòng bảng (không cắt ngang chữ), trang sau lặp lại đầu bảng
+async function pdfTuTo(host, W, H, ngang) {
+  const sc = 2, LE = Math.round(10 * MM), trang = [];
+  const bo = (el) => document.body.contains(el) && !el.contains(host) && !host.contains(el);
+  const chup = (el, y, h) => window.html2canvas(el, { scale: sc, backgroundColor: '#ffffff', logging: false, useCORS: true, y, height: h,
+    scrollX: 0, scrollY: 0, windowWidth: Math.max(W, document.documentElement.clientWidth),
+    windowHeight: Math.max(window.innerHeight, Math.ceil(host.scrollHeight) + 50), ignoreElements: bo });
+  const tos = Array.from(host.children).filter((el) => el.tagName !== 'STYLE');
+  for (const to of tos) {
+    const r0 = to.getBoundingClientRect(), cao = Math.ceil(to.scrollHeight), rong = Math.max(W, Math.ceil(to.scrollWidth));
+    const tuong = (el) => el.getBoundingClientRect().bottom - r0.top;
+    // Chỗ được ngắt trang: mép dưới các khối và dòng của bảng dài; bảng ngắn (chỗ ký…) giữ nguyên một khối, tiêu đề không đứng trơ cuối trang
+    const dongBang = Array.from(to.querySelectorAll('tbody tr, table>tr')).filter((tr) => tr.closest('table').getBoundingClientRect().height > H * 0.4);
+    const moc = dongBang.concat(Array.from(to.children), Array.from(to.querySelectorAll(':scope>*>*')))
+      .filter((el) => !/^H\d$/.test(el.tagName)).map(tuong).filter((y) => y > 0 && y < cao).sort((a, b) => a - b);
+    const dau = Array.from(to.querySelectorAll('thead')).map((th) => {
+      const tb = th.closest('table'), a = th.getBoundingClientRect(), b = tb.getBoundingClientRect();
+      return { y: a.top - r0.top, h: a.height, het: b.bottom - r0.top, anh: null };
+    });
+    let y0 = 0;
+    while (y0 < cao - 1) {
+      const d = y0 ? dau.find((x) => y0 >= x.y + x.h - 1 && y0 < x.het - 1) : null;
+      const tren = y0 ? LE + (d ? d.h : 0) : 0, duoi = cao - y0 <= H - tren ? 0 : LE;
+      let y1 = y0 + (H - tren - duoi);
+      if (y1 >= cao) y1 = cao;
+      else { const m = moc.filter((y) => y > y0 + 20 && y <= y1); if (m.length) y1 = m[m.length - 1]; }
+      const anh = await chup(to, y0, Math.ceil(y1 - y0));     // y tính từ mép trên của tờ
+      if (d && !d.anh) d.anh = await chup(to, d.y, Math.ceil(d.h));
+      const cv = document.createElement('canvas'), k = (W * sc) / (rong * sc);
+      cv.width = W * sc; cv.height = H * sc;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      let yy = y0 ? LE * sc : 0;
+      if (d) { g.drawImage(d.anh, 0, yy, d.anh.width * k, d.anh.height * k); yy += d.anh.height * k; }
+      g.drawImage(anh, 0, yy, anh.width * k, anh.height * k);
+      trang.push({ jpg: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height });
+      y0 = y1;
+    }
+  }
+  return pdfGhep(trang, ngang);
+}
+// Ghép các ảnh JPEG thành file PDF (mỗi ảnh một trang A4), không cần thư viện
+function pdfGhep(trang, ngang) {
+  const PW = ngang ? 841.89 : 595.28, PH = ngang ? 595.28 : 841.89, en = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const put = (x) => { const b = typeof x === 'string' ? en.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, ...body) => { offs[n] = len; put(n + ' 0 obj\n'); body.forEach(put); put('\nendobj\n'); };
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${trang.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] /Count ${trang.length} >>`);
+  trang.forEach((p, i) => {
+    const n = 3 + i * 3, b64 = atob(p.jpg.slice(p.jpg.indexOf(',') + 1)), jpg = new Uint8Array(b64.length);
+    for (let j = 0; j < b64.length; j++) jpg[j] = b64.charCodeAt(j);
+    const ve = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
+    obj(n + 1, `<< /Length ${ve.length} >>\nstream\n${ve}\nendstream`);
+    obj(n + 2, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+  });
+  const xref = len, N = 3 + trang.length * 3;
+  put(`xref\n0 ${N}\n0000000000 65535 f \n` + offs.slice(1).map((x) => String(x).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
 }
 
 // ===================== Menu người dùng, PIN =====================
@@ -12922,8 +13046,8 @@ Object.assign(TX, {
   pcBDGioQua: ['Quá {n} giờ', '超{n}小时'], pcBDGioCon: ['Còn {n} giờ', '剩{n}小时'], pcBDHanL: ['Hạn', '期限'],
   pcGCZh: ['Ghi chú (tiếng Trung)', '备注（中文）'],
   pcvIn: ['In / Lưu PDF', '打印 / 存PDF'],
-  pcvInHelp: ['In / Lưu PDF: tự dịch phần còn thiếu tiếng Trung rồi mở hộp thoại in — chọn "Lưu dưới dạng PDF" (iPhone: nút Chia sẻ → Lưu vào Tệp). Khổ A4 ngang, có logo, giống bản Excel.',
-    '打印 / 存PDF：先自动翻译缺少的中文，再打开打印窗口——选择“存储为PDF”（iPhone：分享 → 存储到文件）。A4横向，带Logo，与Excel版相同。'],
+  pcvInHelp: ['In / Lưu PDF: tự dịch phần còn thiếu tiếng Trung. Trên điện thoại app tạo file PDF, bấm Gửi / Lưu vào Tệp để lưu hoặc gửi đi. Trên máy tính mở hộp thoại in, chọn "Lưu dưới dạng PDF". Khổ A4 ngang, có logo, giống bản Excel.',
+    '打印 / 存PDF：先自动翻译缺少的中文。手机上直接生成PDF文件，点“分享/存到文件”保存或发送；电脑上打开打印窗口，选择“存储为PDF”。A4横向，带Logo，与Excel版相同。'],
   pcvRong: ['Bảng chưa có việc nào để in', '表中还没有可打印的工作']
 });
 Object.assign(TITLES, { cvPC: 't_cvPC' });
@@ -13275,7 +13399,7 @@ Object.assign(ACT, {
     await saveFile(blob, 'Phan-cong-cong-viec_' + f.ngay + '.xlsx');
   },
   pcXoa: () => { const f = topV().p.f; if (!confirm(tp('pcXoaHoi'))) return; f.rows = []; pcLuu(f); render(); },
-  // In / Lưu PDF (v2.83): dịch phần thiếu tiếng Trung (mất mạng vẫn in bản tiếng Việt) rồi mở hộp thoại in
+  // In / Lưu PDF (v2.83): dịch phần thiếu tiếng Trung (mất mạng vẫn in bản tiếng Việt) rồi in; điện thoại tạo file PDF thật (v2.101)
   pcvIn: async (el) => {
     const f = topV().p.f;
     if (!pcKiemTra(f)) return;
@@ -13284,8 +13408,7 @@ Object.assign(ACT, {
     const n = await pcDichCon(f);
     if (n < 0) toast(t('pcDichLoi'), true);
     el.disabled = false; render();
-    $('#printArea').innerHTML = pcvInHtml(f);
-    setTimeout(() => window.print(), 300);
+    await inGiay(pcvInHtml(f), 'Phan-cong-cong-viec_' + f.ngay + '.pdf', { ngang: true });
   }
 });
 function giaoWorkbook() {
@@ -13980,8 +14103,7 @@ Object.assign(ACT, {
   },
   tcIn: () => {
     const kh = tcKhoang();
-    $('#printArea').innerHTML = tcDonHtml(tcDonUid(), kh.tu, kh.den);
-    setTimeout(() => window.print(), 300);
+    inGiay(tcDonHtml(tcDonUid(), kh.tu, kh.den), 'Don-tang-ca_' + kh.tu + '.pdf');
   },
   tcDonChe: (el) => { S.f.tcDonMot = el.dataset.m; render(); window.scrollTo(0, 0); },
   tcXuatTuan: async () => {
@@ -15051,7 +15173,7 @@ Object.assign(TX, {
   khDemQua: ['Đêm qua', '昨晚'], khDemNay: ['Đêm nay', '今晚'], khDemMai: ['Đêm mai', '明晚'],
   khCaNgay: ['Ca ngày {d}', '白班 {d}'], khCaDem: ['Ca đêm {d}', '夜班 {d}'],
   khChuaKH: ['Chưa có kế hoạch', '无计划'], khChayDung: ['{a} chạy · {b} dừng', '{a}开 · {b}停'],
-  khDangChay: ['Đang chạy', '运行中'], khCaTruoc: ['Ca trước', '上一班'], khDaXN: ['đã xác nhận {t}', '已确认 {t}'],
+  khDangChay: ['Đang chạy', '运行中'], khCaTruoc: ['Ca trước', '上一班'], khCaHienTai: ['Ca hiện tại', '当前班'], khCaSau: ['Ca sau', '下一班'], khDaXN: ['đã xác nhận {t}', '已确认 {t}'],
   khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'],
   khDungDS: ['Dừng (không có trên biểu)', '停机（计划表中无）'],
   khCanChon: ['{n} chuyền cần chọn sản phẩm', '{n}条线需选择产品'],
@@ -15647,16 +15769,22 @@ VIEWS.sxCa = {
   html(p) {
     if (srvOld('kehoach')) return `<div class="card empty">${t('srvMissKH')}</div>`;
     if (!can('xemkh')) return `<div class="card empty">${t('khKhongXem')}</div>`;
-    const ba = khBaCa(), dang = khCaDang(), tr = khCaTruoc();
-    if (p.k === undefined || p.k >= ba.length) { const j = ba.findIndex((o) => dang && khKhoa(o) === khKhoa(dang)); p.k = j >= 0 ? (ba[j + 1] && ba[j + 1].kh ? j + 1 : j) : 0; }
-    if (p.k === -1 && !tr) p.k = 0;
-    let h = `<div class="khca n${ba.length}" id="khCaBtns">${ba.map((o) => { const n = khNhan(o), tt = khTrangThai(o);
-      return `<button type="button" class="${o.k === p.k ? 'on' : ''}${o.kh ? '' : ' trong'}" data-act="khCaChon" data-k="${o.k}">
+    // v2.101: đúng 3 ca quanh giờ hiện tại — ca trước, ca hiện tại, ca sau (vd 11:37 ca ngày: đêm qua, ngày hôm nay, đêm nay)
+    const ba = khBaCa(), dang = khCaDang(), tr = khCaTruoc(), d0 = ba[0];
+    const trO = Object.assign(d0.dem ? { ngay: d0.ngay, dem: false } : { ngay: addD(d0.ngay, -1), dem: true }, { kh: tr, k: -1 });
+    const ds = [trO, ba[0], ba[1]], vt = ['khCaTruoc', 'khCaHienTai', 'khCaSau'];
+    if (p.k === undefined || p.k < -1 || p.k > 1) {
+      const j = ds.findIndex((o) => dang && khKhoa(o) === khKhoa(dang));
+      p.k = j === 1 && ba[1].kh ? 1 : j === 2 ? 1 : 0;
+    }
+    let h = `<div class="khca n3" id="khCaBtns">${ds.map((o, i) => { const n = khNhan(o), tt = khTrangThai(o);
+      return `<button type="button" class="${o.k === p.k ? 'on' : ''}${o.kh ? '' : ' trong'}${i ? '' : ' qua'}" data-act="khCaChon" data-k="${o.k}">
+        <i class="khvt">${esc(tv(vt[i]))} · <span lang="zh-CN">${esc(tz(vt[i]))}</span></i>
         <b>${n.tk ? t(n.tk, n.tkv) : '&nbsp;'}</b><span>${t(n.goc, { d: n.d })}</span><small class="mono">${esc(n.gio)}</small>
         <em>${tt ? t('khChayDung', { a: tt.chay.length, b: tt.dung.length }) : t('khChuaKH')}</em>
         ${dang && khKhoa(dang) === khKhoa(o) ? `<i class="khdg">${esc(tv('khDangChay'))}</i>` : ''}</button>`; }).join('')}</div>`;
-    if (tr) h += `<button type="button" class="khtruoc${p.k === -1 ? ' on' : ''}" data-act="khCaChon" data-k="-1">↶ ${esc(tp('khCaTruoc'))}: <b>${esc(khNhanVi(tr))}</b>${tr.xacNhan ? ' · ' + esc(tv(tr.xacNhan.tuDong ? 'khDaTD' : 'khDaXN', { t: String(tr.xacNhan.luc).slice(11, 16) })) : ''}</button>`;
-    return h + khTrucHtml(p.k === -1 ? tr : ba[p.k]) + `<div id="khCaBox">${p.k === -1 ? khTruocHtml(tr) : khCaHtml(ba[p.k])}</div>`;
+    const o = ds[p.k + 1];
+    return h + khTrucHtml(o) + `<div id="khCaBox">${p.k === -1 ? (tr ? khTruocHtml(tr) : `<div class="card empty" style="margin-top:12px">${t('khCaChuaKH')}</div>`) : khCaHtml(o)}</div>`;
   },
   after() { khSelBind(); }
 };
@@ -15857,7 +15985,7 @@ Object.assign(TX, {
   ngtChuaGhiSau: ['Chưa ghi phần sau sửa chữa', '未填写维修后部分'],
   ngtGhiSau: ['Ghi nghiệm thu sau sửa', '填写维修后验收'],
   ngtTuCv: ['Lập biên bản nghiệm thu', '新建验收单'],
-  ngtInHelp: ['Bấm In rồi chọn "Lưu dưới dạng PDF" trong hộp thoại in của máy.', '点击打印后在打印对话框选择“存储为PDF”。'],
+  ngtInHelp: ['Điện thoại: bấm In, app tạo file PDF để lưu hoặc gửi. Máy tính: bấm In rồi chọn "Lưu dưới dạng PDF" trong hộp thoại in.', '手机：点击打印即生成PDF文件，可保存或发送。电脑：点击打印后在打印对话框选择“存储为PDF”。'],
   srvMissNGT: ['Nghiệm thu sửa chữa ngoài', '外修验收']
 });
 Object.assign(ERR, { THIEU_TEN_TB: ['Chưa nhập tên thiết bị.', '未填写设备名称。'] });
@@ -16217,8 +16345,7 @@ Object.assign(ACT, {
     const p = topV().p, x = el.dataset.id ? ngtGet(el.dataset.id) : null;
     let bb = x;
     if (!bb) { if (S.ngtSync) S.ngtSync(); bb = { soBB: p.soBB || '(chưa lưu)', ngayNT: p.ngayNT, tenTB: p.tenTB, ma: p.ma, donVi: p.donVi, truoc: p.truoc, sau: p.sau }; }
-    $('#printArea').innerHTML = ngtToHtml(bb, el.dataset.v || 'truoc');
-    setTimeout(() => window.print(), 300);
+    inGiay(ngtToHtml(bb, el.dataset.v || 'truoc'), 'Bien-ban-nghiem-thu_' + String(bb.soBB || '').replace(/[^\w.-]+/g, '-') + '.pdf');
   },
   ngtXoaHoi: (el) => openSheet(`<div class="grab"></div><h3>${tv('ngtXoa')}<span class="zi">${tz('ngtXoa')}</span></h3>
     <p class="help">${t('ngtXoaHoi')}</p><div class="err" id="ngtxErr" hidden></div>
@@ -18346,8 +18473,8 @@ Object.assign(TX, {
   trucTongCong: ['Cộng', '合计'], trucChuaAi: ['Tháng này chưa xếp ai trực', '本月尚未安排值班'],
   trucXuat: ['Xuất Excel cả tháng', '导出整月Excel'],
   trucPdf: ['Xuất PDF lịch tháng', '导出整月PDF'], pcPdf: ['Xuất PDF bảng tháng', '导出整月PDF'],
-  trucPdfHelp: ['Xuất PDF mở hộp thoại in: chọn "Lưu thành PDF" (iPhone: nút Chia sẻ → Lưu vào Tệp) rồi in dán bảng tin.',
-    '导出PDF会打开打印窗口：选择"存储为PDF"（iPhone：分享 → 存储到文件），即可打印张贴。'],
+  trucPdfHelp: ['Xuất PDF: trên điện thoại app tạo file PDF để lưu hoặc gửi; trên máy tính mở hộp thoại in, chọn "Lưu thành PDF" rồi in dán bảng tin.',
+    '导出PDF：手机上直接生成PDF文件，可保存或发送；电脑上打开打印窗口，选择"存储为PDF"，即可打印张贴。'],
   xlTrNguoi: ['Người trực', '值班人'], xlTrDaXep: ['Số ngày đã xếp', '已排班天数'],
   xlTrTuan: ['Tuần', '周'], xlTrSxNgay: ['Sản xuất — ca ngày', '生产 日班'], xlTrSxDem: ['Sản xuất — ca đêm', '生产 夜班'],
   xlTrKhoNgay: ['Kho ngũ kim — ca ngày', '五金仓库 日班'], xlTrKhoDem: ['Kho ngũ kim — ca đêm', '五金仓库 夜班'],
@@ -19757,16 +19884,15 @@ Object.assign(ACT, {
     render();
   },
   pcIn: () => {
-    $('#printArea').innerHTML = pcInHtml(trucTuanHT());
-    setTimeout(() => window.print(), 300);
+    inGiay(pcInHtml(trucTuanHT()), 'Phan-cong-ca-truc_' + trucTuanHT() + '.pdf');
   },
   trucPdf: (el) => {
-    $('#printArea').innerHTML = trucInHtml((el && el.dataset.m) || trucThangHT());
-    setTimeout(() => window.print(), 300);
+    const m = (el && el.dataset.m) || trucThangHT();
+    inGiay(trucInHtml(m), 'Lich-truc_' + m + '.pdf');
   },
   pcPdf: (el) => {
-    $('#printArea').innerHTML = pcThangInHtml((el && el.dataset.m) || trucThangHT());
-    setTimeout(() => window.print(), 300);
+    const m = (el && el.dataset.m) || trucThangHT();
+    inGiay(pcThangInHtml(m), 'Phan-cong-ca-truc_' + m + '.pdf');
   },
   ntThem: () => {
     const p = topV().p;

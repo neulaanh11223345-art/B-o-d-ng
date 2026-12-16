@@ -4189,7 +4189,8 @@ ok('Bản 2.82: bảng phân công — chọn máy bảo dưỡng đến hạn t
 //     tự dịch phần thiếu tiếng Trung trước khi in; dòng có người mà chưa có nội dung thì báo; bảng trống thì không in
 await page.evaluate(() => { while (S.stack.length > 1) back(); S.f.pcNgay = ''; store.del('bd_pc'); tab('cv'); }); await wait(700);
 await page.click('#main [data-act="go"][data-v="cvPC"]'); await wait(700);
-await page.evaluate(() => { window.__in = 0; window.__print0 = window.__print0 || window.print; window.print = () => { window.__in++; }; });
+// v2.101: máy tính mở hộp thoại in; điện thoại (màn hẹp, iPhone, app ngoài màn hình chính) tạo file PDF — ở đây giả làm máy tính để xem tờ in
+await page.evaluate(() => { window.__in = 0; window.__print0 = window.__print0 || window.print; window.print = () => { window.__in++; }; window.__inRaFile0 = inRaFile; inRaFile = () => false; });
 await page.click('[data-act="pcvIn"]'); await wait(500);
 assert.equal(await page.evaluate(() => window.__in), 0, 'bảng trống thì không in');
 const ds75 = await page.evaluate(() => pcNguoiDS().map((n) => n.k));
@@ -4222,7 +4223,17 @@ assert.ok(p75.t.indexOf('TEST Kiểm tra đường ống khí nén') >= 0 && p75
 assert.ok(p75.t.indexOf(p75.ten.ten) >= 0 && (!p75.ten.zh || p75.t.indexOf(p75.ten.zh) >= 0), 'người làm Việt + Trung');
 assert.match(p75.t, /Bảo dưỡng định kỳ[\s\S]*保养期限/, 'dòng bảo dưỡng có hạn song ngữ');
 assert.match(p75.t, /Người lập · 制表人[\s\S]*Trưởng bộ phận · 部门主管/, 'chỗ ký');
-await page.evaluate(() => { window.print = window.__print0; document.querySelector('#printArea').innerHTML = ''; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
+// Điện thoại: không gọi hộp thoại in (iPhone bỏ qua) mà tạo file PDF A4 ngang cùng nội dung
+await page.evaluate(() => { inRaFile = window.__inRaFile0; window.__xp0 = xuatPdf; window.__n75 = window.__in; window.__goi75 = null;
+  xuatPdf = async (html, ten, o) => { window.__goi75 = { ten, ngang: !!(o && o.ngang), dong: (html.match(/<tr/g) || []).length }; }; });
+await page.click('[data-act="pcvIn"]'); await wait(1500);
+const pdf75 = await page.evaluate(() => { const r = Object.assign({ in: window.__in - window.__n75, hep: inRaFile(), ngay: topV().p.f.ngay }, window.__goi75 || {});
+  xuatPdf = window.__xp0; return r; });
+assert.equal(pdf75.hep, true, 'màn hẹp 390px tính là điện thoại');
+assert.equal(pdf75.in, 0, 'điện thoại: không mở hộp thoại in');
+assert.equal(pdf75.ten, 'Phan-cong-cong-viec_' + pdf75.ngay + '.pdf', 'điện thoại: tạo file PDF tên theo ngày');
+assert.equal(pdf75.ngang, true, 'file PDF khổ A4 ngang');
+await page.evaluate(() => { inRaFile = window.__inRaFile0; window.print = window.__print0; document.querySelector('#printArea').innerHTML = ''; store.del('bd_pc'); S.f.pcNgay = ''; while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ như Excel, tự dịch trước khi in)');
 
 // 76. Kế hoạch sản xuất theo ca (v2.84) — tiêu chí nghiệm thu với file mẫu tests/fixtures/TEST-ke-hoach.xlsx, giờ máy 20:00 ngày 02/12/2026
@@ -4268,9 +4279,17 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   assert.equal(await pg.evaluate(() => (khCaDang() || {}).id), '2026-12-02|dem', 'ca đêm đã tự đổi lúc tải dữ liệu');
   await pg.click('#khCaBtns [data-k="0"]'); await w(400);
   const ca = await pg.evaluate(() => [...document.querySelectorAll('#khCaBtns button')].map((b) => b.innerText.replace(/\s+/g, ' ')));
-  assert.match(ca[0], /Đêm nay .*Ca đêm 02\/12.*2 chạy/, 'Đêm nay · Ca đêm 02/12 (2 chạy)');
-  assert.match(ca[1], /Ngày mai .*Ca ngày 03\/12.*3 chạy/, 'Ngày mai · Ca ngày 03/12 (3 chạy)');
-  assert.match(ca[2], /Đêm mai .*Ca đêm 03\/12.*Chưa có kế hoạch/, 'Đêm mai · Chưa có kế hoạch');
+  // v2.101: đúng 3 ca quanh giờ hiện tại — ca trước (ngày 02/12), ca hiện tại (đêm 02/12), ca sau (ngày 03/12)
+  assert.equal(ca.length, 3, 'chỉ 3 ca');
+  assert.match(ca[0], /Ca trước · 上一班.*Hôm nay .*Ca ngày 02\/12.*4 chạy/i, 'Ca trước · Hôm nay · Ca ngày 02/12 (4 chạy)');
+  assert.match(ca[1], /Ca hiện tại · 当前班.*Đêm nay .*Ca đêm 02\/12.*2 chạy.*Đang chạy/i, 'Ca hiện tại · Đêm nay · Ca đêm 02/12 (2 chạy)');
+  assert.match(ca[2], /Ca sau · 下一班.*Ngày mai .*Ca ngày 03\/12.*3 chạy/i, 'Ca sau · Ngày mai · Ca ngày 03/12 (3 chạy)');
+  await pg.click('#khCaBtns [data-k="-1"]'); await w(400);
+  assert.match(await pg.textContent('#khCaBtns button.on'), /Ca trước/, 'bấm Ca trước để xem lại ca vừa qua');
+  assert.ok((await pg.textContent('#khCaBox')).trim().length > 0, 'Ca trước có nội dung kế hoạch');
+  assert.equal(await pg.locator('#khXacNhanBtn').count(), 0, 'ca đã qua không có nút xác nhận');
+  await sh76('76b-chon-ca-truoc-hien-tai-sau');
+  await pg.click('#khCaBtns [data-k="0"]'); await w(400);
   const tong = await pg.evaluate(() => chDangDung().length);
   assert.equal(await pg.textContent('#khDem .on b'), '2');
   assert.equal(await pg.textContent('#khDem .off b'), String(tong - 2), 'dừng = tổng chuyền trong app − chuyền chạy (VKYC4 không tính)');
