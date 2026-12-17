@@ -2084,7 +2084,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.103.0";
+const APP_VER = "2.104.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -4905,8 +4905,8 @@ Object.assign(TX, {
   chmChuaMa: ['chưa có mã', '未编号'], chmTrong: ['Chuyền này chưa có {m}', '该产线暂无{m}'], chmTuNhanh: ['Tủ nhánh (đo tủ điện)', '分路柜（配电柜测量）'],
   chmThem: ['Thêm {m}', '新增{m}'], chmQR: ['In QR ({n})', '打印二维码（{n}）'], chmQRCaCh: ['In QR cả chuyền ({n})', '打印整条产线二维码（{n}）'],
   chmDanhMa: ['Đánh mã ({n} chưa có mã)', '编号（{n}台未编号）'],
-  chmThieuMaHelp: ['Mỗi cái cần một mã riêng để in QR kiểm soát. Bấm "Đánh mã": app cấp mã M + mã loại + số thứ tự cho mọi cái chưa có mã; cái thêm sau tự lấy số kế tiếp.',
-    '每台都需要独立编号以打印二维码管控。点击“编号”：系统为所有未编号的设备分配 M + 类别代码 + 序号；之后新增的自动取下一个序号。'],
+  chmThieuMaHelp: ['Mỗi cái cần một mã riêng để in QR kiểm soát. Bấm "Đánh mã": app cấp mã chữ loại + số chuyền + số thứ tự (vd Q23001) cho mọi cái chưa có mã; cái thêm sau tự lấy số kế tiếp.',
+    '每台都需要独立编号以打印二维码管控。点击“编号”：系统为所有未编号的设备分配 类别字母 + 产线号 + 序号（例 Q23001）；之后新增的自动取下一个序号。'],
   chmSpHelp: ['Máy dán thùng, máy dò kim loại đổi theo mã sản phẩm. Chuyển máy sang chuyền khác: mở máy → Sửa → chọn chuyền.',
     '封箱机、金属检测机随产品型号更换。调到其他产线：打开设备 → 修改 → 选择产线。'],
   t_chBang: ['Bảng module các chuyền', '产线模块一览'],
@@ -5441,6 +5441,7 @@ VIEWS.mayEdit = {
       ${srvOld('maht') ? '' : `<label class="fld"><span>${hoiO('maHTHelp')}${t('maHT')}</span><input class="inp mono" id="eMaHT" value="${esc(v.maHT || '')}" maxlength="30" placeholder="${esc(m ? m.ma : tp('maHTTuDong'))}"></label>`}
       <label class="fld"><span>${t('group')}</span><input class="inp" id="eNhom" value="${esc(v.nhom)}" maxlength="60" list="grpList"><datalist id="grpList">${S.V.groups.filter(Boolean).map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist></label>
       ${chOpt}
+      ${!m && !srvOld('machu') ? `<label class="fld"><span>${t('chuMa')}</span><input class="inp mono" id="eChuMa" maxlength="1" autocapitalize="characters" style="width:90px" placeholder="${esc(chuCuaLoai(String(v.nhom || '').trim()) || 'M')}"><small class="help" id="eChuMaXem"></small></label>` : ''}
       <label class="fld"><span>${t('location')}</span><input class="inp" id="eViTri" value="${esc(v.viTri)}" maxlength="120"></label>
       <div class="tsgrid"><label class="fld"><span>${t('phuTrach')}</span><input class="inp" id="ePT" value="${esc(v.phuTrach || '')}" maxlength="120" list="ptList"><datalist id="ptList">${(S.base.nguoiDung || []).map((n) => `<option value="${esc(n)}"></option>`).join('')}</datalist></label>
       <label class="fld"><span>${t('ngayDuaVao')}</span><input class="inp" id="eNDV" type="date" value="${esc(v.ngayDuaVao || '')}"></label></div>
@@ -5460,6 +5461,18 @@ VIEWS.mayEdit = {
     $('#eHan').addEventListener('input', () => { S.hanTouched = true; });
     $('#eChuKy').addEventListener('input', () => { if (!S.hanTouched && p.ma) recalcHan(p.ma); });
     $('#mayForm').addEventListener('submit', (e) => { e.preventDefault(); saveMay(p.ma); });
+    const cm = $('#eChuMa');
+    if (cm) {
+      // Mã hệ thống dự kiến của máy mới: chữ gõ tay, hoặc chữ của loại, + số chuyền + số kế tiếp
+      const xem = () => {
+        const g = $('#eNhom').value.trim(), goi = chuCuaLoai(g) || 'M', ma = maKeXem(cm.value || goi, $('#eCh') ? $('#eCh').value : '');
+        cm.placeholder = goi; $('#eChuMaXem').textContent = ma ? tv('chuMaXem', { m: ma }) : '';
+      };
+      cm.addEventListener('input', () => { cm.value = cm.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1); xem(); });
+      $('#eNhom').addEventListener('input', xem);
+      if ($('#eCh')) $('#eCh').addEventListener('change', xem);
+      xem();
+    }
   }
 };
 function recalcHan(ma) {
@@ -5475,6 +5488,7 @@ async function saveMay(ma) {
     hoatDong: $('#eHD') ? $('#eHD').checked : true, phuTrach: $('#ePT').value.trim(), ngayDuaVao: $('#eNDV').value };
   if ($('#eCh')) p.chuyen = $('#eCh').value;
   if ($('#eMaHT')) p.maHT = $('#eMaHT').value.trim();
+  if ($('#eChuMa') && $('#eChuMa').value) p.chuMa = $('#eChuMa').value;
   const fe = $('#eErr'), show = (h) => { fe.innerHTML = h; fe.hidden = false; };
   if (!p.ten) return show(t('THIEU_TEN'));
   if (p.chuKy && !(p.chuKy >= 1 && p.chuKy <= 3650)) return show(t('CHU_KY_SAI'));
@@ -21240,122 +21254,96 @@ function lkTuKhopDS(a) {
   return out;
 }
 
-// ===================== Mã máy theo loại (v2.49) =====================
-// M + 2 số mã loại + 3 số thứ tự: M01020 = loại 01, máy thứ 20. Ghi vào MÃ HIỂN THỊ — mã hệ thống (M130…)
-// giữ nguyên nên lịch sử, công việc, tài liệu, tem QR đã dán không đứt; máy mới tự lấy số kế tiếp của loại.
-SRV_PHAN.push(['maloai', '2.49.0', 'srvMissMaLoai']);
+// ===================== Mã máy theo loại (v2.49, đổi kiểu v2.104) =====================
+// Mã hệ thống = chữ loại + 2 số chuyền + 3 số thứ tự: Q23001 = quạt số 1 chuyền VKY23, T23000 = cụm tủ điện chuyền VKY23,
+// N00005 = máy nén khí không thuộc chuyền. Màn này chỉ đặt chữ loại cho máy, quạt, tủ thêm sau; mã đã có giữ nguyên.
+// Mã hiển thị (VKY-…) gõ tay theo quy cách công ty.
+SRV_PHAN.push(['maloai', '2.49.0', 'srvMissMaLoai'], ['machu', '2.104.0', 'srvMissMaChu']);
 Object.assign(TX, {
-  t_maLoai: ['Mã máy theo loại', '按类别设备编号'], maLoaiSub: ['M + mã loại 2 số + số thứ tự: M01020', 'M + 2位类别代码 + 序号：M01020'],
-  maLoaiHelp: ['Mỗi loại thiết bị một mã 2 chữ số (01–99). Mã máy = M + mã loại + số thứ tự 3 chữ số, vd M01020 là máy thứ 20 của loại 01. Mã này hiện trên mọi màn, tem QR, Excel, tìm kiếm; mã hệ thống cũ vẫn giữ bên trong nên lịch sử và tem QR đã dán không bị ảnh hưởng (nên in lại tem để thấy mã mới). Máy thêm sau tự lấy số kế tiếp của loại.',
-    '每类设备一个2位代码（01–99）。设备编号 = M + 类别代码 + 3位序号，例如 M01020 表示01类第20台。该编号显示在所有页面、二维码标签、Excel和搜索中；原系统编号保留在内部，历史记录和已贴的二维码不受影响（建议重新打印标签以显示新编号）。之后新增的设备自动取该类下一个序号。'],
-  maLoaiCot: ['Mã loại', '类别代码'], maLoaiGiu: ['Giữ nguyên số của máy đã có mã đúng loại (chỉ đánh mã cho máy chưa có)', '已有正确类别编号的设备保持不变（只为没有的设备编号）'],
-  maLoaiXem: ['Sẽ đổi mã {n} máy', '将更改{n}台设备的编号'], maLoaiKhongDoi: ['Không máy nào cần đổi mã', '没有需要更改编号的设备'],
-  maLoaiLuu: ['Lưu mã loại và đánh mã máy', '保存类别代码并编号'], maLoaiXong: ['Đã lưu mã loại, đổi mã {n} máy', '已保存类别代码，更改了{n}台设备编号'],
-  maLoaiSai: ['Mã loại phải là 2 chữ số 01–99', '类别代码须为01–99的2位数字'], maLoaiTrung: ['Hai loại đang trùng mã {m}', '两个类别代码重复：{m}'],
-  maLoaiChuaLoai: ['{n} máy chưa có loại (nhóm) nên chưa đánh mã được', '{n}台设备未设类别，暂无法编号'],
-  maLoaiNTB: ['{n} máy', '{n}台'], maLoaiDay: ['Loại {m} đã quá 999 máy', '{m}类设备已超过999台'],
-  srvMissMaLoai: ['Máy chủ chưa lưu được mã máy theo loại. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不支持按类别编号。请更新 Code.gs 并重新部署。']
+  t_maLoai: ['Mã máy theo loại', '按类别设备编号'], maLoaiSub: ['Chữ loại + số chuyền + số thứ tự: Q23001', '类别字母 + 产线号 + 序号：Q23001'],
+  maLoaiHelp: ['Mã máy = chữ loại + 2 số chuyền (00 nếu không thuộc chuyền) + 3 số thứ tự, vd Q23001 là quạt số 1 chuyền VKY23, số 000 là cụm của chuyền (T23000 tủ điện chuyền VKY23). Đặt chữ cho từng loại để máy, quạt, tủ thêm sau tự lấy số kế tiếp. Mã đã có không đổi. Loại gồm nhiều kiểu máy (vd Máy đóng gói) thì lúc thêm máy gõ chữ riêng ở ô Chữ đầu mã.',
+    '设备编号 = 类别字母 + 2位产线号（不属于产线为00）+ 3位序号，例如 Q23001 表示 VKY23 产线1号风机，000 表示整条产线的组合（T23000 为 VKY23 产线电柜）。为每类设定字母，之后新增的设备、风机、电柜自动取下一个序号。已有编号不变。一类包含多种设备（如包装机）时，新增设备时在“编号首字母”中填写。'],
+  maLoaiCot: ['Chữ loại', '类别字母'], maLoaiDangDung: ['đang dùng {m}', '正在使用 {m}'],
+  maLoaiLuu: ['Lưu chữ loại', '保存类别字母'], maLoaiXong: ['Đã lưu chữ loại', '已保存类别字母'],
+  maLoaiSai: ['Chữ loại là một chữ cái A–Z', '类别字母须为A–Z的一个字母'],
+  maLoaiChuaLoai: ['{n} máy chưa có loại (nhóm): máy mới như vậy lấy chữ M', '{n}台设备未设类别（组）：此类新设备用字母M'],
+  maLoaiNTB: ['{n} máy', '{n}台'],
+  chuMa: ['Chữ đầu mã', '编号首字母'], chuMaXem: ['Mã hệ thống dự kiến: {m}', '预计系统编号：{m}'],
+  srvMissMaLoai: ['Máy chủ chưa lưu được mã máy theo loại. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不支持按类别编号。请更新 Code.gs 并重新部署。'],
+  srvMissMaChu: ['Máy chủ còn đánh mã máy kiểu cũ (M…). Cập nhật Code.gs rồi Triển khai lại.', '服务器仍使用旧编号（M…）。请更新 Code.gs 并重新部署。']
 });
-const ML_RE = /^M(\d{2})(\d{3})$/;
+const ML_RE = /^([A-Z])(\d{2})(\d{3})$/;
+// 2 số chuyền: VKY23 → 23; không thuộc chuyền → 00
+const soCh = (ch) => { const k = /(\d{1,2})$/.exec(String(ch || '').trim()); return k ? k[1].padStart(2, '0') : '00'; };
 // Các loại (nhóm) đang có, thứ tự: thiết bị sản xuất trước, rồi phụ trợ; trong khối theo tên
 function maLoaiNhom() {
   const dem = {};
   (S.V.may || []).forEach((m) => { const g = String(m.nhom || '').trim(); if (g) (dem[g] = dem[g] || { g, n: 0, khoi: khoiCua(m) }).n++; });
   return Object.values(dem).sort((a, b) => (a.khoi === b.khoi ? 0 : a.khoi === 'SX' ? -1 : 1) || a.g.localeCompare(b.g, 'vi'));
 }
-// Kế hoạch đổi mã: loại nào có mã thì xếp máy theo chuyền rồi tên, máy đã đúng dạng giữ số (nếu chọn giữ)
-function maLoaiKeHoach(p) {
-  const out = [], trungMa = {};
-  maLoaiNhom().forEach(({ g }) => {
-    const code = p.ma[g];
-    if (!/^\d{2}$/.test(code || '') || code === '00') return;
-    const ds = (S.V.may || []).filter((m) => String(m.nhom || '').trim() === g).slice().sort(sapMay);
-    let n = 0;
-    const giu = new Set();
-    if (p.giu) ds.forEach((m) => { const k = ML_RE.exec(String(m.maHT || '').toUpperCase()); if (k && k[1] === code && !trungMa[m.maHT.toUpperCase()]) { trungMa[m.maHT.toUpperCase()] = 1; giu.add(m.ma); n = Math.max(n, +k[2]); } });
-    ds.forEach((m) => {
-      if (giu.has(m.ma)) return;
-      n++;
-      const moi = 'M' + code + String(n).padStart(3, '0');
-      if (n > 999) { out.day = g; return; }
-      if (String(m.maHT || '').toUpperCase() !== moi) out.push({ m, cu: mh(m.ma), moi });
-    });
+// Chữ đang dùng trong một loại (mã hệ thống và mã từng quạt), nhiều nhất trước
+function chuDangDung(g) {
+  const dem = {};
+  (S.V.may || []).forEach((m) => {
+    if (String(m.nhom || '').trim() !== g) return;
+    const k = ML_RE.exec(String(m.ma || '').toUpperCase()); if (k) dem[k[1]] = (dem[k[1]] || 0) + 1;
+    quatCua(m).forEach((q) => { const k2 = ML_RE.exec(q.maDV || ''); if (k2) dem[k2[1]] = (dem[k2[1]] || 0) + 1; });
   });
-  return out;
+  return Object.keys(dem).sort().sort((a, b) => dem[b] - dem[a]);
 }
-function maLoaiLoi(p) {
-  const da = {};
-  for (const { g } of maLoaiNhom()) {
-    const v = String(p.ma[g] || '').trim();
-    if (!v) continue;
-    if (!/^\d{2}$/.test(v) || v === '00') return tv('maLoaiSai') + ': ' + g;
-    if (da[v]) return tv('maLoaiTrung', { m: v + ' (' + da[v] + ' / ' + g + ')' });
-    da[v] = g;
-  }
-  return '';
+// Chữ của loại: đã đặt ở màn này, chưa thì chữ dùng nhiều nhất (giống máy chủ)
+function chuCuaLoai(g) {
+  const luu = (S.base && S.base.caiDat && S.base.caiDat.maLoai) || {}, v = String(luu[g] || '').toUpperCase();
+  return /^[A-Z]$/.test(v) ? v : chuDangDung(g)[0] || '';
 }
-const maLoaiXemHtml = (p) => {
-  const loi = maLoaiLoi(p);
-  if (loi) return `<div class="err">${esc(loi)}</div>`;
-  const kh = maLoaiKeHoach(p);
-  if (kh.day) return `<div class="err">${esc(tv('maLoaiDay', { m: kh.day }))}</div>`;
-  if (!kh.length) return `<div class="help">${t('maLoaiKhongDoi')}</div>`;
-  return `<div class="lshd" style="margin-top:4px">${esc(tv('maLoaiXem', { n: kh.length }))}<span class="zi">${esc(tz('maLoaiXem', { n: kh.length }))}</span></div>
-    <div class="list">${kh.slice(0, 60).map((x) => `<div class="row"><div class="main"><div class="nm">${esc(x.m.ten)}</div>
-      <div class="sub mono">${esc(x.cu)} → <b>${esc(x.moi)}</b></div></div></div>`).join('')}
-    ${kh.length > 60 ? `<div class="pad help">… và ${kh.length - 60} máy nữa</div>` : ''}</div>`;
-};
+// Mã kế tiếp dự kiến (máy chủ cấp mã thật, tính cả máy đã xoá)
+function maKeXem(chu, ch, cum) {
+  const dau = chu + soCh(ch), dung = new Set();
+  (S.V.may || []).forEach((m) => { dung.add(String(m.ma || '').toUpperCase()); if (m.maHT) dung.add(String(m.maHT).toUpperCase()); quatCua(m).forEach((q) => { if (q.maDV) dung.add(q.maDV); }); });
+  (S.V.ch || []).forEach((c) => { dung.add(String(c.ma || '').toUpperCase()); if (c.maHT) dung.add(String(c.maHT).toUpperCase()); });
+  if (cum && !dung.has(dau + '000')) return dau + '000';
+  let n = 0;
+  dung.forEach((v) => { const k = ML_RE.exec(v); if (k && k[1] + k[2] === dau) n = Math.max(n, +k[3]); });
+  let ma;
+  do { n++; ma = dau + String(n).padStart(3, '0'); } while (dung.has(ma));
+  return n > 999 ? '' : ma;
+}
 VIEWS.maLoai = {
   html(p) {
     if (!p.ma) {
-      // Lấy mã đã lưu; loại chưa có thì gợi ý số trống kế tiếp theo thứ tự
-      const luu = (S.base && S.base.caiDat && S.base.caiDat.maLoai) || {}, dung = new Set(Object.values(luu));
-      p.ma = {}; p.giu = true;
-      let k = 1;
-      maLoaiNhom().forEach(({ g }) => {
-        if (luu[g]) { p.ma[g] = luu[g]; return; }
-        while (dung.has(String(k).padStart(2, '0'))) k++;
-        p.ma[g] = String(k).padStart(2, '0'); dung.add(p.ma[g]);
-      });
+      const luu = (S.base && S.base.caiDat && S.base.caiDat.maLoai) || {};
+      p.ma = {};
+      maLoaiNhom().forEach(({ g }) => { const v = String(luu[g] || '').toUpperCase(); p.ma[g] = /^[A-Z]$/.test(v) ? v : ''; });
     }
-    let o = srvOld('maloai') ? srvWarn('maloai') : '';
+    const cu = srvOld('machu');
+    let o = srvOld('maloai') ? srvWarn('maloai') : cu ? srvWarn('machu') : '';
     o += `${hoiDong('maLoaiHelp', null, 'margin:0 0 4px')}`;
     const nh = maLoaiNhom(), chua = (S.V.may || []).filter((m) => !String(m.nhom || '').trim()).length;
-    o += sec('maLoaiCot', nh.length) + `<div class="card">${nh.map(({ g, n }) => `<div class="xuatrow mlrow">
-      <span style="flex:1;min-width:0"><b>${esc(g)}</b><br><small class="help">${esc(tv('maLoaiNTB', { n }))} · <span class="mono" data-mlvd="${esc(g)}">${esc(/^\d{2}$/.test(p.ma[g] || '') ? 'M' + p.ma[g] + '001 – M' + p.ma[g] + String(n).padStart(3, '0') : '—')}</span></small></span>
-      <input class="inp mono mlinp" data-ml="${esc(g)}" value="${esc(p.ma[g] || '')}" inputmode="numeric" maxlength="2" aria-label="${esc(tp('maLoaiCot'))}"></div>`).join('')}</div>`;
+    o += sec('maLoaiCot', nh.length) + `<div class="card">${nh.map(({ g, n }) => { const dd = chuDangDung(g);
+      return `<div class="xuatrow mlrow">
+      <span style="flex:1;min-width:0"><b>${esc(g)}</b><br><small class="help">${esc(tv('maLoaiNTB', { n }))}${dd.length ? ' · ' + esc(tv('maLoaiDangDung', { m: dd.join(', ') })) : ''}</small></span>
+      <input class="inp mono mlinp" data-ml="${esc(g)}" value="${esc(p.ma[g] || '')}" placeholder="${esc(dd[0] || '')}" maxlength="1" autocapitalize="characters" aria-label="${esc(tp('maLoaiCot'))}"></div>`; }).join('')}</div>`;
     if (chua) o += `<div class="note" style="margin-top:10px">${esc(tv('maLoaiChuaLoai', { n: chua }))} <span class="zi">${esc(tz('maLoaiChuaLoai', { n: chua }))}</span></div>`;
-    o += `<label class="checkrow" style="margin-top:12px"><input type="checkbox" id="mlGiu"${p.giu ? ' checked' : ''}><span>${t('maLoaiGiu')}</span></label>
-      <div id="mlXem" style="margin-top:12px">${maLoaiXemHtml(p)}</div>
-      <div class="err" id="mlErr" hidden></div>
+    o += `<div class="err" id="mlErr" hidden></div>
       <div class="btns" style="margin-top:14px"><button class="btn ghost" data-act="back">${t('cancel')}</button>
-        <button class="btn" data-act="maLoaiLuu"${srvOld('maloai') ? ' disabled' : ''}>${IC.check} ${t('maLoaiLuu')}</button></div>`;
+        <button class="btn" data-act="maLoaiLuu"${srvOld('maloai') || cu ? ' disabled' : ''}>${IC.check} ${t('maLoaiLuu')}</button></div>`;
     return o;
   },
   after(p) {
     $$('[data-ml]').forEach((i) => i.addEventListener('input', () => {
-      i.value = i.value.replace(/\D/g, '').slice(0, 2);
+      i.value = i.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
       p.ma[i.dataset.ml] = i.value;
-      const g = i.dataset.ml, n = (S.V.may || []).filter((m) => String(m.nhom || '').trim() === g).length, vd = $(`[data-mlvd="${CSS.escape(g)}"]`);
-      if (vd) vd.textContent = /^\d{2}$/.test(i.value) ? 'M' + i.value + '001 – M' + i.value + String(n).padStart(3, '0') : '—';
-      $('#mlXem').innerHTML = maLoaiXemHtml(p);
     }));
-    const c = $('#mlGiu');
-    if (c) c.addEventListener('change', () => { p.giu = c.checked; $('#mlXem').innerHTML = maLoaiXemHtml(p); });
   }
 };
 Object.assign(ACT, {
   maLoaiLuu: async (el) => {
-    const p = topV().p, fe = $('#mlErr'), loi = maLoaiLoi(p);
-    if (loi) { fe.textContent = loi; fe.hidden = false; return; }
-    const kh = maLoaiKeHoach(p);
-    if (kh.day) return;
-    const maLoai = {};
-    Object.keys(p.ma).forEach((g) => { if (/^\d{2}$/.test(p.ma[g] || '')) maLoai[g] = p.ma[g]; });
+    const p = topV().p, fe = $('#mlErr'), maLoai = {};
+    Object.keys(p.ma).forEach((g) => { if (/^[A-Z]$/.test(p.ma[g] || '')) maLoai[g] = p.ma[g]; });
     el.disabled = true;
     try {
-      const d = await api('saveMaLoai', { maLoai, gan: kh.map((x) => ({ ma: x.m.ma, maHT: x.moi })) });
-      mergeResult(d); toast(t('maLoaiXong', { n: d.doiMa || 0 })); back();
+      const d = await api('saveMaLoai', { maLoai });
+      mergeResult(d); toast(t('maLoaiXong')); back();
     } catch (e) { el.disabled = false; fe.innerHTML = e.code === 'MANG' ? t('needNet') : errMsg(e); fe.hidden = false; }
   }
 });
@@ -21372,9 +21360,9 @@ Object.assign(TX, {
     '风机不做定期保养，仅登记。点击某产线的风机数量查看每台风机；点击某台风机查看参数和该台的维修记录。'],
   qgChuaGan: ['Chưa gắn chuyền', '未分配产线'], qgTim: ['Tìm: mã quạt, chuyền, số quạt, model', '搜索：风机编号、产线、序号、型号'],
   qgDanhMa: ['Đánh mã cho từng quạt ({n} quạt chưa có mã)', '为每台风机编号（{n}台未编号）'], qgDanhMaTD: ['Đánh mã cho từng quạt', '为每台风机编号'],
-  qgDanhMaHelp: ['Mỗi quạt một mã riêng = M + mã loại 2 số + số thứ tự (vd M01003), vẫn gộp theo chuyền như cũ. Quạt đã có mã giữ nguyên; quạt thêm sau tự lấy số kế tiếp. Gõ hoặc quét mã quạt là mở đúng quạt đó.',
-    '每台风机一个独立编号 = M + 2位类别代码 + 序号（例 M01003），仍按产线合并。已有编号的保持不变；之后新增的自动取下一个序号。输入或扫描风机编号即可打开该风机。'],
-  qgDanhMaOk: ['Đánh mã', '编号'], qgDanhMaXong: ['Đã đánh mã {n} quạt', '已为{n}台风机编号'], qgMaLoai: ['Mã loại 2 số', '2位类别代码'],
+  qgDanhMaHelp: ['Mỗi quạt một mã riêng = chữ loại + 2 số chuyền + số thứ tự (vd Q23003 là quạt số 3 chuyền VKY23), vẫn gộp theo chuyền như cũ. Quạt đã có mã đúng chữ và chuyền giữ nguyên; quạt thêm sau tự lấy số kế tiếp của chuyền. Gõ hoặc quét mã quạt là mở đúng quạt đó.',
+    '每台风机一个独立编号 = 类别字母 + 2位产线号 + 序号（例 Q23003 为 VKY23 产线3号风机），仍按产线合并。字母和产线正确的已有编号保持不变；之后新增的自动取该产线下一个序号。输入或扫描风机编号即可打开该风机。'],
+  qgDanhMaOk: ['Đánh mã', '编号'], qgDanhMaXong: ['Đã đánh mã {n} quạt', '已为{n}台风机编号'], qgMaLoai: ['Chữ loại', '类别字母'],
   qgMaDung: ['Mã loại {c} đã dùng cho {g} — chọn số khác', '类别代码{c}已用于{g}——请换一个'], srvMissMaDV: ['Máy chủ chưa đánh mã từng quạt được. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不支持为每台风机编号。请更新 Code.gs 并重新部署。'],
   qgKhong: ['Chưa có quạt gió nào trong danh sách thiết bị', '设备列表中暂无风机'],
   qgLS: ['Lịch sử sửa chữa của quạt này', '该风机维修记录'], qgChuaSua: ['Chưa sửa lần nào', '暂无维修记录'],
@@ -21408,8 +21396,8 @@ Object.assign(TX, {
     '在上方选择设备类别。点击某产线的设备数量查看每台设备；点击某台设备查看参数和该台的维修记录。'],
   qgTimTB: ['Tìm: mã máy, chuyền, tên, model', '搜索：设备编号、产线、名称、型号'], qgKhongTB: ['Loại này chưa có thiết bị nào', '该类别暂无设备'],
   qgDanhMaTB: ['Đánh mã cho từng máy ({n} máy chưa có mã)', '为每台设备编号（{n}台未编号）'], qgDanhMaTDTB: ['Đánh mã cho từng máy', '为每台设备编号'],
-  qgDanhMaHelpTB: ['Mỗi máy trong bản ghi gộp một mã riêng = M + mã loại 2 số + số thứ tự, vẫn gộp theo chuyền như cũ. Máy đã có mã giữ nguyên; máy thêm sau tự lấy số kế tiếp.',
-    '合并记录中的每台设备一个独立编号 = M + 2位类别代码 + 序号，仍按产线合并。已有编号的保持不变；之后新增的自动取下一个序号。'],
+  qgDanhMaHelpTB: ['Mỗi máy trong bản ghi gộp một mã riêng = chữ loại + 2 số chuyền + số thứ tự (vd T23001), vẫn gộp theo chuyền như cũ. Máy đã có mã đúng chữ và chuyền giữ nguyên; máy thêm sau tự lấy số kế tiếp của chuyền.',
+    '合并记录中的每台设备一个独立编号 = 类别字母 + 2位产线号 + 序号（例 T23001），仍按产线合并。字母和产线正确的已有编号保持不变；之后新增的自动取该产线下一个序号。'],
   qgDanhMaXongTB: ['Đã đánh mã {n} máy', '已为{n}台设备编号'],
   qgLSTB: ['Lịch sử sửa chữa của máy này', '该设备维修记录'], qgGhiSCTB: ['Ghi sửa chữa máy này', '记录该设备维修'],
   qgThemTB: ['Thêm máy', '新增设备'], qgThemChTB: ['Thêm máy vào chuyền này', '为该产线新增设备'], qgBoTB: ['Bỏ máy', '移除设备'],
@@ -21521,7 +21509,7 @@ VIEWS.quatGio = {
 };
 Object.assign(TITLES, { quatGio: 't_quatGio', chBang: 't_chBang' });
 // Các loại có quạt chưa có mã riêng → nút đánh mã (mỗi loại một nút)
-// Nhãn quạt trong lịch sử: "M01003 · Quạt số 3"
+// Nhãn quạt trong lịch sử: "Q23003 · Quạt số 3"
 function dvNhan(ma, ten) { const m = S.V.byMa[ma], q = m && quatCua(m).find((x) => x.ten === ten); return q && q.maDV ? q.maDV + ' · ' + ten : ten; }
 function qgThieuMaHtml(g0) {
   if (!(can('may') && can('suatb'))) return '';
@@ -21529,52 +21517,41 @@ function qgThieuMaHtml(g0) {
   activeMay().filter((m) => tbLoc(g0)(m) && (m.chiTiet || []).length).forEach((m) => { quatCua(m).forEach((q) => { if (!q.maDV) by[m.nhom] = (by[m.nhom] || 0) + 1; }); });
   return Object.keys(by).map((g) => `<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="qgDanhMa" data-g="${esc(g)}">${IC.qr} ${esc(tv(K('qgDanhMa'), { n: by[g] }))}<span class="zi">${esc(tz(K('qgDanhMa'), { n: by[g] }))}</span></button></div>`).join('');
 }
-// Mã loại gợi ý: đã đặt / suy ra từ mã quạt đã có / số trống đầu tiên
-function qgMaLoaiGoiY(g) {
-  const luu = (S.base && S.base.caiDat && S.base.caiDat.maLoai) || {};
-  if (/^\d{2}$/.test(luu[g] || '')) return luu[g];
-  const cs = new Set(), dung = new Set(Object.keys(luu).filter((k) => k !== g).map((k) => luu[k]));
-  (S.V.may || []).forEach((m) => {
-    const k = ML_RE.exec(String(m.maHT || '').toUpperCase()); if (k && m.nhom !== g) dung.add(k[1]);
-    quatCua(m).forEach((q) => { const k2 = ML_RE.exec(q.maDV); if (k2) (m.nhom === g ? cs : dung).add(k2[1]); });
-  });
-  if (cs.size === 1) return [...cs][0];
-  for (let i = 1; i < 100; i++) { const v = String(i).padStart(2, '0'); if (!dung.has(v)) return v; }
-  return '';
-}
-function qgMaKhac(g, code) {
-  const luu = (S.base && S.base.caiDat && S.base.caiDat.maLoai) || {};
-  const k1 = Object.keys(luu).find((k) => k !== g && luu[k] === code); if (k1) return k1;
-  const m = (S.V.may || []).find((x) => x.nhom !== g && ((ML_RE.exec(String(x.maHT || '').toUpperCase()) || [])[1] === code || quatCua(x).some((q) => (ML_RE.exec(q.maDV) || [])[1] === code)));
-  return m ? m.nhom || m.ten : '';
-}
+// Đánh mã từng quạt: chữ loại + số chuyền + số thứ tự trong chuyền (Q23001…); quạt đã có mã đúng chữ + chuyền giữ nguyên
 function qgDanhMaMo(g) {
-  S.f.qgDM = { g, code: qgMaLoaiGoiY(g) };
+  S.f.qgDM = { g, code: chuCuaLoai(g) || 'Q' };
   const ve = () => {
-    const f = S.f.qgDM, sai = !/^\d{2}$/.test(f.code || '') || f.code === '00';
-    if (sai) return `<div class="err">${t('maLoaiSai')}</div>`;
-    const khac = qgMaKhac(f.g, f.code);
-    if (khac) return `<div class="err">${esc(tv(K('qgMaDung'), { c: f.code, g: khac }))}</div>`;
-    // Xem trước: theo chuyền rồi thứ tự quạt; quạt đã có mã đúng loại giữ nguyên
-    let n = 0;
-    (S.V.may || []).forEach((m) => { const k = ML_RE.exec(String(m.maHT || '').toUpperCase()); if (k && k[1] === f.code) n = Math.max(n, +k[2]); quatCua(m).forEach((q) => { const k2 = ML_RE.exec(q.maDV); if (k2 && k2[1] === f.code) n = Math.max(n, +k2[2]); }); });
-    const out = [];
-    quatTheoChuyen(f.g).forEach(({ ch, ds }) => ds.filter((q) => q.m.nhom === f.g && (q.m.chiTiet || []).length).forEach((q) => {
-      const k = ML_RE.exec(q.maDV);
-      out.push({ ch, ten: q.ten, ma: k && k[1] === f.code ? q.maDV : 'M' + f.code + String(++n).padStart(3, '0'), giu: !!(k && k[1] === f.code) });
-    }));
+    const f = S.f.qgDM;
+    if (!/^[A-Z]$/.test(f.code || '')) return `<div class="err">${t('maLoaiSai')}</div>`;
+    // Xem trước: theo chuyền rồi thứ tự quạt
+    const recs = new Set();
+    quatTheoChuyen(f.g).forEach(({ ds }) => ds.forEach((q) => { if (q.m.nhom === f.g && (q.m.chiTiet || []).length) recs.add(q.m.ma); }));
+    const dung = new Set();
+    (S.V.may || []).forEach((m) => { dung.add(String(m.ma || '').toUpperCase()); if (m.maHT) dung.add(String(m.maHT).toUpperCase()); if (!recs.has(m.ma)) quatCua(m).forEach((q) => { if (q.maDV) dung.add(q.maDV); }); });
+    (S.V.ch || []).forEach((c) => { dung.add(String(c.ma || '').toUpperCase()); if (c.maHT) dung.add(String(c.maHT).toUpperCase()); });
+    const rows = [];
+    quatTheoChuyen(f.g).forEach(({ ch, ds }) => ds.filter((q) => recs.has(q.m.ma)).forEach((q) => rows.push({ ch, q })));
+    rows.forEach((x) => { const k = ML_RE.exec(x.q.maDV || ''); if (k && k[1] + k[2] === f.code + soCh(x.q.m.chuyen) && !dung.has(x.q.maDV)) { x.giu = true; dung.add(x.q.maDV); } });
+    const out = rows.map((x) => {
+      if (x.giu) return { ch: x.ch, ten: x.q.ten, ma: x.q.maDV, giu: true };
+      const dau = f.code + soCh(x.q.m.chuyen);
+      let n = 0; dung.forEach((v) => { const k = ML_RE.exec(v); if (k && k[1] + k[2] === dau) n = Math.max(n, +k[3]); });
+      const ma = dau + String(n + 1).padStart(3, '0'); dung.add(ma);
+      return { ch: x.ch, ten: x.q.ten, ma, giu: false };
+    });
     return `<div class="lshd">${esc(tv(K('qgSub'), { n: out.length, c: new Set(out.map((x) => x.ch).filter(Boolean)).size }))}</div>
       <div class="list">${out.slice(0, 120).map((x) => `<div class="row"><div class="main"><div class="nm"><span class="code">${esc(x.ma)}</span> ${esc(x.ten)}</div>
         <div class="sub">${esc(x.ch ? tv('chuyenNgan') + ' ' + x.ch : tv(K('qgChuaGan')))}${x.giu ? ' · ✓' : ''}</div></div></div>`).join('')}</div>`;
   };
+  const cu = srvOld('madv') || srvOld('machu');
   openSheet(`<div class="grab"></div><h3>${tv(K('qgDanhMaTD'))}<span class="zi">${tz(K('qgDanhMaTD'))}</span></h3>
-    ${srvOld('madv') ? srvWarn('madv') : ''}
+    ${srvOld('madv') ? srvWarn('madv') : srvOld('machu') ? srvWarn('machu') : ''}
     ${hoiDong(K('qgDanhMaHelp'), null, 'margin:4px 0 10px')}
-    <label class="fld"><span>${esc(tv(K('qgMaLoai')))} · ${esc(g)}<span class="zi">${esc(tz(K('qgMaLoai')))}</span></span><input class="inp mono mlinp" id="qgCode" inputmode="numeric" maxlength="2" value="${esc(S.f.qgDM.code)}" style="width:90px"></label>
+    <label class="fld"><span>${esc(tv(K('qgMaLoai')))} · ${esc(g)}<span class="zi">${esc(tz(K('qgMaLoai')))}</span></span><input class="inp mono mlinp" id="qgCode" maxlength="1" autocapitalize="characters" value="${esc(S.f.qgDM.code)}" style="width:90px"></label>
     <div id="qgDMXem" style="margin-top:8px">${ve()}</div><div class="err" id="qgDMErr" hidden></div>
     <div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="closeSheet">${t('cancel')}</button>
-      <button class="btn" data-act="qgDanhMaOk"${srvOld('madv') ? ' disabled' : ''}>${IC.check} ${t(K('qgDanhMaOk'))}</button></div>`, (bg) => {
-    $('#qgCode', bg).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); S.f.qgDM.code = e.target.value; $('#qgDMXem').innerHTML = ve(); });
+      <button class="btn" data-act="qgDanhMaOk"${cu ? ' disabled' : ''}>${IC.check} ${t(K('qgDanhMaOk'))}</button></div>`, (bg) => {
+    $('#qgCode', bg).addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1); S.f.qgDM.code = e.target.value; $('#qgDMXem').innerHTML = ve(); });
   });
 }
 function qgXemMo(ma, i) {
@@ -21641,7 +21618,7 @@ Object.assign(ACT, {
   qgDanhMaOk: async (el) => {
     const f = S.f.qgDM; if (!f) return;
     const fe = $('#qgDMErr');
-    if (!/^\d{2}$/.test(f.code || '') || f.code === '00' || qgMaKhac(f.g, f.code)) return;
+    if (!/^[A-Z]$/.test(f.code || '')) return;
     el.disabled = true;
     try { const d = await api('unitCodes', { nhom: f.g, maLoai: f.code }); mergeResult(d); closeSheet(); toast(t(K('qgDanhMaXong'), { n: d.doiMa || 0 })); render(); }
     catch (e) { el.disabled = false; fe.innerHTML = e.code === 'MANG' ? t('needNet') : errMsg(e); fe.hidden = false; }

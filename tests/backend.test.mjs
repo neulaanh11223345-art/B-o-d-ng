@@ -709,38 +709,40 @@ test('mã hiển thị: tự đặt cho chuyền và máy, không trùng, đổi
   assert.equal(ok(sua('')).may.maHT, '', 'xoá mã hiển thị');
 });
 
-test('mã máy theo loại: M + mã loại 2 số + số thứ tự 3 số; ghi vào mã hiển thị, mã hệ thống giữ nguyên; máy mới tự lấy mã', () => {
+test('mã máy kiểu mới: chữ loại + 2 số chuyền + 3 số thứ tự; bảng chữ loại không đổi mã đã có; máy mới tự lấy mã', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
   const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
   let d = ok(b.call('data', {}, ql));
-  const hb = d.may.filter((x) => x.nhom === 'Máy hút bụi · 吸尘器');
+  const HB = 'Máy hút bụi · 吸尘器', BN = 'Bơm nước · 水泵';
+  const hb = d.may.filter((x) => x.nhom === HB);
   assert.ok(hb.length >= 3);
-  err(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '01' } }, kt), 'KHONG_QUYEN');
-  err(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '1' } }, ql), 'MA_LOAI_SAI');
-  err(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '01', 'Bơm nước · 水泵': '01' } }, ql), 'MA_LOAI_TRUNG');
-  const gan = hb.map((m, i) => ({ ma: m.ma, maHT: 'M01' + String(i + 1).padStart(3, '0') }));
-  err(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '01' }, gan: [{ ma: hb[0].ma, maHT: 'X01' }] }, ql), 'MA_HT_SAI');
-  err(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '01' }, gan: [gan[0], { ma: hb[1].ma, maHT: gan[0].maHT }] }, ql), 'MA_HT_TRUNG');
-  const r = ok(b.call('saveMaLoai', { maLoai: { 'Máy hút bụi · 吸尘器': '01', 'Bơm nước · 水泵': '02' }, gan }, ql));
-  assert.equal(r.doiMa, hb.length);
-  assert.deepEqual(r.caiDat.maLoai, { 'Máy hút bụi · 吸尘器': '01', 'Bơm nước · 水泵': '02' });
+  err(b.call('saveMaLoai', { maLoai: { [HB]: 'H' } }, kt), 'KHONG_QUYEN');
+  err(b.call('saveMaLoai', { maLoai: { [HB]: '01' } }, ql), 'MA_LOAI_SAI');
+  err(b.call('saveMaLoai', { maLoai: { [HB]: 'HH' } }, ql), 'MA_LOAI_SAI');
+  err(b.call('saveMaLoai', { maLoai: { [HB]: '01' }, gan: [{ ma: hb[0].ma, maHT: 'M01001' }] }, ql), 'MA_LOAI_SAI', 'app cũ gửi kế hoạch đổi mã: từ chối');
+  const r = ok(b.call('saveMaLoai', { maLoai: { [HB]: 'h', [BN]: 'W' } }, ql));
+  assert.equal(r.doiMa, 0);
+  assert.deepEqual(r.caiDat.maLoai, { [HB]: 'H', [BN]: 'W' });
   d = ok(b.call('data', {}, ql));
-  hb.forEach((m, i) => {
-    const x = d.may.find((y) => y.ma === m.ma);
-    assert.equal(x.maHT, gan[i].maHT, 'mã hiển thị mới'); assert.equal(x.ten, m.ten, 'các ô khác giữ nguyên'); assert.equal(x.chuKy, m.chuKy);
-  });
-  assert.deepEqual(d.caiDat.maLoai, { 'Máy hút bụi · 吸尘器': '01', 'Bơm nước · 水泵': '02' }, 'app nhận bảng mã loại');
-  // Máy mới thêm bằng form: tự lấy số kế tiếp của loại
-  const moi = ok(b.call('saveMachine', { ten: 'Máy hút bụi mới', nhom: 'Máy hút bụi · 吸尘器', chuKy: 30, hanKeTiep: '2026-11-01' }, ql)).may;
-  assert.equal(moi.maHT, 'M01' + String(hb.length + 1).padStart(3, '0'));
-  assert.match(moi.ma, /^M\d{3}$/, 'mã hệ thống vẫn đánh như cũ');
-  // Nhập từ file: hai máy mới loại Bơm nước → M02001, M02002 (bơm cũ chưa đánh mã)
-  const nh = ok(b.call('importMachines', { rows: [{ ten: 'Bơm A', nhom: 'Bơm nước · 水泵' }, { ten: 'Bơm B', nhom: 'Bơm nước · 水泵' }] }, ql));
+  hb.forEach((m) => { const x = d.may.find((y) => y.ma === m.ma); assert.equal(x.maHT, m.maHT, 'mã đã có không đổi'); });
+  assert.deepEqual(d.caiDat.maLoai, { [HB]: 'H', [BN]: 'W' }, 'app nhận bảng chữ loại');
+  // Máy mới thêm bằng form: chữ loại + số chuyền + số kế tiếp; mã hiển thị để trống (gõ tay theo quy cách công ty)
+  const add = (x) => ok(b.call('saveMachine', Object.assign({ chuKy: 30, hanKeTiep: '2026-11-01' }, x), ql)).may;
+  const a1 = add({ ten: 'Máy hút bụi VKY01 mới', nhom: HB, chuyen: 'VKY01' });
+  assert.equal(a1.ma, 'H01001'); assert.equal(a1.maHT, '');
+  assert.equal(add({ ten: 'Máy hút bụi VKY01 mới 2', nhom: HB, chuyen: 'VKY01' }).ma, 'H01002');
+  assert.equal(add({ ten: 'Máy hút bụi lẻ', nhom: HB }).ma, 'H00001', 'không thuộc chuyền: 00');
+  assert.equal(add({ ten: 'Máy xếp hàng thử', nhom: HB, chuyen: 'VKY02', chuMa: 'x' }).ma, 'X02001', 'chữ đầu mã gõ ở form');
+  assert.equal(add({ ten: 'Máy chữ sai', nhom: HB, chuMa: '1' }).ma, 'H00002', 'chữ sai thì lấy chữ của loại');
+  // Nhập từ file: hai máy mới loại Bơm nước → W00001, W00002
+  const nh = ok(b.call('importMachines', { rows: [{ ten: 'Bơm A', nhom: BN }, { ten: 'Bơm B', nhom: BN }] }, ql));
   assert.equal(nh.them, 2);
-  const bom = nh.dsMay.filter((x) => x.ten === 'Bơm A' || x.ten === 'Bơm B').map((x) => x.maHT).sort();
-  assert.deepEqual(bom, ['M02001', 'M02002']);
-  // Loại chưa có mã: máy mới không tự đặt mã hiển thị
-  assert.equal(ok(b.call('saveMachine', { ten: 'Máy lạ', nhom: 'Loại chưa có mã', chuKy: 0 }, ql)).may.maHT, '');
+  assert.deepEqual(nh.dsMay.filter((x) => x.ten === 'Bơm A' || x.ten === 'Bơm B').map((x) => x.ma).sort(), ['W00001', 'W00002']);
+  // Loại chưa có chữ và chưa máy nào mã kiểu mới: chữ M
+  assert.equal(add({ ten: 'Máy lạ', nhom: 'Loại chưa có mã', chuKy: 0 }).ma, 'M00001');
+  // Máy đã xoá vẫn giữ số: máy sau không lấy lại số đó
+  ok(b.call('deleteMachines', { ma: ['H00002'] }, ql));
+  assert.equal(add({ ten: 'Máy hút bụi lẻ 3', nhom: HB }).ma, 'H00003');
 });
 
 test('sửa chữa / nghiệm thu ghi được quạt nào trong bản ghi quạt gió gộp của chuyền (DvMay)', () => {
@@ -770,18 +772,18 @@ test('thêm / sửa / chuyển chuyền / bỏ một quạt ngay trong app: vẫ
   ok(b.call('importMachines', { rows: [
     { ten: 'Quạt gió chuyền VKY01 (2 quạt)', nhom: G, chuyen: 'VKY01', chiTiet: ct(2, 15), thongSo: [['Số quạt', '2'], ['Tổng công suất', '30']] },
     { ten: 'Quạt gió chưa gắn chuyền (1 quạt)', nhom: G, chiTiet: ct(1, 11) }] }, ql));
-  ok(b.call('unitCodes', { nhom: G, maLoai: '61' }, ql));
+  ok(b.call('unitCodes', { nhom: G, maLoai: 'Q' }, ql));
   let d = ok(b.call('data', {}, ql));
   const v1 = d.may.find((x) => x.chuyen === 'VKY01' && x.nhom === G), dp = d.may.find((x) => x.ten.indexOf('chưa gắn') > 0);
   const dvTen = (m) => m.chiTiet.map((c) => c.cot.find((k) => k[0] === 'Tên')[1]);
   const dvMa = (m) => m.chiTiet.map((c) => (c.cot.find((k) => k[0] === 'Mã máy') || [])[1]);
-  assert.deepEqual(dvMa(v1), ['M61001', 'M61002']); assert.deepEqual(dvMa(dp), ['M61003']);
+  assert.deepEqual(dvMa(v1), ['Q01001', 'Q01002']); assert.deepEqual(dvMa(dp), ['Q00001']);
 
   // Kỹ thuật không được thêm
   err(b.call('saveUnit', { nhom: G, chuyen: 'VKY01', cot: [] }, kt), 'KHONG_QUYEN');
   // Thêm quạt vào VKY01: tên tự đặt số kế tiếp, mã kế tiếp, tên bản ghi và thông số cập nhật
   let r = ok(b.call('saveUnit', { nhom: G, chuyen: 'VKY01', cot: [['Công suất (kW)', '22'], ['Mã máy', 'GIA']] }, ql));
-  assert.deepEqual(r.donVi, { ma: v1.ma, i: 2, maDV: 'M61004', ten: 'Quạt số 3' });
+  assert.deepEqual(r.donVi, { ma: v1.ma, i: 2, maDV: 'Q01003', ten: 'Quạt số 3' });
   let m = r.dsMay.find((x) => x.ma === v1.ma);
   assert.equal(m.ten, 'Quạt gió chuyền VKY01 (3 quạt)');
   assert.deepEqual(m.thongSo, [['Số quạt', '3'], ['Tổng công suất', '52']]);
@@ -793,14 +795,14 @@ test('thêm / sửa / chuyển chuyền / bỏ một quạt ngay trong app: vẫ
   r = ok(b.call('saveUnit', { nhom: G, chuyen: 'VKY02', ten: 'Quạt hút bụi số 1', cot: [['Công suất (kW)', '30']] }, ql));
   const v2 = r.dsMay[0];
   assert.equal(v2.ten, 'Quạt gió · 风机 chuyền VKY02 (1 quạt)'); assert.equal(v2.chuyen, 'VKY02'); assert.equal(v2.chuKy, 0); assert.equal(v2.hoatDong, true);
-  assert.equal(r.donVi.maDV, 'M61005');
+  assert.equal(v2.ma, 'Q02000', 'bản ghi gộp của chuyền mới lấy số 000'); assert.equal(r.donVi.maDV, 'Q02001');
 
   // Quạt dự phòng có lịch sử sửa → lắp lên VKY01: mã giữ, lịch sử đi theo, bản ghi dự phòng rỗng thì ngừng theo dõi
   const sc = ok(b.call('saveRepair', { moTa: 'Kêu', nguyenNhan: 'Vòng bi', ketQua: 'Thay', ma: dp.ma, dvMay: 'Quạt số 1', linhKien: [] }, kt)).congViec;
   const nt = ok(b.call('saveAccept', { ma: dp.ma, tenTB: 'Quạt dự phòng', dvMay: 'Quạt số 1', truoc: { chung: { tenTB: 'x' }, muc: {}, ky: {} } }, ql)).nghiemThu;
   err(b.call('saveUnit', { ma: dp.ma, i: 0, xoa: true }, ql), 'CON_LICH_SU');
   r = ok(b.call('saveUnit', { ma: dp.ma, i: 0, chuyen: 'VKY01', cot: [['Công suất (kW)', '11']] }, ql));
-  assert.deepEqual(r.donVi, { ma: v1.ma, i: 3, maDV: 'M61003', ten: 'Quạt số 4' });
+  assert.deepEqual(r.donVi, { ma: v1.ma, i: 3, maDV: 'Q00001', ten: 'Quạt số 4' }, 'đổi chuyền: mã giữ nguyên để tem QR đã dán vẫn đúng');
   assert.equal(r.dsMay.find((x) => x.ma === dp.ma).hoatDong, false);
   assert.equal(r.dsMay.find((x) => x.ma === dp.ma).ten, 'Quạt gió chưa gắn chuyền (0 quạt)');
   assert.equal(r.dsMay.find((x) => x.ma === v1.ma).ten, 'Quạt gió chuyền VKY01 (4 quạt)');
@@ -808,7 +810,7 @@ test('thêm / sửa / chuyển chuyền / bỏ một quạt ngay trong app: vẫ
   assert.deepEqual([r.dsNghiemThu[0].id, r.dsNghiemThu[0].ma, r.dsNghiemThu[0].dvMay], [nt.id, v1.ma, 'Quạt số 4']);
   // Tháo xuống dự phòng lại: bản ghi dự phòng cũ hoạt động lại
   r = ok(b.call('saveUnit', { ma: v1.ma, i: 3, chuyen: '', ten: 'Quạt số 1', cot: [] }, ql));
-  assert.equal(r.donVi.ma, dp.ma); assert.equal(r.donVi.maDV, 'M61003');
+  assert.equal(r.donVi.ma, dp.ma); assert.equal(r.donVi.maDV, 'Q00001');
   assert.equal(r.dsMay.find((x) => x.ma === dp.ma).hoatDong, true);
   // Sửa tên tại chỗ: lịch sử đổi tên theo
   r = ok(b.call('saveUnit', { ma: dp.ma, i: 0, chuyen: '', ten: 'Quạt DP 1', cot: [] }, ql));
@@ -902,19 +904,20 @@ test('chuyền đang sản xuất sản phẩm nào: chỉ tài khoản xem đư
   assert.deepEqual([c.spDang, c.spTu], ['', ''], 'bỏ chọn');
 });
 
-test('máy chỉnh lệch: loại đã đặt mã loại thì cái đầu tiên thêm vào chuyền cũng tự có mã riêng (in QR); chưa đặt thì chưa có', () => {
+test('máy chỉnh lệch: cái đầu tiên thêm vào chuyền cũng tự có mã riêng (in QR); đặt chữ loại thì theo chữ đó', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
   const ql = b.login('NV002', '222222');
   const G = 'Máy chỉnh lệch · 纠偏器';
   let r = ok(b.call('saveUnit', { nhom: G, chuyen: 'VKY01', cot: [['Model (型号)', 'TEST-CL']] }, ql));
-  assert.equal(r.donVi.maDV, '', 'chưa đặt mã loại: chưa cấp mã');
+  assert.equal(r.donVi.maDV, 'M01001', 'chưa đặt chữ loại: chữ M + số chuyền');
+  assert.equal(r.dsMay[0].ma, 'M01000', 'bản ghi gộp của chuyền lấy số 000');
   assert.equal(r.donVi.ten, 'Chỉnh lệch số 1', 'máy chỉnh lệch đặt tên "Chỉnh lệch số n"');
-  const ml = Object.assign({}, ok(b.call('data', {}, ql)).caiDat.maLoai || {}, { [G]: '45' });
+  const ml = Object.assign({}, ok(b.call('data', {}, ql)).caiDat.maLoai || {}, { [G]: 'J' });
   ok(b.call('saveMaLoai', { maLoai: ml }, ql));
   r = ok(b.call('saveUnit', { nhom: G, chuyen: 'VKY02', ten: 'Chỉnh lệch số 1', cot: [] }, ql));
-  assert.equal(r.donVi.maDV, 'M45001', 'đặt mã loại rồi: cái đầu tiên của chuyền mới cũng có mã');
+  assert.equal(r.donVi.maDV, 'J02001', 'đặt chữ loại rồi: cái đầu tiên của chuyền mới theo chữ đó');
   r = ok(b.call('saveUnit', { nhom: G, chuyen: 'VKY02', cot: [] }, ql));
-  assert.equal(r.donVi.maDV, 'M45002');
+  assert.equal(r.donVi.maDV, 'J02002');
   assert.equal(r.donVi.ten, 'Chỉnh lệch số 2', 'tên theo kiểu đang dùng của loại');
 });
 
@@ -1143,7 +1146,7 @@ test('nhập linh kiện chuyền: nhân viên tìm trong kho, có mã thì gắ
   assert.equal(ok(b.call('catalog', {}, ql)).ds.find((x) => x.ma === '605099001').ton, 5);
 });
 
-test('mỗi quạt một mã riêng nhưng vẫn gộp theo chuyền: đánh mã từng đơn vị, giữ mã cũ, không trùng, quạt mới tự lấy số', () => {
+test('mỗi quạt một mã riêng nhưng vẫn gộp theo chuyền: đánh mã từng đơn vị theo chuyền, giữ mã cũ, không trùng, quạt mới tự lấy số', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
   const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
   const ct = (n) => Array.from({ length: n }, (_, i) => ({ cot: [['Tên', 'Quạt số ' + (i + 1)], ['Công suất (kW)', String(10 + i)]] }));
@@ -1151,29 +1154,29 @@ test('mỗi quạt một mã riêng nhưng vẫn gộp theo chuyền: đánh mã
   ok(b.call('importMachines', { rows: [
     { ten: 'Quạt gió chuyền VKY02 (3 quạt)', nhom: G, chuyen: 'VKY02', chiTiet: ct(3) },
     { ten: 'Quạt gió chuyền VKY01 (2 quạt)', nhom: G, chuyen: 'VKY01', chiTiet: ct(2) }] }, ql));
-  err(b.call('unitCodes', { nhom: G, maLoai: '01' }, kt), 'KHONG_QUYEN');
-  const r = ok(b.call('unitCodes', { nhom: G, maLoai: '01' }, ql));
+  err(b.call('unitCodes', { nhom: G, maLoai: 'Q' }, kt), 'KHONG_QUYEN');
+  err(b.call('unitCodes', { nhom: G, maLoai: '01' }, ql), 'MA_LOAI_SAI');
+  const r = ok(b.call('unitCodes', { nhom: G, maLoai: 'Q' }, ql));
   assert.equal(r.doiMa, 5);
   const ma = (dsMay) => dsMay.filter((x) => x.nhom === G).sort((a, c) => (a.chuyen < c.chuyen ? -1 : 1))
     .map((x) => x.chuyen + ':' + x.chiTiet.map((c) => c.cot[0][0] + '=' + c.cot[0][1]).join(','));
-  assert.deepEqual(ma(r.dsMay), ['VKY01:Mã máy=M01001,Mã máy=M01002', 'VKY02:Mã máy=M01003,Mã máy=M01004,Mã máy=M01005'], 'theo chuyền rồi số quạt, vẫn gộp');
+  assert.deepEqual(ma(r.dsMay), ['VKY01:Mã máy=Q01001,Mã máy=Q01002', 'VKY02:Mã máy=Q02001,Mã máy=Q02002,Mã máy=Q02003'], 'theo chuyền rồi số quạt, vẫn gộp');
   assert.equal(r.dsMay.filter((x) => x.nhom === G).length, 2, 'không tách thành máy riêng');
   const c1 = r.dsMay.find((x) => x.chuyen === 'VKY01' && x.nhom === G).chiTiet[1].cot;
-  assert.deepEqual(c1, [['Mã máy', 'M01002'], ['Tên', 'Quạt số 2'], ['Công suất (kW)', '11']], 'giữ nguyên thông số');
+  assert.deepEqual(c1, [['Mã máy', 'Q01002'], ['Tên', 'Quạt số 2'], ['Công suất (kW)', '11']], 'giữ nguyên thông số');
   // Chạy lại: giữ nguyên, không đổi gì
   assert.equal(ok(b.call('unitCodes', { nhom: G }, ql)).doiMa, 0);
   // Mã hiển thị của máy khác không được trùng mã một quạt
   const m0 = r.dsMay.find((x) => x.nhom !== G);
-  err(b.call('saveMachine', { ma: m0.ma, ten: m0.ten, nhom: m0.nhom, chuKy: m0.chuKy, hanKeTiep: m0.hanKeTiep, maHT: 'M01003' }, ql), 'MA_HT_TRUNG');
-  // Thêm quạt vào bản ghi VKY01 bằng nhập file: quạt mới tự lấy số kế tiếp, quạt cũ giữ mã
+  err(b.call('saveMachine', { ma: m0.ma, ten: m0.ten, nhom: m0.nhom, chuKy: m0.chuKy, hanKeTiep: m0.hanKeTiep, maHT: 'Q02001' }, ql), 'MA_HT_TRUNG');
+  // Thêm quạt vào bản ghi VKY01 bằng nhập file: quạt mới tự lấy số kế tiếp của chuyền, quạt cũ giữ mã
   const q1 = r.dsMay.find((x) => x.chuyen === 'VKY01' && x.nhom === G);
   const ct3 = q1.chiTiet.concat([{ cot: [['Tên', 'Quạt số 3'], ['Công suất (kW)', '12']] }]);
   const nh = ok(b.call('importMachines', { rows: [{ ma: q1.ma, ten: q1.ten, nhom: G, chuyen: 'VKY01', chiTiet: ct3 }] }, ql));
-  assert.deepEqual(nh.dsMay.find((x) => x.ma === q1.ma).chiTiet.map((c) => c.cot[0][1]), ['M01001', 'M01002', 'M01006']);
-  // Máy mới của loại khác không lấy trúng mã quạt
-  const so = nh.dsMay.map((x) => x.ma);
-  const moi = ok(b.call('saveMachine', { ten: 'Máy lạ', nhom: 'Loại chưa có mã', chuKy: 0 }, ql)).may;
-  assert.ok(!['M01001', 'M01002', 'M01003', 'M01004', 'M01005', 'M01006'].includes(moi.ma) && !so.includes(moi.ma));
+  assert.deepEqual(nh.dsMay.find((x) => x.ma === q1.ma).chiTiet.map((c) => c.cot[0][1]), ['Q01001', 'Q01002', 'Q01003']);
+  // Máy mới thêm vào cùng chuyền với chữ Q không lấy trúng mã quạt
+  const moi = ok(b.call('saveMachine', { ten: 'Quạt lẻ VKY01', nhom: G, chuyen: 'VKY01', chuKy: 0 }, ql)).may;
+  assert.equal(moi.ma, 'Q01004');
 });
 
 test('nhập file: ô chu kỳ ghi 0 thì tắt bảo dưỡng; để trống thì giữ nguyên', () => {
@@ -1186,23 +1189,24 @@ test('nhập file: ô chu kỳ ghi 0 thì tắt bảo dưỡng; để trống th
   assert.equal(r.dsMay.find((x) => x.ma === c.ma).chuKy, c.chuKy, 'để trống → giữ chu kỳ cũ');
 });
 
-test('mã máy không bao giờ trùng: mã hệ thống bỏ qua mã hiển thị gõ tay; loại chưa đặt mã thì suy ra từ mã đã gõ trong Sheet', () => {
+test('mã máy không bao giờ trùng: mã hệ thống bỏ qua mã hiển thị gõ tay; loại chưa đặt chữ thì suy ra từ mã máy đã có', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-10-14T03:00:00Z' });
   const ql = b.login('NV002', '222222');
-  let d = ok(b.call('data', {}, ql));
-  const so = d.may.map((x) => +x.ma.slice(1)).filter((n) => n > 0), ke = 'M' + String(Math.max(...so) + 1).padStart(3, '0');
+  const d = ok(b.call('data', {}, ql));
   // Ai đó gõ tay mã hiển thị trùng đúng mã hệ thống kế tiếp cho một máy
   const m0 = d.may[0];
-  ok(b.call('saveMachine', { ma: m0.ma, ten: m0.ten, nhom: m0.nhom, chuKy: m0.chuKy, hanKeTiep: m0.hanKeTiep, maHT: ke }, ql));
+  ok(b.call('saveMachine', { ma: m0.ma, ten: m0.ten, nhom: m0.nhom, chuKy: m0.chuKy, hanKeTiep: m0.hanKeTiep, maHT: 'M00001' }, ql));
   const moi = ok(b.call('saveMachine', { ten: 'Máy lạ chưa có loại', nhom: 'Loại chưa có mã', chuKy: 0 }, ql)).may;
-  assert.notEqual(moi.ma, ke, 'mã hệ thống mới nhảy qua mã đã có người dùng làm mã hiển thị');
+  assert.equal(moi.ma, 'M00002', 'mã hệ thống mới nhảy qua mã đã có người dùng làm mã hiển thị');
   assert.equal(moi.maHT, '');
-  // Gõ tay mã theo loại cho hai máy hút bụi (như sửa cột MaHT trong Google Sheet), chưa đặt bảng mã loại trong app
-  const hb = d.may.filter((x) => x.nhom === 'Máy hút bụi · 吸尘器');
-  ok(b.call('saveMachine', { ma: hb[0].ma, ten: hb[0].ten, nhom: hb[0].nhom, chuKy: hb[0].chuKy, hanKeTiep: hb[0].hanKeTiep, maHT: 'M07001' }, ql));
-  ok(b.call('saveMachine', { ma: hb[1].ma, ten: hb[1].ten, nhom: hb[1].nhom, chuKy: hb[1].chuKy, hanKeTiep: hb[1].hanKeTiep, maHT: 'M07004' }, ql));
-  const hbMoi = ok(b.call('saveMachine', { ten: 'Máy hút bụi mới', nhom: 'Máy hút bụi · 吸尘器', chuKy: 30, hanKeTiep: '2026-11-01' }, ql)).may;
-  assert.equal(hbMoi.maHT, 'M07005', 'suy ra mã loại 07 từ mã đã gõ, lấy số kế tiếp sau số lớn nhất');
+  // Loại chưa đặt chữ: máy đầu gõ chữ H ở form, máy sau tự lấy chữ H của loại (như mã đã đổi trong Google Sheet)
+  const HB = 'Máy hút bụi · 吸尘器';
+  const add = (x) => ok(b.call('saveMachine', Object.assign({ nhom: HB, chuKy: 30, hanKeTiep: '2026-11-01' }, x), ql)).may;
+  assert.equal(add({ ten: 'Máy hút bụi VKY02 mới', chuyen: 'VKY02', chuMa: 'H' }).ma, 'H02001');
+  assert.equal(add({ ten: 'Máy hút bụi VKY02 mới 2', chuyen: 'VKY02' }).ma, 'H02002', 'suy ra chữ H từ mã đã có của loại');
+  // Mã hiển thị gõ tay trùng số kế tiếp cũng bị nhảy qua
+  ok(b.call('saveMachine', { ma: m0.ma, ten: m0.ten, nhom: m0.nhom, chuKy: m0.chuKy, hanKeTiep: m0.hanKeTiep, maHT: 'H02003' }, ql));
+  assert.equal(add({ ten: 'Máy hút bụi VKY02 mới 3', chuyen: 'VKY02' }).ma, 'H02004');
 });
 
 test('bản ghi sửa chữa: đánh dấu nguồn SC (cả bản ghi cũ 2.6.0); xoá: Quản lý xoá mọi bản ghi, người khác chỉ xoá bản mình ghi; việc thường không xoá kiểu này', () => {

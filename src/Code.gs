@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.103.0';
+var PHIEN_BAN = '2.104.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -236,7 +236,7 @@ var CAI_DAT_MAC_DINH = {
   // ra khỏi lịch trực. ddBoPhan / ddBoPhanZh: tên bộ phận in trên bảng chấm công.
   ddNguoi: [], ddBoPhan: '', ddBoPhanZh: '',
   saoLuuTat: false,                  // true = tắt sao lưu tự động hằng đêm
-  maLoai: {},                        // mã loại máy 2 chữ số theo nhóm: { 'Quạt gió · 风机': '01' } → mã máy M01020
+  maLoai: {},                        // chữ loại theo nhóm: { 'Quạt gió · 风机': 'Q' } → mã máy Q23001 (chữ + 2 số chuyền + 3 số thứ tự)
   // Giá điện sản xuất EVN, cấp 22 kV – dưới 110 kV, chưa VAT (QĐ 1279/QĐ-BCT, từ 10/05/2025). Quản lý sửa trong app khi EVN đổi giá.
   giaDien: [{ tu: '2025-05-10', bt: 1833, cd: 3398, td: 1190 }],
   vatDien: 8,                        // % thuế GTGT trên hoá đơn điện
@@ -2056,7 +2056,7 @@ function taoMayTuMNK(u, p) {
   mn.forEach(function (x) {
     var co = theoTen[x.ten.toLowerCase()];
     if (co) { x.ma = co.ma; noi.push(co.ma); } else {
-      var m = { ma: maMoi(ds), ten: x.ten, tenPhu: x.tenZh, nhom: nhom, viTri: viTri, chuKy: chuKy,
+      var m = { ma: maMoi(ds, nhom, ''), ten: x.ten, tenPhu: x.tenZh, nhom: nhom, viTri: viTri, chuKy: chuKy,
         hanKeTiep: han, noiDung: noiDung, hoatDong: true, hangMuc: [], linhKien: [],
         phuTrach: '', ngayDuaVao: '', chuyen: '', maHT: '', capNhat: bay };
       ds.push(m); theoTen[m.ten.toLowerCase()] = m; mayMoi.push(m);
@@ -3778,7 +3778,7 @@ function luuMay(u, p) {
   if (trung && hoatDong) throw loi('TEN_TRUNG', trung.ma);
   var moi = !m;
   capNhatTieuDe('May');
-  if (moi) m = { ma: maMoi(dsMayHet()), hangMuc: [], linhKien: [] };
+  if (moi) m = { ma: maMoi(dsMayHet(), catChu(p.nhom, 60), p.chuyen, p.chuMa), hangMuc: [], linhKien: [] };
   m.ten = ten; m.tenPhu = catChu(p.tenPhu, 120); m.nhom = catChu(p.nhom, 60); m.viTri = catChu(p.viTri, 120);
   m.chuKy = chuKy; m.hanKeTiep = han; m.noiDung = catNhieuDong(p.noiDung, 1000); m.hoatDong = hoatDong;
   if (p.phuTrach !== undefined) m.phuTrach = catChu(p.phuTrach, 120);
@@ -3789,8 +3789,6 @@ function luuMay(u, p) {
     m.chuyen = ch;
   }
   if (p.maHT !== undefined) m.maHT = kiemMaHT(p.maHT, m ? m.ma : '');
-  // Máy mới không tự đặt mã hiển thị: lấy mã theo loại (M + mã loại + số thứ tự) nếu loại đã có mã
-  if (moi && !m.maHT) { var mt = maTheoLoai(m.nhom, dsMayHet()); if (mt) { try { m.maHT = kiemMaHT(mt, m.ma); } catch (e) { m.maHT = ''; } } }
   if (p.khoi !== undefined) m.khoi = khoiHopLe(p.khoi);
   if (p.thongSo !== undefined) m.thongSo = thongSoSach(p.thongSo);
   if (p.chiTiet !== undefined) m.chiTiet = chiTietSach(p.chiTiet);
@@ -3889,7 +3887,7 @@ function nhapThietBi(u, p) {
     if (ck && !(ck >= 1 && ck <= 3650)) { loi1.push({ dong: stt, vi: 'Chu kỳ phải từ 1 đến 3650 ngày', zh: '周期须为1–3650天' }); continue; }
     var m = cu;
     if (!m) {
-      m = { ma: maMoi(maCap), hangMuc: [], linhKien: [], noiDung: '', phuTrach: '', ngayDuaVao: '',
+      m = { ma: maMoi(maCap, catChu(r.nhom, 60), ch, r.chuMa, (r.chiTiet || []).length > 0), hangMuc: [], linhKien: [], noiDung: '', phuTrach: '', ngayDuaVao: '',
         chuKy: 0, hanKeTiep: '', hoatDong: true, _moi: true };
       maCap.push(m);
     }
@@ -3920,7 +3918,6 @@ function nhapThietBi(u, p) {
           zh: '编号 ' + s(r.maHT) + ' 与其他设备重复——' + (m._moi ? '分配新编号' : '保留原编号') });
       }
     }
-    if (m._moi && !m.maHT && !(m.chiTiet || []).length) m.maHT = maTheoLoai(m.nhom, maCap);
     if (m.maHT) htLo[s(m.maHT).toUpperCase()] = m.ma;
     // Mã riêng của từng quạt gõ trong file: trùng mã của máy / quạt khác (hoặc lặp trong cùng bản ghi) thì bỏ,
     // để ganMaDVThieu cấp số kế tiếp thay vì để hai quạt cùng một mã
@@ -4270,11 +4267,13 @@ function ghiNhatKyLienKet(u, m, cu, moi) {
   });
 }
 
-// ===== Mã máy theo loại: M + 2 số mã loại + 3 số thứ tự (M01020 = loại 01, máy thứ 20) =====
-// Ghi vào MÃ HIỂN THỊ, mã hệ thống (M130…) giữ nguyên: lịch sử, công việc, tài liệu, tem QR đã in không đứt.
-var MA_LOAI_RE = /^M(\d{2})(\d{3})$/;
-// ===== Mã riêng cho từng đơn vị trong bản ghi gộp (mỗi quạt gió một mã, vẫn gộp theo chuyền) =====
-// Lưu trong chính dòng chi tiết, cột "Mã máy": không tách thành máy riêng, nhưng mã không trùng với bất kỳ máy nào.
+// ===== Mã máy (v2.104): chữ loại + 2 số chuyền + 3 số thứ tự =====
+// Q23001 = quạt số 1 chuyền VKY23, P01001 = máy in phun chuyền VKY01, N00005 = máy nén khí không thuộc chuyền,
+// số 000 = cụm của chuyền (T23000 tủ điện chuyền VKY23, Q23000 bản ghi quạt gió chuyền VKY23).
+// Dùng cho mã hệ thống của máy mới và mã riêng của từng đơn vị (quạt, tủ con) trong bản ghi gộp. Mã hiển thị
+// (VKY-…) gõ tay theo quy cách công ty, app không tự đặt.
+// Chữ loại: đặt ở màn "Mã máy theo loại" (caiDat.maLoai = { nhóm: 'Q' }); chưa đặt thì lấy chữ dùng nhiều nhất trong loại.
+var MA_LOAI_RE = /^([A-Z])(\d{2})(\d{3})$/;
 var KHOA_MA_DV = 'Mã máy';
 function maDV(ct) {
   var v = '';
@@ -4287,69 +4286,93 @@ function maDVDung(ds) {
   ds.forEach(function (m) { (m.chiTiet || []).forEach(function (ct) { var v = maDV(ct); if (v) o[v] = m.ma; }); });
   return o;
 }
-function maLoaiCua(nhom, ds) {
-  var ml = docCaiDat().maLoai || {}, code = s(ml[s(nhom)]);
-  if (/^\d{2}$/.test(code)) return code;
-  // Chưa đặt trong app: lấy theo mã các máy cùng loại đã gõ (vd sửa tay cột MaHT trong Google Sheet),
-  // chỉ khi cả loại dùng chung một mã loại và mã đó chưa thuộc loại khác
-  var dem = {};
-  ds.forEach(function (x) {
-    if (s(x.nhom) !== s(nhom)) return;
-    var k = MA_LOAI_RE.exec(s(x.maHT).toUpperCase()); if (k) dem[k[1]] = 1;
-    (x.chiTiet || []).forEach(function (ct) { var k2 = MA_LOAI_RE.exec(maDV(ct)); if (k2) dem[k2[1]] = 1; });
-  });
-  var cs = Object.keys(dem);
-  if (cs.length !== 1) return '';
-  var khac = ds.some(function (x) { var k = MA_LOAI_RE.exec(s(x.maHT).toUpperCase()); return k && k[1] === cs[0] && s(x.nhom) !== s(nhom); });
-  return khac ? '' : cs[0];
+// 2 số chuyền: VKY23 → 23; không thuộc chuyền → 00
+function soChuyen(ch) {
+  var k = /(\d{1,2})$/.exec(s(ch));
+  if (!k) return '00';
+  return k[1].length < 2 ? '0' + k[1] : k[1];
 }
+function chuCuaNhom(nhom, ds) {
+  var ml = docCaiDat().maLoai || {}, c = s(ml[s(nhom)]).toUpperCase();
+  if (/^[A-Z]$/.test(c)) return c;
+  var dem = {}, best = '';
+  ds.forEach(function (x) {
+    if (x.xoa || s(x.nhom) !== s(nhom)) return;
+    var k = MA_LOAI_RE.exec(s(x.ma).toUpperCase()); if (k) dem[k[1]] = (dem[k[1]] || 0) + 1;
+    (x.chiTiet || []).forEach(function (ct) { var k2 = MA_LOAI_RE.exec(maDV(ct)); if (k2) dem[k2[1]] = (dem[k2[1]] || 0) + 1; });
+  });
+  Object.keys(dem).sort().forEach(function (k) { if (!best || dem[k] > dem[best]) best = k; });
+  return best;
+}
+// Mọi mã đang có: mã hệ thống (kể cả máy đã xoá), mã hiển thị, mã đơn vị, mã chuyền
+function maDangDung(ds) {
+  var dung = {};
+  ds.forEach(function (x) {
+    dung[s(x.ma).toUpperCase()] = 1;
+    if (x.maHT) dung[s(x.maHT).toUpperCase()] = 1;
+    (x.chiTiet || []).forEach(function (ct) { var v = maDV(ct); if (v) dung[v] = 1; });
+  });
+  try { dsChuyen().forEach(function (c) { dung[s(c.ma).toUpperCase()] = 1; if (c.maHT) dung[s(c.maHT).toUpperCase()] = 1; }); } catch (e) { /* bỏ qua */ }
+  return dung;
+}
+// Số kế tiếp sau số lớn nhất của cùng chữ loại + chuyền (không dùng lại số của máy đã xoá); cum: lấy 000 nếu còn trống
+function maKeTiep(chu, chuyen, dung, cum) {
+  var dau = chu + soChuyen(chuyen), n = 0, ma;
+  if (cum && !dung[dau + '000']) return dau + '000';
+  Object.keys(dung).forEach(function (v) { var k = MA_LOAI_RE.exec(v); if (k && k[1] + k[2] === dau) n = Math.max(n, Number(k[3])); });
+  do {
+    n++;
+    if (n > 999) throw loi('QUA_NHIEU', 'Chuyền này đã quá 999 mã ' + chu + ' · 该产线编号已超过999');
+    var t = String(n); while (t.length < 3) t = '0' + t; ma = dau + t;
+  } while (dung[ma]);
+  return ma;
+}
+// Mã riêng cho một đơn vị mới (quạt, tủ con) của bản ghi gộp
+function maDVMoi(nhom, chuyen, ds) { return maKeTiep(chuCuaNhom(nhom, ds) || 'M', chuyen, maDangDung(ds)); }
 // Đánh mã cho từng đơn vị (quạt) của các bản ghi gộp cùng loại: theo chuyền rồi thứ tự quạt.
-// Đơn vị đã có mã đúng loại (không trùng) giữ nguyên; chỉ cấp số kế tiếp cho đơn vị chưa có.
+// Đơn vị đã có mã đúng chữ loại + số chuyền (không trùng) giữ nguyên; đơn vị khác lấy số kế tiếp của chuyền.
 function danhMaDV(u, p) {
   var nhom = catChu(p.nhom, 60);
   if (!nhom) throw loi('KHONG_CO', 'Chưa chọn loại · 未选择类别');
-  var tatCa = dsMayHet(), code = s(p.maLoai);
-  if (code) {
-    if (!/^\d{2}$/.test(code) || code === '00') throw loi('MA_LOAI_SAI', 'Mã loại phải là 2 chữ số 01–99 · 类别代码须为01–99');
+  var tatCa = dsMayHet(), chu = s(p.maLoai).toUpperCase();
+  if (chu) {
+    if (!/^[A-Z]$/.test(chu)) throw loi('MA_LOAI_SAI', 'Chữ loại là một chữ cái A–Z · 类别字母须为A–Z');
     var c = docCaiDat(), ml = c.maLoai || {};
-    Object.keys(ml).forEach(function (k) { if (k !== nhom && ml[k] === code) throw loi('MA_LOAI_TRUNG', 'Mã ' + code + ' đã dùng cho loại ' + k + ' · 类别代码已被使用'); });
-    ml[nhom] = code; c.maLoai = ml; ghiCaiDat(c);
-  } else code = maLoaiCua(nhom, tatCa);
-  if (!code) throw loi('MA_LOAI_SAI', 'Cần mã loại 2 chữ số · 需要2位类别代码');
+    ml[nhom] = chu; c.maLoai = ml; ghiCaiDat(c);
+  } else chu = chuCuaNhom(nhom, tatCa);
+  if (!chu) throw loi('MA_LOAI_SAI', 'Cần chữ loại A–Z · 需要类别字母');
   var recs = tatCa.filter(function (m) { return !m.xoa && s(m.nhom) === nhom && (m.chiTiet || []).length; })
     .sort(function (a, b) { var x = s(a.chuyen) || 'ZZZ', y = s(b.chuyen) || 'ZZZ'; return x < y ? -1 : x > y ? 1 : (a.ten < b.ten ? -1 : 1); });
   if (!recs.length) throw loi('KHONG_CO', 'Không có bản ghi gộp nào của loại này · 该类别没有合并记录');
   var laRec = {}; recs.forEach(function (m) { laRec[m.ma] = 1; });
   // Mã đã bị chiếm ở chỗ khác: mã hệ thống, mã hiển thị, mã chuyền, mã đơn vị của bản ghi không nằm trong đợt này
-  var dung = {}, n = 0;
+  var dung = {};
   tatCa.forEach(function (m) {
     dung[m.ma.toUpperCase()] = 1;
     var hk = s(m.maHT).toUpperCase(); if (hk) dung[hk] = 1;
     if (!laRec[m.ma]) (m.chiTiet || []).forEach(function (ct) { var v = maDV(ct); if (v) dung[v] = 1; });
   });
   dsChuyen().forEach(function (c2) { dung[c2.ma.toUpperCase()] = 1; if (c2.maHT) dung[s(c2.maHT).toUpperCase()] = 1; });
-  Object.keys(dung).forEach(function (v) { var k = MA_LOAI_RE.exec(v); if (k && k[1] === code) n = Math.max(n, Number(k[2])); });
-  // Giữ mã cũ hợp lệ (lần xuất hiện đầu); số kế tiếp tính sau mã lớn nhất đang có
+  // Giữ mã cũ hợp lệ (lần xuất hiện đầu); các mã giữ lại cũng tính là đã dùng
   var giu = {};
-  recs.forEach(function (m) { m.chiTiet.forEach(function (ct) {
+  recs.forEach(function (m) { var dau = chu + soChuyen(m.chuyen); m.chiTiet.forEach(function (ct) {
     var v = maDV(ct), k = MA_LOAI_RE.exec(v);
-    if (k && k[1] === code && !dung[v] && !giu[v]) { giu[v] = 'chua'; n = Math.max(n, Number(k[2])); }
+    if (k && k[1] + k[2] === dau && !dung[v] && !giu[v]) { giu[v] = 'chua'; }
   }); });
+  Object.keys(giu).forEach(function (v) { dung[v] = 1; });
   var bay = thoiGianStr(), doi = 0;
   recs.forEach(function (m) {
     var thay = false;
     m.chiTiet = m.chiTiet.map(function (ct) {
       var v = maDV(ct);
       if (giu[v] === 'chua') { giu[v] = 'da'; return ct; }
-      n++;
-      if (n > 999) throw loi('QUA_NHIEU', 'Loại này đã quá 999 mã · 该类别编号已超过999');
-      var t = String(n); while (t.length < 3) t = '0' + t;
-      thay = true; doi++;
-      return { cot: [[KHOA_MA_DV, 'M' + code + t]].concat((ct.cot || []).filter(function (kv) { return s(kv[0]) !== KHOA_MA_DV; })) };
+      var mt = maKeTiep(chu, m.chuyen, dung);
+      dung[mt] = 1; thay = true; doi++;
+      return { cot: [[KHOA_MA_DV, mt]].concat((ct.cot || []).filter(function (kv) { return s(kv[0]) !== KHOA_MA_DV; })) };
     });
     if (thay) { m.capNhat = bay; suaDong('May', m._r, mayThanhDong(m)); }
   });
-  ghiNhatKy(u, 'DANH_MA_DON_VI', 'May', '', {}, { loai: nhom, maLoai: code, doiMa: doi }, 'Đánh mã từng quạt · 为每台风机编号');
+  ghiNhatKy(u, 'DANH_MA_DON_VI', 'May', '', {}, { loai: nhom, maLoai: chu, doiMa: doi }, 'Đánh mã từng quạt · 为每台风机编号');
   return { dsMay: mayChoXem(u), doiMa: doi, caiDat: { maLoai: docCaiDat().maLoai || {} } };
 }
 // ===== Thêm / sửa / chuyển chuyền / bỏ một quạt trong bản ghi gộp theo chuyền (v2.56) =====
@@ -4445,7 +4468,7 @@ function luuDonVi(u, p) {
   var dich = nguon && s(nguon.chuyen) === chuyen ? nguon : banGhiGop(tatCa, nhom, chuyen);
   if (!dich) {
     var mau = tatCa.filter(function (m) { return !m.xoa && s(m.nhom) === nhom; })[0] || {};
-    dich = { ma: maMoi(tatCa), hangMuc: [], linhKien: [], nhom: nhom, chuyen: chuyen, tenPhu: '', viTri: '', chuKy: 0, hanKeTiep: '',
+    dich = { ma: maMoi(tatCa, nhom, chuyen, '', true), hangMuc: [], linhKien: [], nhom: nhom, chuyen: chuyen, tenPhu: '', viTri: '', chuKy: 0, hanKeTiep: '',
       noiDung: '', hoatDong: true, phuTrach: '', ngayDuaVao: '', maHT: '', khoi: mau.khoi || '', chiTiet: [], _moi: true,
       ten: nhom + (chuyen ? ' chuyền ' + chuyen : ' chưa gắn chuyền') + ' (0 ' + chuDV(nhom) + ')',
       thongSo: [['Số ' + chuDV(nhom), '0'], ['Tổng công suất (kW)', '']] };
@@ -4462,10 +4485,8 @@ function luuDonVi(u, p) {
     throw loi('TEN_TRUNG_DV', 'Chuyền này đã có "' + ten + '" — đặt tên khác · 该产线已有同名设备，请改名');
   var moiCt = { cot: (maCu ? [[KHOA_MA_DV, maCu]] : []).concat([['Tên', ten]], cot) };
   if (!maCu) {
-    // Đơn vị mới (quạt, máy chỉnh lệch…): cấp mã riêng kế tiếp khi loại đã có mã loại — đặt ở màn Mã loại,
-    // hoặc suy ra từ mã đã đánh của loại — kể cả đơn vị đầu tiên của loại, để cái nào cũng in được QR (v2.73)
-    var mt = maTheoLoai(nhom, tatCa);
-    if (mt) moiCt.cot.unshift([KHOA_MA_DV, mt]);
+    // Đơn vị mới (quạt, tủ con…): cấp mã riêng chữ loại + số chuyền + số kế tiếp, để cái nào cũng in được QR (v2.104)
+    moiCt.cot.unshift([KHOA_MA_DV, maDVMoi(nhom, chuyen, tatCa)]);
   }
   if (dich === nguon) nguon.chiTiet[i] = moiCt;
   else {
@@ -4490,80 +4511,34 @@ function ganMaDVThieu(m, pool) {
   if (!(m.chiTiet || []).length) return;
   m.chiTiet = m.chiTiet.map(function (ct) {
     if (maDV(ct)) return ct;
-    var mt = maTheoLoai(m.nhom, pool.concat([m]));
-    if (!mt) return ct;
+    var mt = maDVMoi(m.nhom, m.chuyen, pool.concat([m]));
     var moi = { cot: [[KHOA_MA_DV, mt]].concat(ct.cot || []) };
     // cập nhật ngay để số sau không lặp
     ct.cot = moi.cot;
     return moi;
   });
 }
-function maTheoLoai(nhom, ds) {
-  var code = maLoaiCua(nhom, ds);
-  if (!code) return '';
-  var n = 0;
-  ds.forEach(function (x) { var k = MA_LOAI_RE.exec(s(x.maHT).toUpperCase()); if (k && k[1] === code) n = Math.max(n, Number(k[2])); });
-  Object.keys(maDVDung(ds)).forEach(function (v) { var k = MA_LOAI_RE.exec(v); if (k && k[1] === code) n = Math.max(n, Number(k[2])); });
-  if (n >= 999) return '';
-  var t = String(n + 1); while (t.length < 3) t = '0' + t;
-  return 'M' + code + t;
-}
-// Lưu bảng mã loại; kèm danh sách máy cần đổi mã hiển thị (app tính sẵn, máy chủ kiểm lại trùng)
+// Lưu chữ loại của từng nhóm (A–Z). Bảng chỉ dùng cho mã máy / quạt thêm sau: không đổi mã máy đã có.
 function luuMaLoai(u, p) {
-  var c = docCaiDat(), ml = {}, dung = {}, vao = p.maLoai || {};
+  var c = docCaiDat(), ml = {}, vao = p.maLoai || {};
+  if (Array.isArray(p.gan) && p.gan.length) throw loi('MA_LOAI_SAI', 'App cũ: tải lại app rồi đặt chữ loại · 旧版应用：请刷新后再设定');
   Object.keys(vao).forEach(function (k) {
-    var nh = catChu(k, 60), v = s(vao[k]);
+    var nh = catChu(k, 60), v = s(vao[k]).toUpperCase();
     if (!nh || !v) return;
-    if (!/^\d{2}$/.test(v) || v === '00') throw loi('MA_LOAI_SAI', 'Mã loại phải là 2 chữ số 01–99 · 类别代码须为01–99：' + nh);
-    if (dung[v]) throw loi('MA_LOAI_TRUNG', 'Hai loại trùng mã ' + v + ' · 类别代码重复：' + dung[v] + ' / ' + nh);
-    dung[v] = nh; ml[nh] = v;
+    if (!/^[A-Z]$/.test(v)) throw loi('MA_LOAI_SAI', 'Chữ loại là một chữ cái A–Z · 类别字母须为A–Z：' + nh);
+    ml[nh] = v;
   });
   c.maLoai = ml; ghiCaiDat(c);
-  var gan = Array.isArray(p.gan) ? p.gan.slice(0, 3000) : [], doi = 0;
-  if (gan.length) {
-    var ds = dsMayHet(), theoMa = {}, doiMa = {}, daCo = {}, moi = {};
-    ds.forEach(function (m) { theoMa[m.ma] = m; });
-    gan.forEach(function (g) { doiMa[s(g.ma).toUpperCase()] = 1; });
-    // Mã mới không được trùng: mã hệ thống, mã hiển thị của máy không đổi, mã chuyền
-    ds.forEach(function (m) { daCo[m.ma.toUpperCase()] = m.ma; if (m.maHT && !doiMa[m.ma]) daCo[s(m.maHT).toUpperCase()] = m.ma; });
-    dsChuyen().forEach(function (c2) { daCo[c2.ma.toUpperCase()] = c2.ma; if (c2.maHT) daCo[s(c2.maHT).toUpperCase()] = c2.ma; });
-    gan.forEach(function (g) {
-      var ma = s(g.ma).toUpperCase(), v = s(g.maHT).toUpperCase();
-      if (!theoMa[ma]) return;
-      if (!MA_LOAI_RE.test(v)) throw loi('MA_HT_SAI', v);
-      if ((daCo[v] && daCo[v] !== ma) || moi[v]) throw loi('MA_HT_TRUNG', daCo[v] || moi[v]);
-      moi[v] = ma;
-    });
-    // Ghi một lần cả cột Mã hiển thị (và Cập nhật) thay vì từng dòng — nhà máy vài trăm máy vẫn nhanh
-    capNhatTieuDe('May');
-    var sh = trang('May'), last = sh.getLastRow();
-    if (last >= 2) {
-      var cHT = sh.getRange(2, 16, last - 1, 1).getValues(), cCN = sh.getRange(2, 10, last - 1, 1).getValues(), bay = thoiGianStr();
-      Object.keys(moi).forEach(function (v) {
-        var m = theoMa[moi[v]], i = m._r - 2;
-        if (i < 0 || i >= cHT.length || s(cHT[i][0]).toUpperCase() === v) return;
-        cHT[i][0] = v; cCN[i][0] = bay; doi++;
-      });
-      if (doi) { sh.getRange(2, 16, last - 1, 1).setValues(cHT); sh.getRange(2, 10, last - 1, 1).setValues(cCN); }
-    }
-  }
-  ghiNhatKy(u, 'DAT_MA_LOAI', 'May', '', {}, { loai: Object.keys(ml).length, doiMa: doi }, 'Đặt mã máy theo loại · 按类别设定设备编号');
-  return { caiDat: { maLoai: ml }, dsMay: mayChoXem(u), doiMa: doi };
+  ghiNhatKy(u, 'DAT_MA_LOAI', 'May', '', {}, { loai: Object.keys(ml).length }, 'Đặt chữ loại cho mã máy · 设定设备编号类别字母');
+  return { caiDat: { maLoai: ml }, dsMay: mayChoXem(u), doiMa: 0 };
 }
 
-function maMoi(ds) {
-  var n = 0, dung = {};
-  ds.forEach(function (x) {
-    var k = /^M(\d+)$/.exec(x.ma); if (k) n = Math.max(n, Number(k[1]));
-    if (x.maHT) dung[s(x.maHT).toUpperCase()] = 1;
-    (x.chiTiet || []).forEach(function (ct) { var v = maDV(ct); if (v) dung[v] = 1; });
-  });
-  // Mã hệ thống còn là mã hiện ra khi máy chưa có mã hiển thị: tránh trùng mã hiển thị đã gõ tay
-  // (vd ai đó đặt M131 cho một máy trong Google Sheet) và trùng mã chuyền
-  try { dsChuyen().forEach(function (c) { dung[s(c.ma).toUpperCase()] = 1; if (c.maHT) dung[s(c.maHT).toUpperCase()] = 1; }); } catch (e) { /* bỏ qua */ }
-  var ma;
-  do { n++; var t = String(n); while (t.length < 3) t = '0' + t; ma = 'M' + t; } while (dung[ma]);
-  return ma;
+// Mã hệ thống cho máy mới: chữ loại (chu gửi từ form, hoặc chữ của nhóm, mặc định M) + số chuyền + số thứ tự;
+// cum = bản ghi gộp của chuyền (quạt gió…) lấy số 000 nếu còn trống
+function maMoi(ds, nhom, chuyen, chu, cum) {
+  chu = s(chu).toUpperCase();
+  if (!/^[A-Z]$/.test(chu)) chu = chuCuaNhom(nhom, ds) || 'M';
+  return maKeTiep(chu, chuyen, maDangDung(ds), cum);
 }
 
 // ===================== Kho linh kiện · 备件库 =====================
