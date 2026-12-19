@@ -1636,9 +1636,37 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
   button.mtile .warnx{background:var(--red-bg);color:var(--red)}
   /* ---- Trang chủ máy tính ---- */
   .dk-home{display:flex;flex-direction:column;gap:20px}
-  .dk-ban{position:relative;height:196px;border-radius:20px;overflow:hidden;background:linear-gradient(110deg,#E8F0FF 0%,#F1ECFF 55%,#E3F6F2 100%);border:1px solid var(--line)}
-  .dk-ban>svg,.dk-ban>img{position:absolute;right:0;top:0;width:72%;height:100%;object-fit:cover;color:var(--brand);
-    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+  .dk-ban{position:relative;height:196px;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(105deg,#F5F8FF 0%,#ECF2FE 42%,#DDE9FD 100%);
+    --a-far:#DCE6FA;--a-far2:#CFDCF5;--a-wall:#FFFFFF;--a-wall2:#E8EEF9;--a-ln:#B4C4E0;--a-roof:#3F73E6;--a-roof2:#2C5BCB;
+    --a-glass:#BCD2FA;--a-glass2:#E3EDFE;--a-lit:#FFCF5C;--a-door:#C3D1EA;--a-ground:#D9E4F8;--a-road:#C9D7F0;--a-dash:#F5F8FF;
+    --a-tree:#4DBE8C;--a-tree2:#2FA372;--a-trunk:#9A7A5E;--a-sun:#FFC24D;--a-cloud:#FFFFFF;--a-cloud-o:.95;--a-smoke:#FFFFFF;--a-smoke-o:.9;
+    --a-acc:#F47F4C;--a-tank:#F4F7FD;--a-tank2:#DCE5F5;--a-wheel:#33415A;--a-truck:#FFFFFF}
+  .dk-ban>svg,.dk-ban>img{position:absolute;right:0;top:0;width:72%;height:100%;object-fit:cover;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+  .dk-ban>svg{width:auto;height:100%;max-width:calc(100% - 380px)}
+  .dk-art .dka-far{fill:var(--a-far)} .dk-art .dka-far2{fill:var(--a-far2)}
+  .dk-art .dka-wall{fill:var(--a-wall)} .dk-art .dka-wall2{fill:var(--a-wall2)}
+  .dk-art .dka-roof{fill:var(--a-roof)} .dk-art .dka-roof2{fill:var(--a-roof2)}
+  .dk-art .dka-glass{fill:var(--a-glass)} .dk-art .dka-glass2{fill:var(--a-glass2)} .dk-art .dka-lit{fill:var(--a-lit)}
+  .dk-art .dka-door{fill:var(--a-door)} .dk-art .dka-acc{fill:var(--a-acc)} .dk-art .dka-truck{fill:var(--a-truck)}
+  .dk-art .dka-tank{fill:var(--a-tank);stroke:var(--a-ln);stroke-width:1} .dk-art .dka-tank2{fill:var(--a-tank2)}
+  .dk-art .dka-ground{fill:var(--a-ground)} .dk-art .dka-road{fill:var(--a-road)}
+  .dk-art .dka-dash{stroke:var(--a-dash);stroke-width:2;stroke-dasharray:14 12;fill:none}
+  .dk-art .dka-ln{stroke:var(--a-ln);stroke-width:1.2;fill:none} .dk-art .dka-pipe{stroke:var(--a-ln);stroke-width:3;fill:none;stroke-linecap:round}
+  .dk-art .dka-tree{fill:var(--a-tree)} .dk-art .dka-tree2{fill:var(--a-tree2)} .dk-art .dka-trunk{fill:var(--a-trunk)}
+  .dk-art .dka-sun{fill:var(--a-sun)} .dk-art .dka-sunS{stop-color:var(--a-sun)} .dk-art .dka-wheel{fill:var(--a-wheel)}
+  .dk-art .dka-cloud{fill:var(--a-cloud);opacity:var(--a-cloud-o)} .dk-art .dka-smoke{fill:var(--a-smoke);opacity:var(--a-smoke-o)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dk-ban{background:linear-gradient(105deg,#121C2E 0%,#15223A 45%,#1A2B48 100%);
+    --a-far:#18253C;--a-far2:#1D2C46;--a-wall:#25364F;--a-wall2:#1F2E45;--a-ln:#3C5175;--a-roof:#4E7FEC;--a-roof2:#3A66CF;
+    --a-glass:#2F4A78;--a-glass2:#46679F;--a-lit:#F2C55C;--a-door:#33476A;--a-ground:#132036;--a-road:#1B2941;--a-dash:#2C3D5A;
+    --a-tree:#2F9A6E;--a-tree2:#237E59;--a-trunk:#6B5642;--a-sun:#DCE5F5;--a-cloud:#FFFFFF;--a-cloud-o:.07;--a-smoke:#FFFFFF;--a-smoke-o:.12;
+    --a-acc:#E9824F;--a-tank:#2A3B57;--a-tank2:#344869;--a-wheel:#0B1220;--a-truck:#2E405E}}
+  :root[data-theme="dark"] .dk-ban{background:linear-gradient(105deg,#121C2E 0%,#15223A 45%,#1A2B48 100%);
+    --a-far:#18253C;--a-far2:#1D2C46;--a-wall:#25364F;--a-wall2:#1F2E45;--a-ln:#3C5175;--a-roof:#4E7FEC;--a-roof2:#3A66CF;
+    --a-glass:#2F4A78;--a-glass2:#46679F;--a-lit:#F2C55C;--a-door:#33476A;--a-ground:#132036;--a-road:#1B2941;--a-dash:#2C3D5A;
+    --a-tree:#2F9A6E;--a-tree2:#237E59;--a-trunk:#6B5642;--a-sun:#DCE5F5;--a-cloud:#FFFFFF;--a-cloud-o:.07;--a-smoke:#FFFFFF;--a-smoke-o:.12;
+    --a-acc:#E9824F;--a-tank:#2A3B57;--a-tank2:#344869;--a-wheel:#0B1220;--a-truck:#2E405E}
   .dk-bantx{position:relative;padding:34px 36px;max-width:56%;display:flex;flex-direction:column;gap:6px}
   .dk-bantx>b{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
   .dk-bantx>b .zi{display:block;font-size:17px;font-weight:500;color:var(--ink2);margin:2px 0 0}
@@ -3319,21 +3347,57 @@ Object.assign(TX, {
 });
 Object.assign(ERR, { ANH_LOI: ['Không lưu được ảnh. Thử lại hoặc chọn ảnh khác.', '无法保存图片，请重试或换一张。'] });
 Object.assign(TX, { srvMissBanner: ['Ảnh nền trang chủ trên máy tính', '电脑版首页背景图'] });
-// Hình minh hoạ trung tính (không phải ảnh thật của nhà máy): mái răng cưa, dây chuyền, băng tải — vẽ bằng màu chủ đạo
-const DSK_ART = `<svg viewBox="0 0 900 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
-  <defs><linearGradient id="dkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient></defs>
-  <rect width="900" height="200" fill="url(#dkSky)"/>
-  <g fill="currentColor" fill-opacity=".07"><circle cx="760" cy="52" r="70"/><circle cx="640" cy="20" r="40"/></g>
-  <path d="M120 200V112l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v34l60-34v122z" fill="currentColor" fill-opacity=".10"/>
-  <path d="M310 200V96h70v-30h26v30h120V70l44 26h150v104z" fill="currentColor" fill-opacity=".14"/>
-  <g fill="currentColor" fill-opacity=".22">${Array.from({ length: 9 }, (_, i) => `<rect x="${330 + i * 50}" y="118" width="30" height="16" rx="2"/>`).join('')}${Array.from({ length: 9 }, (_, i) => `<rect x="${330 + i * 50}" y="144" width="30" height="16" rx="2"/>`).join('')}</g>
-  <g stroke="currentColor" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M150 182h640"/><circle cx="170" cy="182" r="7"/><circle cx="770" cy="182" r="7"/>
-    <path d="M232 182v-16h34v16M330 182v-20h40v20M520 182v-14h30v14M650 182v-22h44v22"/>
-    <path d="M440 182v-34l26-20 22 12"/><circle cx="440" cy="148" r="4"/><path d="M488 140l10 8-6 8"/>
-    <g transform="translate(820 120)"><circle r="18"/><circle r="6"/><path d="M0-26v6M0 20v6M-26 0h6M20 0h6M-18-18l4 4M14 14l4 4M-18 18l4-4M14-14l4-4"/></g>
-  </g>
+// v2.105 — Hình minh hoạ nhà máy (không phải ảnh thật): mái răng cưa có kính, văn phòng, ống khói, kho bãi, bồn, xe tải, cây.
+// Màu lấy từ biến --a-* đặt ở .dk-ban, tự đổi theo chế độ sáng / tối.
+const DSK_ART = (() => {
+  const r = (x, y, w, h, c, k = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"${k}/>`;
+  const may = (x, y, s, o) => `<g class="dka-cloud" transform="translate(${x} ${y}) scale(${s})"${o ? ` opacity="${o}"` : ''}><circle r="13"/><circle cx="17" cy="-7" r="17"/><circle cx="37" cy="1" r="11"/><rect x="-13" y="0" width="61" height="13" rx="6.5"/></g>`;
+  const cay = (x, h, s) => `<g transform="translate(${x} 192)"><rect x="-2" y="${-h}" width="4" height="${h}" class="dka-trunk"/><circle cy="${-h - 6 * s}" r="${13 * s}" class="dka-tree"/><circle cx="${7 * s}" cy="${-h + 2 * s}" r="${9 * s}" class="dka-tree2"/><circle cx="${-6 * s}" cy="${-h + 3 * s}" r="${8 * s}" class="dka-tree"/></g>`;
+  const bui = (x, w) => `<ellipse cx="${x}" cy="191" rx="${w}" ry="${w * 0.55}" class="dka-tree2"/><ellipse cx="${x + w * 0.7}" cy="192" rx="${w * 0.75}" ry="${w * 0.45}" class="dka-tree"/>`;
+  // Phố xa: [x, rộng, đỉnh]
+  const pho = [[300, 34, 150], [338, 26, 136], [368, 44, 158], [560, 30, 128], [594, 40, 146], [760, 26, 120], [790, 36, 140], [880, 30, 112], [914, 42, 132], [1090, 34, 118], [1128, 28, 138], [1160, 40, 126]]
+    .map(([x, w, y]) => r(x, y, w, 192 - y, 'dka-far2')).join('');
+  // Nhà xưởng chính: 5 răng cưa, mỗi răng mái dốc + dải kính đứng
+  let mai = '';
+  for (let i = 0; i < 5; i++) {
+    const x = 482 + i * 76;
+    mai += `<path d="M${x} 112L${x + 64} 82V112Z" class="dka-roof"/><path d="M${x + 64} 82h12v30h-12z" class="dka-glass"/><path d="M${x + 66} 85h3v25h-3z" class="dka-glass2"/>`;
+  }
+  const sang = [2, 5, 6];
+  let cua = '';
+  for (let i = 0; i < 9; i++) cua += r(496 + i * 40, 122, 28, 14, sang.includes(i) ? 'dka-lit' : 'dka-glass', ' rx="3"');
+  for (let i = 0; i < 9; i++) if (i < 3 || i > 5) cua += r(496 + i * 40, 152, 28, 16, i === 7 ? 'dka-lit' : 'dka-glass', ' rx="3"');
+  let cuon = '';
+  for (let y = 152; y < 190; y += 6) cuon += `<path d="M640 ${y}h60" class="dka-ln"/>`;
+  // Văn phòng: lưới cửa sổ 3×5
+  let vp = '';
+  for (let c = 0; c < 3; c++) for (let h = 0; h < 5; h++) vp += r(382 + c * 22, 102 + h * 17, 14, 10, (c === 1 && h === 2) || (c === 2 && h === 0) ? 'dka-lit' : 'dka-glass', ' rx="2"');
+  return `<svg viewBox="300 0 900 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" class="dk-art">
+  <defs><radialGradient id="dkaGlow"><stop offset="0" class="dka-sunS" stop-opacity=".55"/><stop offset="1" class="dka-sunS" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1012" cy="60" r="78" fill="url(#dkaGlow)"/><circle cx="1012" cy="60" r="24" class="dka-sun"/>
+  ${may(700, 52, 1)}${may(1110, 34, 0.8)}${may(880, 74, 0.6, '.8')}
+  <path d="M240 192C360 158 470 168 590 176S860 150 980 160 1140 150 1200 156V192Z" class="dka-far"/>
+  ${pho}
+  <g class="dka-smoke"><circle cx="478" cy="48" r="7"/><circle cx="490" cy="38" r="9"/><circle cx="506" cy="30" r="11" opacity=".7"/><circle cx="526" cy="26" r="9" opacity=".45"/></g>
+  ${r(466, 54, 18, 138, 'dka-wall2')}${r(464, 54, 22, 6, 'dka-roof2', ' rx="2"')}${r(466, 68, 18, 5, 'dka-acc')}${r(466, 80, 18, 5, 'dka-acc')}
+  ${r(374, 92, 72, 100, 'dka-wall2')}${r(370, 88, 80, 6, 'dka-roof2', ' rx="2"')}${vp}${r(404, 176, 12, 16, 'dka-door')}
+  ${r(480, 112, 380, 80, 'dka-wall')}${mai}${r(474, 110, 392, 5, 'dka-roof2', ' rx="2"')}
+  ${cua}${r(632, 144, 76, 4, 'dka-roof2', ' rx="1"')}${r(640, 148, 60, 44, 'dka-door')}${cuon}
+  <path d="M520 141h300" class="dka-ln"/>${r(480, 186, 380, 6, 'dka-wall2')}
+  ${r(860, 134, 140, 58, 'dka-wall2')}${r(856, 129, 148, 6, 'dka-roof2', ' rx="2"')}
+  ${r(880, 118, 22, 11, 'dka-tank', ' rx="2"')}${r(912, 122, 14, 7, 'dka-tank', ' rx="2"')}
+  ${r(874, 152, 34, 40, 'dka-door')}${r(926, 152, 34, 40, 'dka-door')}${r(970, 146, 20, 12, 'dka-glass', ' rx="2"')}
+  ${r(878, 146, 26, 3, 'dka-lit', ' rx="1.5"')}${r(930, 146, 26, 3, 'dka-lit', ' rx="1.5"')}
+  <path d="M1000 150h14M1000 160h56" class="dka-pipe"/>
+  ${r(1012, 116, 34, 76, 'dka-tank', ' rx="7"')}<ellipse cx="1029" cy="117" rx="17" ry="4" class="dka-tank2"/><path d="M1012 140h34M1012 166h34" class="dka-ln"/>
+  ${r(1052, 132, 28, 60, 'dka-tank', ' rx="6"')}<ellipse cx="1066" cy="133" rx="14" ry="3.5" class="dka-tank2"/><path d="M1052 156h28" class="dka-ln"/>
+  ${r(0, 190, 1200, 30, 'dka-ground')}${r(0, 202, 1200, 12, 'dka-road')}<path d="M0 208h1200" class="dka-dash"/>
+  <g transform="translate(902 162)">${r(0, 0, 70, 24, 'dka-truck', ' rx="2"')}${r(0, 15, 70, 3, 'dka-acc')}${r(70, 6, 20, 18, 'dka-roof', ' rx="3"')}${r(78, 9, 9, 7, 'dka-glass2', ' rx="1.5"')}
+    <circle cx="14" cy="26" r="5" class="dka-wheel"/><circle cx="56" cy="26" r="5" class="dka-wheel"/><circle cx="80" cy="26" r="5" class="dka-wheel"/></g>
+  ${cay(452, 16, 1.15)}${cay(352, 12, 0.9)}${cay(1110, 18, 1.2)}${cay(1142, 12, 0.9)}${cay(1178, 16, 1.05)}
+  ${bui(500, 9)}${bui(560, 7)}${bui(744, 8)}${bui(810, 9)}
 </svg>`;
+})();
 function dskBanner() {
   const me = S.me || {}, today = TODAY(), w = wday(today), id = S.base && S.base.banner;
   let ca = '';
