@@ -1116,6 +1116,10 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 .khr.doi{border-color:var(--orange);background:var(--orange-bg)}.khr.chon{border-color:var(--red);background:var(--red-bg)}
 .khrh{display:flex;align-items:center;justify-content:space-between;gap:6px}.khrh b{font-size:15px}.khrh .pill{padding:2px 7px;font-size:11px}
 .khp{font-weight:600;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.khp.vg{background:#FFF3A0;color:#0F1B2D;border-radius:4px;padding:0 4px}
+.khimg{display:block;width:100%;height:84px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0 2px;cursor:zoom-in}
+.khimg.trong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-style:dashed;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer}
+.khimg.trong span{font-size:10.5px}.khr .khtc.coanh{display:flex;align-items:center;gap:6px}
+.khimgn{width:52px;height:38px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
 .khr small{color:var(--ink2);font-size:11.5px;overflow-wrap:anywhere}.khr .khtu,.khr .khtc{color:var(--orange)}.khr .khtc{font-weight:600}.khr .khtc.dg{color:var(--ink2);font-weight:400}.khr .khtc .khp{font-size:12px}.khr select{margin-top:4px;font-size:13px;padding:6px;min-height:0}
 .khtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .khtabs button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-width:0}
@@ -2112,7 +2116,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.105.0";
+const APP_VER = "2.106.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2516,7 +2520,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.105.0';
+var PHIEN_BAN = '2.106.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -23385,7 +23389,7 @@ Object.assign(TX, {
   khCaNgay: ['Ca ngày {d}', '白班 {d}'], khCaDem: ['Ca đêm {d}', '夜班 {d}'],
   khChuaKH: ['Chưa có kế hoạch', '无计划'], khChayDung: ['{a} chạy · {b} dừng', '{a}开 · {b}停'],
   khDangChay: ['Đang chạy', '运行中'], khCaTruoc: ['Ca trước', '上一班'], khCaHienTai: ['Ca hiện tại', '当前班'], khCaSau: ['Ca sau', '下一班'], khDaXN: ['đã xác nhận {t}', '已确认 {t}'],
-  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'], khTrongCa: ['Đổi trong ca', '班中换料'], khTrongCaDG: ['Đổi đóng gói trong ca', '班中换包装'],
+  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'], khTrongCa: ['Đổi trong ca', '班中换料'], khTrongCaDG: ['Đổi đóng gói trong ca', '班中换包装'], khChuaAnh: ['Chưa có ảnh', '无图片'], khChuaAnhThem: ['+ Thêm ảnh', '+ 添加图片'],
   khDungDS: ['Dừng (không có trên biểu)', '停机（计划表中无）'],
   khCanChon: ['{n} chuyền cần chọn sản phẩm', '{n}条线需选择产品'],
   khGiu: ['giữ', '不变'], khDoi: ['đổi', '更换'], khChon: ['chọn', '选择'], khTu: ['từ', '原'], khChuaCo: ['chưa có', '无'],
@@ -23944,12 +23948,22 @@ VIEWS.sxLs = {
   }
 };
 // ---- Chọn ca sản xuất ----
+// v2.106: ảnh sản phẩm trên thẻ chuyền (ảnh đầu tiên ở mục Sản phẩm). Bấm ảnh xem to; chưa có ảnh thì bấm mở sản phẩm để thêm.
+const khAnhHtml = (sp, nho) => {
+  if (!sp) return '';
+  const a = (sp.anh || [])[0];
+  if (a) return anhNhoImg(a, `class="${nho ? 'khimgn' : 'khimg'}" data-act="anhView" title="${esc(sp.ma)}"`);
+  if (nho) return '';
+  const k = can('suasp') ? 'khChuaAnhThem' : 'khChuaAnh';
+  return `<button type="button" class="khimg trong" data-act="spMo" data-id="${esc(sp.id)}">${esc(tv(k))}<span lang="zh-CN">${esc(tz(k))}</span></button>`;
+};
 const khDongHtml = (d) => `<div class="khr ${d.h.sp ? (d.doi || d.doiTrong ? 'doi' : 'giu') : 'chon'}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
   <span class="pill ${d.h.sp ? (d.doi || d.doiTrong ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : d.doiTrong ? 'khTrongCa' : 'khGiu') : 'khChon')}</span></div>
-  <span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${d.x.sl !== '' && d.x.sl !== undefined ? ' · ' + esc(d.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>
+  ${khAnhHtml(d.h.sp)}<span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${d.x.sl !== '' && d.x.sl !== undefined ? ' · ' + esc(d.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>
   ${d.h.sp && khChuan(d.h.sp.ma) !== khChuan(d.x.ten) ? `<small>▶ ${esc(d.h.sp.ma)}</small>` : ''}
   ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSua() ? khSelHtml(d.m, d.x.ma, d.h.cua) : ''}
-  ${d.trong.map((y) => `<small class="khtc${y.dg ? ' dg' : ''}">${t(y.dg ? 'khTrongCaDG' : 'khTrongCa')} → <span class="khp vg mono">${esc(y.x.ma)}</span> ${esc(y.x.ten)}${y.x.sl !== '' && y.x.sl !== undefined ? ' · ' + esc(y.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>`).join('')}</div>`;
+  ${d.trong.map((y) => { const im = y.dg ? '' : khAnhHtml(khSpCho(d.m, y.x).sp, 1);
+    return `<small class="khtc${y.dg ? ' dg' : ''}${im ? ' coanh' : ''}">${im}<span>${t(y.dg ? 'khTrongCaDG' : 'khTrongCa')} → <span class="khp vg mono">${esc(y.x.ma)}</span> ${esc(y.x.ten)}${y.x.sl !== '' && y.x.sl !== undefined ? ' · ' + esc(y.x.sl) + ' ' + esc(tv('khVan')) : ''}</span></small>`; }).join('')}</div>`;
 // Dòng báo tự đổi ở Chọn ca: ca đã tự đổi lúc nào, chuyền chưa khớp; ca chưa tới thì báo giờ sẽ tự đổi
 function khTuDoiHtml(o) {
   if (srvOld('tudong') || !o || !o.kh) return '';
