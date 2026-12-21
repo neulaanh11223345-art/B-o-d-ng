@@ -3390,6 +3390,52 @@ test('tự đổi ca (v2.88): đến giờ bắt đầu ca thì ca có kế ho�
   assert.equal(ok(b.call('khGioCa', { caNgayTu: '07:30', caDemTu: '19:30' }, ql)).caiDat.caTuDongTat, false, 'không gửi tuDong thì giữ như cũ');
 });
 
+// ===== v2.109: QUY TẮC Ô VÀNG — ô mã tô vàng là sản phẩm ĐƯỢC ĐỔI SANG (Kai 21/12/2026, hay bị nhầm) =====
+test('ô vàng (v2.109): ô vàng là sản phẩm đổi sang; ghi lại cặp cũ + vàng ở ca sau là cùng một lần đổi, không đổi ngược; tự đổi ca không đưa chuyền đã chạy mã vàng về mã cũ', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-19T05:00:00Z' });
+  const doi = (ds) => Array.from(b.ctx.khDoiMaS(ds), (d) => `${d.m}:${d.tu || '-'}>${d.den}@${d.i}`);
+  const A = { ma: 'A1', ten: 'TEST-CU' }, B = { ma: 'B2', ten: 'TEST-MOI', vang: true }, Bt = { ma: 'B2', ten: 'TEST-MOI' };
+  // Như VKY01 19–21/12: mỗi ngày biểu ghi "mã cũ + mã vàng" → một lần đổi cũ → mới, ở ca gần nhất còn ghi
+  assert.deepEqual(doi([{ theo: { VKY01: [A, B] } }, { theo: { VKY01: [A, B] } }, { theo: { VKY01: [A, B] } }]), ['VKY01:A1>B2@2'],
+    'không có lần đổi ngược B2 → A1 lúc chuyển ca');
+  // Ca sau ghi lại mã cũ rồi một mã vàng KHÁC (kế hoạch đổi đích, như VKY03 14/12): vẫn một lần đổi, từ mã cũ sang đích mới
+  assert.deepEqual(doi([{ theo: { VKY03: [A, B] } }, { theo: { VKY03: [A, { ma: 'E5', ten: 'TEST-E', vang: true }] } }]), ['VKY03:A1>E5@1']);
+  // Ca sau chỉ còn mã vàng (đã đổi xong): không thêm lần đổi
+  assert.deepEqual(doi([{ theo: { VKY01: [A, B] } }, { theo: { VKY01: [Bt] } }]), ['VKY01:A1>B2@0']);
+  // Như VKY12/VKY16 16–17/12: ca sau chỉ ghi mã cũ (chưa đổi), ngày sau ghi lại cặp cũ + vàng → một lần đổi ở ngày sau, không đổi ngược
+  assert.deepEqual(doi([{ theo: { VKY12: [A, B] } }, { theo: { VKY12: [A] } }, { theo: { VKY12: [A, B] } }, { theo: { VKY12: [Bt] } }]), ['VKY12:A1>B2@2']);
+  // Ca sau chỉ ghi mã cũ và không ghi lại nữa: lần đổi bị hoãn, không có lần đổi nào
+  assert.deepEqual(doi([{ theo: { VKY01: [A, B] } }, { theo: { VKY01: [A] } }]), []);
+  // Đổi về thật thì biểu ghi mã mới đang chạy rồi mới ghi mã cũ
+  assert.deepEqual(doi([{ theo: { VKY01: [A, B] } }, { theo: { VKY01: [Bt] } }, { theo: { VKY01: [A] } }]), ['VKY01:A1>B2@0', 'VKY01:B2>A1@2']);
+  // Mã vàng đứng đầu (không có mã trước): vẫn là một lần đổi sang mã đó; mã khác ở ca sau (không vàng) là đổi lúc chuyển ca
+  assert.deepEqual(doi([{ theo: { VKY12: [{ ma: 'C3', ten: 'TEST-C', vang: true }] } }]), ['VKY12:->C3@0']);
+  assert.deepEqual(doi([{ theo: { VKY23: [A] } }, { theo: { VKY23: [{ ma: 'D4', ten: 'TEST-D' }] } }]), ['VKY23:A1>D4@1']);
+  // Tự đổi ca: chuyền đã chạy sản phẩm của ô vàng thì giữ; chuyền còn chạy mã cũ thì đầu ca là mã cũ (không vàng)
+  const ql = b.login('NV002', '222222');
+  const cu = ok(b.call('saveProduct', { ma: 'TEST-CU', chuyen: 'VKY01, VKY02' }, ql)).sanPham;
+  const moi = ok(b.call('saveProduct', { ma: 'TEST-MOI', chuyen: 'VKY01, VKY02' }, ql)).sanPham;
+  ok(b.call('khImport', { tep: 'TEST-o-vang.xlsx', ca: [
+    { ngay: '2026-12-19', dem: false, nhan: 'CA NGÀY', theo: { VKY01: [A, B], VKY02: [A, B] } },
+    { ngay: '2026-12-19', dem: true, nhan: 'CA ĐÊM', theo: { VKY01: [A, B], VKY02: [A, B] } },
+    { ngay: '2026-12-20', dem: false, nhan: 'CA NGÀY', theo: { VKY01: [A], VKY02: [A] } }] }, ql));
+  ok(b.call('khConfirm', { id: '2026-12-19|ngay', doi: [{ m: 'VKY01', spId: moi.id }, { m: 'VKY02', spId: cu.id }], ds: [] }, ql));   // VKY01 đã đổi xong sang mã vàng
+  b.ctx.CacheService.getScriptCache().__clear();
+  b.setNow('2026-12-19T12:31:00Z');
+  const d = ok(b.call('data', {}, ql));
+  assert.equal(d.keHoach.find((x) => x.id === '2026-12-19|dem').dangChay, true, 'ca đêm đã tự đổi');
+  const sp = Object.fromEntries(d.chuyen.map((c) => [c.ma, c.spDang]));
+  assert.equal(sp.VKY01, moi.id, 'VKY01 đã chạy mã vàng: không quay về mã cũ');
+  assert.equal(sp.VKY02, cu.id, 'VKY02 chưa đổi: đầu ca là mã cũ');
+  // Ca sau chỉ ghi lại mã cũ (không ô vàng): chuyền đã chạy mã vàng của ca trước vẫn giữ mã vàng
+  b.ctx.CacheService.getScriptCache().__clear();
+  b.setNow('2026-12-20T00:31:00Z');
+  const d2 = ok(b.call('data', {}, ql));
+  assert.equal(d2.keHoach.find((x) => x.id === '2026-12-20|ngay').dangChay, true, 'ca ngày 20 đã tự đổi');
+  const sp2 = Object.fromEntries(d2.chuyen.map((c) => [c.ma, c.spDang]));
+  assert.deepEqual([sp2.VKY01, sp2.VKY02], [moi.id, cu.id], 'không quay về mã cũ; chuyền chưa đổi giữ mã cũ');
+});
+
 // ===== v2.85: phân quyền mục Sản xuất =====
 test('phân quyền sản xuất (v2.85): Xem sản xuất / Điều hành sản xuất theo vai trò và đặt riêng từng tài khoản', () => {
   const b = loadBackend({ seed: 'demo' });

@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.108.0';
+var PHIEN_BAN = '2.109.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -146,7 +146,7 @@ var BANG = {
   SanPham: ['ID', 'Ma', 'Nhom', 'Chuyen', 'ThongSo', 'NgaySX', 'GhiChu', 'Anh', 'NguoiSua', 'CapNhat', 'Xoa'],
   // Kế hoạch sản xuất theo ca (v2.84) — cùng cột với bảng KeHoachCa của app Ghi chú & Tài liệu.
   // ID = "yyyy-MM-dd|ngay" hoặc "yyyy-MM-dd|dem". Theo (JSON): {"VKY01":[{ma,ten,sl,vang}]} — sản phẩm từng chuyền theo biểu,
-  // vang = ô mã tô vàng (đổi mã trong ca). XacNhan (JSON): {luc,nguoi,ds:[{m,ten}]}. DangChay = 1: ca đang chạy (chỉ một ca).
+  // vang = ô mã tô vàng = sản phẩm ĐƯỢC ĐỔI SANG (quy tắc ô vàng: xem khDoiSeqS). XacNhan (JSON): {luc,nguoi,ds:[{m,ten}]}. DangChay = 1: ca đang chạy (chỉ một ca).
   KeHoachCa: ['ID', 'Ngay', 'Dem', 'Nhan', 'Theo', 'GhiChu', 'Tep', 'XacNhan', 'DangChay', 'CapNhat', 'OpId'],
   // Mã trên biểu kế hoạch → sản phẩm đã chọn tay. Lưu TÊN sản phẩm (cột Ma của SanPham), không lưu ID vì ID mỗi app khác nhau.
   KhMa: ['ID', 'SanPham', 'CapNhat']
@@ -963,12 +963,25 @@ function khSpChoS(m, x, all, nho) {
 // Đổi sang ca x: sản phẩm các chuyền theo đầu ca, ca x thành ca đang chạy (bỏ cờ ở ca khác), ghi lúc đổi + "Tự động"
 function doiCaTheoKH(x, bang) {
   var theo = docJson(x.theo, {}), nho = mapKhMa(), all = docSanPham().filter(function (y) { return !y.xoa; });
+  // Ca liền trước (theo ngày, ca ngày trước ca đêm): chuyền đã chạy mã vàng của ca trước mà ca này chỉ ghi lại mã cũ thì giữ mã vàng
+  var khoa = function (y) { return s(y.ngay) + (Number(y.dem) ? '|2' : '|1'); }, kx = khoa(x), truoc = null;
+  bang.forEach(function (y) { if (khoa(y) < kx && (!truoc || khoa(y) > khoa(truoc))) truoc = y; });
+  var theoTr = truoc ? docJson(truoc.theo, {}) : {};
   var bay = thoiGianStr(), ds = [], thieu = [], doi = [];
   capNhatTieuDe('Chuyen');
   dsChuyen().filter(function (c) { return c.hoatDong !== false; }).forEach(function (c) {
     var m = khLineS(c.ma), dong = Array.isArray(theo[m]) ? theo[m] : [];
     if (!dong.length) return;                                            // chuyền dừng ca này: giữ nguyên
-    var dau = dong.filter(function (y) { return y && !y.vang; })[0] || dong[0];   // mã tô vàng là đổi trong ca, không phải đầu ca
+    // Đầu ca = mã đầu tiên không tô vàng (ô vàng là sản phẩm ĐỔI SANG, xem quy tắc ô vàng ở khDoiSeqS).
+    // Chuyền đã chạy sản phẩm của một ô vàng trong ca này (đã đổi xong) thì giữ, không quay về mã cũ.
+    var khop = function (y) { if (!y || !y.vang) return false; var v = khSpChoS(m, y, all, nho); return !!(v && v.id === c.spDang); };
+    var goc = dong.filter(function (y) { return y && !y.vang; })[0] || dong[0];
+    var daDoi = c.spDang ? dong.filter(khop)[0] : null;
+    var tr = Array.isArray(theoTr[m]) ? theoTr[m] : [];
+    for (var k = 1; c.spDang && !daDoi && goc && !goc.vang && k < tr.length; k++) {
+      if (khop(tr[k]) && tr[k - 1] && !tr[k - 1].vang && tr[k - 1].ma === goc.ma) daDoi = tr[k];
+    }
+    var dau = daDoi || goc;
     var sp = khSpChoS(m, dau, all, nho);
     ds.push({ m: m, ten: sp ? sp.ma : catChu(dau && dau.ten, 120) });
     if (!sp) { thieu.push(m); return; }
@@ -6651,7 +6664,36 @@ function coNhac(t) { return !!(t.qua.length || t.nay.length || t.sap.length || t
 var MNK_NHAC_GIO = 200;   // còn bao nhiêu giờ chạy thì nhắc (giống app)
 function khLineS(m) { m = s(m).toUpperCase(); return /^\d{1,3}$/.test(m) ? 'VKY' + ('00' + m).slice(-Math.max(2, m.length)) : m; }
 function khChuanS(x) { return s(x).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/NONWING/g, 'NOWING'); }
-// Các lần đổi mã (giống app): nối các ca theo giờ bắt đầu, mã khác mã trước là một lần đổi; mã tô vàng đứng đầu cũng tính.
+// QUY TẮC Ô VÀNG (Kai 21/12/2026 — hay bị nhầm, đọc kỹ): trên biểu kế hoạch, ô mã TÔ VÀNG là sản phẩm ĐƯỢC ĐỔI SANG;
+// ô không vàng đứng trước nó là sản phẩm đang chạy (đổi TỪ). Chuyền chưa đổi xong thì các ngày sau biểu thường ghi lại cả cặp
+// "mã cũ (không vàng) + mã vàng": đó vẫn là MỘT lần đổi cũ → mới (tính vào ca gần nhất còn ghi), KHÔNG phải đổi ngược mới → cũ
+// lúc chuyển ca. Chuyền đã chạy mã vàng thì tự đổi ca giữ mã vàng, không quay về mã cũ (doiCaTheoKH).
+// Các lần đổi của một chuyền từ dãy dòng đã nối theo ca ({ i, ma, ten, vang }) — giống khDoiSeq trong app. Trả [{ tu, den, i, giuaCa }]
+function khDoiSeqS(seq) {
+  var out = [], tr = null, cuoi = null, cho = null;
+  for (var k = 0; k < seq.length; k++) {
+    var x = seq[k];
+    if (cho) {
+      if (x.vang) {   // ca này ghi lại mã cũ rồi một ô vàng: vẫn là lần đổi chưa xong (mã vàng khác thì kế hoạch đã đổi đích) → tính ở ca này
+        cho.tu = tr; cho.den = x; cho.i = x.i; cho.giuaCa = false;
+        out.push(cho); cuoi = cho; cho = null; tr = x; continue;
+      }
+      if (x.i === cho.caGhiLai && x.ma === tr.ma) { tr = x; continue; }
+      cho = null;     // ca ghi lại mã cũ mà không có ô vàng: lần đổi trước chưa làm, hoãn → không có lần đổi nào (không phải đổi ngược)
+    }
+    if (tr ? tr.ma !== x.ma : x.vang) {
+      if (tr && tr.vang && tr.i !== x.i && !x.vang && cuoi && cuoi.den === tr && cuoi.tu && cuoi.tu.ma === x.ma) {
+        out.splice(out.indexOf(cuoi), 1); cho = cuoi; cho.caGhiLai = x.i; cuoi = null; tr = x; continue;   // ca sau ghi lại mã cũ: chưa đổi
+      }
+      var e = { tu: tr, den: x, i: x.i, giuaCa: !!(tr && tr.i !== x.i) };
+      out.push(e); cuoi = e;
+    }
+    tr = x;
+  }
+  return out;
+}
+
+// Các lần đổi mã (giống app): nối các ca theo giờ bắt đầu, đọc theo quy tắc ô vàng (khDoiSeqS).
 // ds: các ca đã xếp theo giờ bắt đầu (dsKeHoach). Trả [{ m, i: chỉ số ca, dongGoi: cùng tên sản phẩm, chỉ đổi đóng gói }]
 function khDoiMaS(ds) {
   var thuTu = {}, out = [];
@@ -6659,9 +6701,9 @@ function khDoiMaS(ds) {
   Object.keys(thuTu).forEach(function (m) {
     var seq = [];
     ds.forEach(function (o, i) { ((o.theo || {})[m] || []).forEach(function (x) { if (x.ma || x.ten) seq.push({ i: i, ma: x.ma, ten: x.ten, vang: x.vang }); }); });
-    seq.forEach(function (x, k) {
-      var tr = seq[k - 1];
-      if (tr ? tr.ma !== x.ma : x.vang) out.push({ m: m, i: x.i, tu: tr ? tr.ma : '', den: x.ma, dongGoi: !!(tr && khChuanS(tr.ten) && khChuanS(tr.ten) === khChuanS(x.ten)) });
+    khDoiSeqS(seq).forEach(function (e) {
+      var tr = e.tu, x = e.den;
+      out.push({ m: m, i: e.i, tu: tr ? tr.ma : '', den: x.ma, dongGoi: !!(tr && khChuanS(tr.ten) && khChuanS(tr.ten) === khChuanS(x.ten)) });
     });
   });
   return out;

@@ -15505,7 +15505,7 @@ function khThieu() {
   return xn.thieu.map((m) => khChApp().find((y) => khLine(y.ma) === m)).filter((c) => {
     if (!c) return false;
     if (!can('xemsp')) return true;
-    const x = khDauCa(d.theo, khLine(c.ma)), h = x && khSpCho(khLine(c.ma), x), dg = chSpDang(c);
+    const dg = chSpDang(c), x = khDauCa(d.theo, khLine(c.ma), dg, khTheoTruoc(d)), h = x && khSpCho(khLine(c.ma), x);
     return !(h && h.sp && dg && h.sp.id === dg.id);
   });
 }
@@ -15535,12 +15535,63 @@ function khTrangThai(o) {
 }
 // Mã chuyền có trên biểu nhưng không có trong app (VKYC4, VP01…): đọc nhưng không tính
 function khLa(theo) { const app = new Set(khChApp().map((c) => khLine(c.ma))); return Object.keys(theo || {}).filter((m) => !app.has(m)); }
-// Sản phẩm của chuyền khi bắt đầu ca: mã đầu tiên không tô vàng (mã vàng là đổi trong ca, xem ở Thay đổi mã)
-function khDauCa(theo, m) { const ds = (theo && theo[m]) || []; return ds.find((y) => !y.vang) || ds[0] || null; }
+// QUY TẮC Ô VÀNG (Kai 21/12/2026 — hay bị nhầm, đọc kỹ): trên biểu kế hoạch, ô mã TÔ VÀNG là sản phẩm ĐƯỢC ĐỔI SANG;
+// ô không vàng đứng trước nó là sản phẩm đang chạy (đổi TỪ). Chuyền chưa đổi xong thì các ngày sau biểu thường ghi lại cả cặp
+// "mã cũ (không vàng) + mã vàng": đó vẫn là MỘT lần đổi cũ → mới (tính vào ca gần nhất còn ghi), KHÔNG phải đổi ngược mới → cũ
+// lúc chuyển ca. Chuyền đã chạy mã vàng (bấm Đã đổi xong) thì ca sau vẫn ở mã vàng, không quay về mã cũ.
+// Sản phẩm của chuyền khi bắt đầu ca: mã đầu tiên không tô vàng. dg (sản phẩm chuyền đang chạy, có thể bỏ): chuyền đã chạy
+// sản phẩm của một ô vàng trong ca này thì đã đổi xong → đầu ca là ô vàng đó (không quay về mã cũ).
+// theoTr (kế hoạch ca liền trước, có thể bỏ): ca này chỉ ghi lại mã cũ mà chuyền đã chạy mã vàng của ca trước → vẫn ở mã vàng.
+function khDauCa(theo, m, dg, theoTr) {
+  const ds = (theo && theo[m]) || [], goc = ds.find((y) => !y.vang) || ds[0] || null;
+  if (!dg) return goc;
+  const khop = (y) => !!(y && y.vang && (y.ma || y.ten) && (khSpCho(m, y).sp || {}).id === dg.id);
+  const daDoi = ds.find(khop);
+  if (daDoi) return daDoi;
+  const tr = (theoTr && theoTr[m]) || [];
+  for (let k = 1; goc && !goc.vang && k < tr.length; k++) {
+    if (khop(tr[k]) && !tr[k - 1].vang && tr[k - 1].ma === goc.ma) return Object.assign({}, tr[k], { sl: '' });
+  }
+  return goc;
+}
+// Kế hoạch của ca liền trước ca kh (theo giờ bắt đầu), để biết chuyền đã đổi sang ô vàng của ca trước chưa
+function khTheoTruoc(kh) {
+  if (!kh) return null;
+  const ds = khNap().ca.filter((y) => khBd(y) < khBd(kh));
+  return ds.length ? ds[ds.length - 1].theo || null : null;
+}
+// Các lần đổi của một chuyền từ dãy dòng kế hoạch đã nối theo ca ({ i: chỉ số ca, ma, ten, vang }) — giống khDoiSeqS ở máy chủ.
+// Trả [{ tu, den, i, giuaCa }]: mã khác mã trước là một lần đổi; mã vàng đứng đầu cũng tính. Theo quy tắc ô vàng ở trên:
+// ca sau ghi lại "mã cũ + cùng mã vàng" thì không có lần đổi ngược, lần đổi cũ → mới dời sang ca đó.
+function khDoiSeq(seq) {
+  var out = [], tr = null, cuoi = null, cho = null;
+  for (var k = 0; k < seq.length; k++) {
+    var x = seq[k];
+    if (cho) {
+      if (x.vang) {   // ca này ghi lại mã cũ rồi một ô vàng: vẫn là lần đổi chưa xong (mã vàng khác thì kế hoạch đã đổi đích) → tính ở ca này
+        cho.tu = tr; cho.den = x; cho.i = x.i; cho.giuaCa = false;
+        out.push(cho); cuoi = cho; cho = null; tr = x; continue;
+      }
+      if (x.i === cho.caGhiLai && x.ma === tr.ma) { tr = x; continue; }
+      cho = null;     // ca ghi lại mã cũ mà không có ô vàng: lần đổi trước chưa làm, hoãn → không có lần đổi nào (không phải đổi ngược)
+    }
+    if (tr ? tr.ma !== x.ma : x.vang) {
+      if (tr && tr.vang && tr.i !== x.i && !x.vang && cuoi && cuoi.den === tr && cuoi.tu && cuoi.tu.ma === x.ma) {
+        out.splice(out.indexOf(cuoi), 1); cho = cuoi; cho.caGhiLai = x.i; cuoi = null; tr = x; continue;   // ca sau ghi lại mã cũ: chưa đổi
+      }
+      var e = { tu: tr, den: x, i: x.i, giuaCa: !!(tr && tr.i !== x.i) };
+      out.push(e); cuoi = e;
+    }
+    tr = x;
+  }
+  return out;
+}
+
+
 // Mã đổi giữa ca (v2.103): các dòng sau mã đầu ca của cùng chuyền (thường tô vàng, sản lượng có thể 0), mã khác mã trước là một lần đổi.
 // dg: tên sản phẩm giữ nguyên → chỉ đổi đóng gói
-function khTrongCa(theo, m) {
-  const ds = (theo && theo[m]) || [], dau = khDauCa(theo, m), i = ds.indexOf(dau), out = [];
+function khTrongCa(theo, m, dg, theoTr) {
+  const ds = (theo && theo[m]) || [], dau = khDauCa(theo, m, dg, theoTr), i = ds.indexOf(dau), out = [];
   if (i < 0) return out;
   let tr = dau;
   ds.slice(i + 1).forEach((y) => {
@@ -15551,9 +15602,10 @@ function khTrongCa(theo, m) {
   return out;
 }
 function khDongCa(o) {
+  const tr = khTheoTruoc(o.kh);
   return khChApp().map((c) => {
-    const m = khLine(c.ma), x = khDauCa(o.kh.theo, m); if (!x) return null;
-    const h = khSpCho(m, x), dg = chSpDang(c), trong = khTrongCa(o.kh.theo, m);
+    const m = khLine(c.ma), dg = chSpDang(c), x = khDauCa(o.kh.theo, m, dg, tr); if (!x) return null;
+    const h = khSpCho(m, x), trong = khTrongCa(o.kh.theo, m, dg, tr);
     return { c, m, x, h, dang: dg, doi: !!(h.sp && (!dg || h.sp.id !== dg.id)), trong, doiTrong: trong.some((y) => !y.dg) };
   }).filter(Boolean);
 }
@@ -15576,16 +15628,13 @@ function khKhiHtml(o) {
   if (k.thieu.length) h += `<div class="help" style="color:var(--orange);margin:6px 0 0">${t('khKhiChuaKhai', { n: k.thieu.length })}: <span class="mono">${k.thieu.map((m) => esc(mh(m))).join(' · ')}</span></div>`;
   return h + '</div>';
 }
-// Các lần đổi mã: nối các ca theo thời gian, mã khác mã trước là một lần đổi; mã tô vàng đứng đầu (không có mã trước) cũng tính
+// Các lần đổi mã: nối các ca theo thời gian rồi đọc theo quy tắc ô vàng (khDoiSeq)
 function khDoiMa() {
   const kh = khNap(), ds = [];
   kh.thuTu.forEach((m) => {
     const seq = [];
     kh.ca.forEach((o, i) => (o.theo[m] || []).forEach((x) => { if (x.ma || x.ten) seq.push(Object.assign({ i }, x)); }));
-    seq.forEach((x, k) => {
-      const tr = seq[k - 1];
-      if (tr ? tr.ma !== x.ma : x.vang) ds.push({ m, tu: tr || null, den: x, ca: kh.ca[x.i], giuaCa: !!(tr && tr.i !== x.i) });
-    });
+    khDoiSeq(seq).forEach((e) => ds.push({ m, tu: e.tu || null, den: e.den, ca: kh.ca[e.i], giuaCa: e.giuaCa }));
   });
   return ds;
 }
@@ -15934,7 +15983,8 @@ VIEWS.sxChuyen = {
         ? `<div class="sub" id="chTuDoi" style="margin-top:4px">${IC.clock} ${t('khTuDoiNgan', { t: fmtTG(o.kh.xacNhan.luc) })}</div>` : ''}` : ''}</div>`;
     if (!tt) return h + `<div class="card empty" style="margin-top:12px">${t('khCaChuaKH')}</div>`;
     h += `<div class="khtt"><div class="on"><b>${tt.chay.length}</b><span>${t('khSoChay')}</span></div><div class="off"><b>${tt.dung.length}</b><span>${t('khSoDung')}</span></div><div></div></div>`;
-    const row = (c, chay) => { const x = xsp ? khDauCa(o.kh.theo, khLine(c.ma)) : null, sp = xsp && chSpDang(c), tc = xsp ? khTrongCa(o.kh.theo, khLine(c.ma)).filter((y) => !y.dg) : [];
+    const ttr = khTheoTruoc(o.kh);
+    const row = (c, chay) => { const sp = xsp && chSpDang(c), x = xsp ? khDauCa(o.kh.theo, khLine(c.ma), sp, ttr) : null, tc = xsp ? khTrongCa(o.kh.theo, khLine(c.ma), sp, ttr).filter((y) => !y.dg) : [];
       return `<button class="row" data-act="chuyen" data-ma="${esc(c.ma)}"><div class="main"><div class="nm"><span class="mono">${esc(mh(c.ma))}</span>${c.tenZh ? ` <span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</div>
         <div class="sub">${x ? esc(x.ten) + ' · <span class="mono">' + esc(x.ma) + '</span>' : ''}${tc.map((y) => ` · <b style="color:var(--orange)">${esc(tv('khTrongCa'))} → <span class="mono">${esc(y.x.ma)}</span></b>`).join('')}${sp && (!x || khChuan(sp.ma) !== khChuan(x.ten)) ? ` · ▶ ${esc(sp.ma)}` : ''}${c.khiNen !== '' && c.khiNen !== undefined && c.khiNen !== null ? ` · <span class="mono">${fmtNum(c.khiNen, 1)} m³/phút</span>` : ''}</div></div>
         <span class="pill ${chay ? 'p-xong' : 'p-ok'}">${t(chay ? 'khDangChay' : 'khSoDung')}</span>${IC.chev}</button>`; };
