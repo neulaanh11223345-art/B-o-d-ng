@@ -3622,3 +3622,35 @@ test('nhập file: mã hiển thị / mã quạt trùng trong cùng file không 
   assert.equal(r2.canhBao.length, 0);
   assert.deepEqual(r2.dsMay.find((x) => x.ma === q1.ma).chiTiet.map((c) => c.cot[0][1]), q1.chiTiet.map((c) => c.cot[0][1]));
 });
+
+test('kế hoạch tuần (v2.110): chỉ người điều hành + xem sản phẩm nhập; nhập lại thay toàn bộ; bỏ ca quá 7 ngày; người không xem sản phẩm không nhận', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-12-21T03:00:00Z' });
+  const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');
+  assert.deepEqual(ok(b.call('data', {}, ql)).keHoachTuan, [], 'chưa nhập: rỗng');
+  const ca = [
+    { ngay: '2026-12-01', dem: false, theo: { VKY01: [{ ma: 'T001', ten: 'TEST-SP-A' }] } },            // quá 7 ngày: bỏ
+    { ngay: '2026-12-22', dem: true, theo: { VKY01: [{ ma: 'T002', ten: 'TEST-SP-B', vang: true, sl: 9 }], 'Tổng': [{ ma: 'x' }] } },
+    { ngay: '2026-12-22', dem: false, theo: { vky02: [{ ma: 'T001', ten: '' }] } },
+    { ngay: '2026-12-22', dem: false, theo: { VKY09: [{ ma: 'TRUNG' }] } },                           // trùng ca: giữ ca đầu
+    { ngay: '22/12', theo: { VKY01: [{ ma: 'T' }] } }
+  ];
+  err(b.call('khTuanImport', { ca, tep: 'TEST-tuan.xlsx' }, kt), 'KHONG_QUYEN');
+  err(b.call('khTuanImport', { ca: [] }, ql), 'THIEU');
+  err(b.call('khTuanImport', { ca: [ca[0]] }, ql), 'THIEU');
+  let r = ok(b.call('khTuanImport', { ca, tep: 'TEST-tuan.xlsx', sheet: '12' }, ql));
+  assert.deepEqual(r.keHoachTuan.map((x) => x.id), ['2026-12-22|ngay', '2026-12-22|dem'], 'xếp ngày, ca ngày trước; bỏ ca cũ, ca trùng, ngày sai');
+  assert.deepEqual(r.keHoachTuan[0].theo, { VKY02: [{ ma: 'T001', ten: '', vang: false }] }, 'mã chuyền viết hoa');
+  assert.deepEqual(r.keHoachTuan[1].theo, { VKY01: [{ ma: 'T002', ten: 'TEST-SP-B', vang: true }] }, 'giữ ô vàng, bỏ dòng không phải chuyền');
+  assert.deepEqual([r.keHoachTuan[1].tep, r.keHoachTuan[1].sheet], ['TEST-tuan.xlsx', '12']);
+  // Nhập lại: thay toàn bộ
+  r = ok(b.call('khTuanImport', { ca: [{ ngay: '2026-12-28', dem: false, theo: { VKY03: [{ ma: 'T003', ten: 'TEST-SP-C' }] } }], tep: 'TEST-tuan-2.xlsx', sheet: '1' }, ql));
+  assert.deepEqual(r.keHoachTuan.map((x) => x.id), ['2026-12-28|ngay']);
+  assert.deepEqual(ok(b.call('data', {}, ql)).keHoachTuan.map((x) => x.id), ['2026-12-28|ngay']);
+  // Không ghi đè kế hoạch ngày
+  assert.ok(!ok(b.call('data', {}, ql)).keHoach.some((x) => x.id === '2026-12-28|ngay'));
+  // Người không xem được sản phẩm: không nhận kế hoạch tuần
+  assert.deepEqual(ok(b.call('data', {}, kt)).keHoachTuan, []);
+  // Qua 7 ngày thì không gửi nữa
+  b.setNow('2027-01-06T03:00:00Z');
+  assert.deepEqual(ok(b.call('data', {}, ql)).keHoachTuan, []);
+});
