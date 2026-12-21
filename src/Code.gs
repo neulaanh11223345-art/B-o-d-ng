@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.106.0';
+var PHIEN_BAN = '2.107.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -1341,11 +1341,11 @@ function layDuLieu(u) {
       ? { nhacTruoc: cd.nhacTruoc, nguongTang: cd.nguongTang, nguongGiam: cd.nguongGiam, giaDien: cd.giaDien, vatDien: cd.vatDien, sanLuong: cd.sanLuong, dvSanLuong: cd.dvSanLuong,
         caTangCa: dsCaTC(), gioTCThang: cd.gioTCThang, gioTCNam: cd.gioTCNam, khoGanHet: cd.khoGanHet, khoPhanTram: cd.khoPhanTram,
         trucTu: cd.trucTu || TRUC_TU, trucDen: cd.trucDen || TRUC_DEN, trucCnTu: cd.trucCnTu || TRUC_CN_TU, trucCnDen: cd.trucCnDen || TRUC_CN_DEN, maLoai: cd.maLoai || {},
-        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat }
+        ddNguoi: ddNguoiGui(cd.ddNguoi), ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat }
       : { nhacTruoc: cd.nhacTruoc, nguongTang: cd.nguongTang, nguongGiam: cd.nguongGiam,
         caTangCa: dsCaTC(), gioTCThang: cd.gioTCThang, gioTCNam: cd.gioTCNam, khoGanHet: cd.khoGanHet, khoPhanTram: cd.khoPhanTram,
         trucTu: cd.trucTu || TRUC_TU, trucDen: cd.trucDen || TRUC_DEN, trucCnTu: cd.trucCnTu || TRUC_CN_TU, trucCnDen: cd.trucCnDen || TRUC_CN_DEN,
-        ddNguoi: cd.ddNguoi || [], ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat },
+        ddNguoi: ddNguoiGui(cd.ddNguoi), ddBoPhan: cd.ddBoPhan || '', ddBoPhanZh: cd.ddBoPhanZh || '', caNgayTu: cd.caNgayTu, caDemTu: cd.caDemTu, caTuDongTat: !!cd.caTuDongTat },
     taiLieu: tlChoNguoi(u),
     tlInfo: coQuyen(u, 'tailieu') ? tlThongTinNhe() : null,
     khoaKy: docKhoaKy(),
@@ -1485,7 +1485,27 @@ function luuNguoiDD(u, p) {
   if (p.boPhanZh !== undefined) cd.ddBoPhanZh = catChu(p.boPhanZh, 80);
   ghiCaiDat(cd);
   ghiNhatKy(u, 'DS_DIEM_DANH', 'CaiDat', 'ddNguoi', '', ds.map(function (x) { return x.ten; }).join(', '), 'Danh sách điểm danh · 考勤名单');
-  return { caiDat: { ddNguoi: ds, ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
+  return { caiDat: { ddNguoi: ddNguoiGui(ds), ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
+}
+// v2.107: đánh dấu nghi = true cho người đã nghỉ việc để app bỏ khỏi các ô chọn người (bảng cũ vẫn giữ tên):
+// nối với tài khoản đã khoá (Đang hoạt động tắt), hoặc chưa nối tài khoản mà trùng tên một tài khoản đã khoá /
+// một người trực đã tick Đã nghỉ (và không có tài khoản / người trực nào cùng tên còn làm).
+function ddNguoiGui(ds) {
+  ds = Array.isArray(ds) ? ds : [];
+  if (!ds.length) return ds;
+  var tk = {}, nghiTen = {}, conTen = {};
+  dsNguoiDung().forEach(function (n) {
+    tk[n.id] = n.hoatDong;
+    (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1;
+  });
+  docNguoiTruc().forEach(function (n) { (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1; });
+  return ds.map(function (n) {
+    var o = {}, k = boDau(n.ten);
+    Object.keys(n).forEach(function (f) { if (f !== 'nghi') o[f] = n[f]; });
+    var nghi = n.uid && tk[n.uid] !== undefined ? !tk[n.uid] : !!(nghiTen[k] && !conTen[k]);
+    if (nghi) o.nghi = true;
+    return o;
+  });
 }
 function sachDD(x) { return { ngay: x.ngay, tt: x.tt || {}, ghiChu: x.ghiChu || '', nguoi: x.nguoi || '', capNhat: x.capNhat || '' }; }
 // Lưu trạng thái cả ngày: tt = {uid: mã}. Mã trùng mặc định thì bỏ (ngày thường X), để sheet chỉ còn ngoại lệ.

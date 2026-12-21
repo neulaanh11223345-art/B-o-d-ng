@@ -885,6 +885,24 @@ test('danh sách điểm danh theo tên: Quản lý lập, giữ ID, nối tài 
   assert.deepEqual(dk.caiDat.ddNguoi.map((x) => x.ten), ['TEST A', '测试', 'TEST C'], 'nhân viên nhận danh sách để xem');
 });
 
+test('danh sách điểm danh: người nghỉ việc (tài khoản đã khoá, hoặc trùng tên tài khoản đã khoá / người trực đã nghỉ) được đánh dấu nghi', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-11-26T03:00:00Z' });
+  const ql = b.login('NV002', '222222'), ad = b.login('NV001', '111111');
+  const nv = ok(b.call('data', {}, ql)).nhanVien, a = nv.find((x) => x.maNV === 'NV005'), c = nv.find((x) => x.maNV === 'NV006');
+  ok(b.call('saveUser', { id: a.id, ten: a.ten, vaiTro: a.vaiTro, maNV: a.maNV, hoatDong: false }, ad));
+  const nt = ok(b.call('data', {}, ql)).nguoiTruc.map((x) => Object.assign({}, x));
+  nt[0].hoatDong = false;
+  ok(b.call('shiftPeople', { ds: nt.concat([{ ten: 'TEST CON LAM', nhom: 'SX' }]) }, ql));
+  const r = ok(b.call('attendancePeople', { ds: [{ ten: 'TEST KHOA', uid: a.id }, { ten: 'TEST CON', uid: c.id }, { ten: a.ten.toUpperCase() },
+    { ten: nt[0].ten }, { ten: 'TEST CON LAM' }] }, ql)).caiDat.ddNguoi;
+  assert.deepEqual(r.map((x) => !!x.nghi), [true, false, true, true, false], 'trả về ngay khi lưu');
+  assert.equal(r[0].uid, a.id, 'vẫn giữ nối với tài khoản đã khoá');
+  const d = ok(b.call('data', {}, ql)).caiDat.ddNguoi;
+  assert.deepEqual(d.map((x) => !!x.nghi), [true, false, true, true, false], 'tải dữ liệu cũng có');
+  ok(b.call('saveUser', { id: a.id, ten: a.ten, vaiTro: a.vaiTro, maNV: a.maNV, hoatDong: true }, ad));
+  assert.equal(!!ok(b.call('data', {}, ql)).caiDat.ddNguoi[0].nghi, false, 'mở lại tài khoản thì hiện lại');
+});
+
 test('chuyền đang sản xuất sản phẩm nào: chỉ tài khoản xem được sản phẩm mới chọn; lưu ID (không lộ mã), giữ khi sửa chuyền', () => {
   const b = loadBackend({ seed: 'demo', now: '2026-11-26T03:00:00Z' });
   const ql = b.login('NV002', '222222'), kt = b.login('NV003', '333333');

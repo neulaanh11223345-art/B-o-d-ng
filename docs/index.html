@@ -2116,7 +2116,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.106.0";
+const APP_VER = "2.107.0";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -13140,12 +13140,15 @@ HAN_CHE.add('cvPC');
 // Người để phân công: danh sách nhân viên theo tên (điểm danh, có tên Trung); chưa lập danh sách thì dùng tài khoản app
 function pcNguoiDS() {
   const dd = ddNguoi();
-  if (dd.length) return dd.map((n) => ({ k: 'd:' + n.id, id: n.id, ten: n.ten, zh: ddTT(n).tenZh || '', uid: n.uid || '' }));
+  if (dd.length) return ddConLam().map((n) => ({ k: 'd:' + n.id, id: n.id, ten: n.ten, zh: ddTT(n).tenZh || '', uid: n.uid || '' }));
   return nvDS().filter((n) => n.vaiTro !== 'admin').map((n) => ({ k: 'u:' + n.id, id: '', ten: n.ten, zh: n.tenZh && n.tenZh !== n.ten ? n.tenZh : '', uid: n.id }));
 }
 function pcTen(k) {
   const n = pcNguoiDS().find((x) => x.k === k);
   if (n) return n;
+  // Người đã nghỉ việc không còn trong ô chọn nhưng bảng cũ vẫn giữ tên
+  const d = k.indexOf('d:') === 0 && ddNguoi().find((x) => x.id === k.slice(2));
+  if (d) return { k, id: d.id, ten: d.ten, zh: ddTT(d).tenZh || '', uid: d.uid || '' };
   const u = k.indexOf('u:') === 0 && S.V.nvById[k.slice(2)];
   return u ? { k, ten: u.ten, zh: u.tenZh && u.tenZh !== u.ten ? u.tenZh : '', uid: u.id } : { k, ten: '', zh: '' };
 }
@@ -13175,7 +13178,7 @@ const pcViecMo = () => S.V.cv.filter(cvMo);
 const pcUngVien = (f, loc) => pcViecMo().filter((x) => (loc === 'cho' ? x.trangThai === 'CHO_GIAO' : loc === 'mo' ? true : !x.han || x.han <= f.ngay)).sort(cvSapMo);
 const pcCoTrongBang = (f, id) => f.rows.some((r) => r.cv === id);
 function pcDongTuViec(f, x) {
-  const ds = pcNguoiDS(), keyCua = (uid) => { const n = ds.find((y) => y.uid === uid); return n ? n.k : 'u:' + uid; };
+  const ds = pcNguoiDS(), keyCua = (uid) => { const n = ds.find((y) => y.uid === uid), d = !n && ddCuaTK(uid); return n ? n.k : d ? 'd:' + d.id : 'u:' + uid; };
   const nd = x.tieuDe + (x.ma ? ' (' + mh(x.ma) + ')' : ''), ndZh = x.tieuDeDich ? x.tieuDeDich + (x.ma ? '（' + mh(x.ma) + '）' : '') : '';
   return Object.assign(pcDongMoi(f.ngay), { nd, ndZh, nguoi: [x.uidLam].concat(x.uidPhu || []).filter(Boolean).map(keyCua), cv: x.id, tg: x.han ? fmtD(x.han) : fmtD(f.ngay) });
 }
@@ -19094,6 +19097,10 @@ const ddMa = (ngay, id) => ((S.V && S.V.dd && S.V.dd[ngay]) || {})[id] || (wday(
 // Người trong bảng điểm danh (v2.75.1): danh sách theo TÊN do Quản lý lập (không theo tài khoản — tài khoản có thể
 // đặt theo vai trò). Mỗi người có thể nối với một tài khoản app để người nghỉ tự ra khỏi lịch trực.
 const ddNguoi = () => ((S.base && S.base.caiDat && S.base.caiDat.ddNguoi) || []).filter((n) => n && n.ten);
+// v2.107: người đã nghỉ việc (tài khoản nối đã khoá, hoặc máy chủ đánh dấu nghi theo tên) không hiện ở các ô chọn người.
+// Danh sách nhân viên máy chủ gửi chỉ gồm tài khoản đang hoạt động, nên tài khoản nối mà không có trong đó là đã khoá.
+const ddDaNghi = (n) => !!(n && (n.nghi || (n.uid && S.V && S.V.nvById && S.V.nv && S.V.nv.length && !S.V.nvById[n.uid])));
+const ddConLam = () => ddNguoi().filter((n) => !ddDaNghi(n));
 const ddCuaTK = (uid) => ddNguoi().find((n) => n.uid && n.uid === uid) || null;
 // Mã điểm danh của người gắn với một tài khoản (lịch trực dùng tài khoản)
 const ddMaUid = (ngay, uid) => { const n = ddCuaTK(uid); return n ? ddMa(ngay, n.id) : ddMa(ngay, uid); };
@@ -19247,6 +19254,7 @@ Object.assign(TX, {
   ddTen: ['Tên', '姓名'], ddTenZh: ['Tên tiếng Trung', '中文名'], ddMaThe: ['Mã số thẻ', '工号'], ddChucVu: ['Chức vụ', '职位'],
   ddTK: ['Tài khoản app (để bỏ khỏi lịch trực khi nghỉ)', '应用账号（请假时移出值班表）'], ddKhongTK: ['— Không có tài khoản —', '— 无账号 —'],
   ddBoPhan: ['Tên bộ phận (in trên bảng chấm công)', '部门名称（打印在考勤表上）'], ddBoPhanZh: ['Tên bộ phận tiếng Trung', '部门中文名'],
+  ddDaNghi: ['Đã nghỉ việc · không hiện ở ô chọn người', '已离职 · 不在人员选择中显示'], ddTKKhoa: ['{t} (tài khoản đã khoá)', '{t}（账号已停用）'],
   ddBo: ['Bỏ', '删除'], ddDSLuu: ['Lưu danh sách', '保存名单'], ddDSDaLuu: ['Đã lưu danh sách điểm danh ({n} người)', '考勤名单已保存（{n}人）'],
   ddTKTrung: ['Một tài khoản chỉ nối với một người', '一个账号只能对应一个人'], ddCanTen: ['Người thứ {n} chưa có tên', '第{n}人未填写姓名']
 });
@@ -19275,12 +19283,14 @@ VIEWS.ddDS = {
         <button type="button" class="btn ghost sm" data-act="ddDSDoi" data-i="${i}" data-d="-1"${i ? '' : ' disabled'} aria-label="↑">${IC.up || '↑'}</button>
         <button type="button" class="btn ghost sm" data-act="ddDSDoi" data-i="${i}" data-d="1"${i < p.ds.length - 1 ? '' : ' disabled'} aria-label="↓">${IC.down || '↓'}</button>
         <button type="button" class="btn ghost sm" data-act="ddDSBo" data-i="${i}">${t('ddBo')}</button></div>
+      ${ddDaNghi(n) ? `<div style="margin-top:6px"><span class="pill p-huy">${esc(tv('ddDaNghi'))}</span> <span class="zi" lang="zh-CN">${esc(tz('ddDaNghi'))}</span></div>` : ''}
       <div class="row2f" style="margin-top:8px">
         <label class="fld"><span>${t('ddTenZh')}</span><input class="inp" data-dd="${i}:tenZh" value="${esc(n.tenZh || '')}" maxlength="60" lang="zh-CN"></label>
         <label class="fld"><span>${t('ddMaThe')}</span><input class="inp mono" data-dd="${i}:maThe" value="${esc(n.maThe || '')}" maxlength="30"></label></div>
       <div class="row2f" style="margin-top:8px">
         <label class="fld"><span>${t('ddChucVu')}</span><input class="inp" data-dd="${i}:chucVu" value="${esc(n.chucVu || '')}" maxlength="60"></label>
         <label class="fld"><span>${t('ddTK')}</span><select class="inp" data-dd="${i}:uid"><option value="">${esc(tp('ddKhongTK'))}</option>
+          ${n.uid && !tk.some((a) => a.id === n.uid) ? `<option value="${esc(n.uid)}" selected>${esc(S.V.nvById[n.uid] ? S.V.nvById[n.uid].ten : tv('ddTKKhoa', { t: n.ten }))}</option>` : ''}
           ${tk.map((a) => `<option value="${esc(a.id)}"${a.id === n.uid ? ' selected' : ''}>${esc(a.ten)}${a.maNV ? ' · ' + esc(a.maNV) : ''}</option>`).join('')}</select></label></div></div>`).join('')}</div>`;
     o += `<div class="card pad" style="margin-top:4px"><div class="row2f">
       <label class="fld"><span>${t('ddBoPhan')}</span><input class="inp" id="ddBP" value="${esc(p.bp)}" maxlength="80"></label>
