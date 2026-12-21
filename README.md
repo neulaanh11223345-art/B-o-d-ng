@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.109.0
+# Credible Việt Nam CMMS · 设备管理 — v2.110.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,10 +11,10 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.109.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.110.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.109.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.109.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `app-v2.110.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.110.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
 | `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
@@ -26,7 +26,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.109.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.110.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 > **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.109.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.110.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -63,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.109.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.110.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -100,6 +100,16 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Việc chờ gửi chỉ được gửi khi app đang mở và có mạng. iOS không có gửi ngầm.
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
+
+## Điểm mới của v2.110.0: mục Kế hoạch tuần trong phần Sản xuất
+
+- Màn **Sản xuất** có thêm ô **Kế hoạch tuần**. Bên trong là bảng chuyền × ngày (thứ Hai → Chủ nhật), mỗi ô có ca ngày và ca đêm. Nút mũi tên chuyển tuần.
+- Kế hoạch tuần chỉ là **dự kiến**: không đổi ca, không đổi sản phẩm đang chạy, không tính máy nén khí. Chọn ca và Thay đổi mã vẫn theo kế hoạch hằng ngày.
+- **So với kế hoạch ngày**: ca nào đã có kế hoạch ngày thì đầu cột ghi *đã có KH ngày*; ô khác kế hoạch ngày tô cam và ghi sản phẩm theo kế hoạch ngày (hoặc *KH ngày: dừng*). Ô khớp có dấu ✓. Ô Kế hoạch tuần ở màn Sản xuất báo số ca khác.
+- **Đổi sản phẩm** (khác sản phẩm ca chạy trước) có viền xanh, kèm ảnh sản phẩm nếu mục Sản phẩm đã có ảnh. Ô tô vàng trên file giữ màu vàng (ô vàng = sản phẩm đổi sang).
+- **Nhập file**: người có quyền Điều hành sản xuất bấm **Nhập kế hoạch tuần**, chọn file Excel 周生产排程表. App đọc mọi sheet đúng mẫu (dòng ngày, mỗi chuyền một dòng 白班 và một dòng 夜班, cột 产品 và 半成品), chọn sẵn sheet có nhiều ngày quanh hôm nay nhất; chọn sheet khác được. Ô `#N/A` bỏ trống, chỉ giữ mã. Nhập lại là thay toàn bộ kế hoạch tuần cũ; ngày đã qua quá 7 ngày không lưu.
+- **Máy chủ**: bảng mới `KeHoachTuan` (trang mới trong Google Sheet). Cần dán Code.gs 2.110.0 thì kế hoạch tuần mới dùng chung mọi máy; khi máy chủ còn bản cũ, kế hoạch tuần chỉ lưu trên máy đã nhập.
+- **Cách cập nhật**: dán `Code.gs-v2.110.0.txt` rồi triển khai lại (giữ link); đăng lại app (thư mục `docs/`), đóng hẳn app rồi mở lại.
 
 ## Điểm mới của v2.109.0: ô vàng trong kế hoạch luôn là sản phẩm đổi sang
 

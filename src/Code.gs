@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.109.0';
+var PHIEN_BAN = '2.110.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -149,14 +149,18 @@ var BANG = {
   // vang = ô mã tô vàng = sản phẩm ĐƯỢC ĐỔI SANG (quy tắc ô vàng: xem khDoiSeqS). XacNhan (JSON): {luc,nguoi,ds:[{m,ten}]}. DangChay = 1: ca đang chạy (chỉ một ca).
   KeHoachCa: ['ID', 'Ngay', 'Dem', 'Nhan', 'Theo', 'GhiChu', 'Tep', 'XacNhan', 'DangChay', 'CapNhat', 'OpId'],
   // Mã trên biểu kế hoạch → sản phẩm đã chọn tay. Lưu TÊN sản phẩm (cột Ma của SanPham), không lưu ID vì ID mỗi app khác nhau.
-  KhMa: ['ID', 'SanPham', 'CapNhat']
+  KhMa: ['ID', 'SanPham', 'CapNhat'],
+  // Kế hoạch tuần (v2.110) — biểu 周生产排程表, chỉ là DỰ KIẾN: không đổi ca, không đổi sản phẩm đang chạy.
+  // Mỗi dòng một ca: ID = "yyyy-MM-dd|ngay" / "yyyy-MM-dd|dem". Theo (JSON) như KeHoachCa: {"VKY01":[{ma,ten,vang}]}.
+  // Nhập lại file là thay toàn bộ bảng (kế hoạch tuần mới nhất luôn đúng hơn bản cũ).
+  KeHoachTuan: ['ID', 'Ngay', 'Dem', 'Theo', 'Tep', 'Sheet', 'Nguoi', 'CapNhat']
 };
 var COT_SO = { May: ['ChuKy', 'HoatDong'], LichSu: [], NguoiDung: ['HoatDong'], CongTo: ['HeSo', 'HoatDong'], ChiSo: [], KhoLK: [], NhatKy: [],
   CongViec: ['So', 'CanKiemTra', 'PhutDung'], ViecLap: ['CanKiemTra', 'HoatDong'], TaiLieu: ['KichThuoc', 'DaiDien', 'Xoa', 'ConTrenDrive', 'HienHanh'],
   NguoiTruc: ['ThuTu', 'HoatDong', 'Cap'], KiemDinh: ['NamSX', 'ChuKy', 'NghiemNgat', 'HoatDong'], MaLoi: ['HoatDong'], NghiemThu: ['STT', 'Xoa'],
   NhapKho: ['SoDong', 'SoMa', 'Moi', 'DoiTon', 'Het', 'VeLai', 'Gop', 'Tang'],
   MayNen: ['BienTan', 'ChuKyGio', 'GioBD', 'ThuTu', 'HoatDong', 'CongSuat'], GioChay: ['Gio'], LichMNK: [],
-  DoTu: ['NhietDo', 'DienAp', 'IA', 'IB', 'IC'], DatMua: ['STT', 'SoMH', 'Xoa'], SanPham: ['Xoa'], KeHoachCa: ['Dem', 'DangChay'], KhMa: [] };
+  DoTu: ['NhietDo', 'DienAp', 'IA', 'IB', 'IC'], DatMua: ['STT', 'SoMH', 'Xoa'], SanPham: ['Xoa'], KeHoachCa: ['Dem', 'DangChay'], KhMa: [], KeHoachTuan: ['Dem'] };
 // Cột số có định dạng riêng (giữ phần thập phân khi xem trên sheet)
 var COT_DD = { ChiSo: { CSTruoc: '#,##0.###', TieuThuKy: '#,##0.###' },
   MayNen: { GioBD: '#,##0.#', CongSuat: '#,##0.##' }, GioChay: { Gio: '#,##0.#' }, Chuyen: { KhiNen: '#,##0.##' },
@@ -394,6 +398,7 @@ function dieuHuong(a, p, req) {
     case 'khConfirm': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return xacNhanCa(u, p);
     case 'khMap': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return luuKhMa(u, p);
     case 'khGioCa': canQuyen(u, 'dieukh'); return luuGioCa(u, p);
+    case 'khTuanImport': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return nhapKeHoachTuan(u, p);
     case 'shiftHistory': canQuyen(u, 'xemkh'); return { lichSuCa: lichSuCa(p, coQuyen(u, 'xemsp')) };
     case 'saveLists': canQuyen(u, 'may'); return luuDanhSach(u, p);
     case 'catalogFind': canQuyen(u, 'xemkho'); return khoTim(p);
@@ -829,6 +834,45 @@ function lichSuCa(p, xemSp) {
     out.push(r);
   });
   return out.reverse();
+}
+// ===== Kế hoạch tuần (v2.110) =====
+var KHT_KHOA = ['id', 'ngay', 'dem', 'theo', 'tep', 'sheet', 'nguoi', 'capNhat'];
+var KHT_TOI_DA = 400;   // số ca tối đa mỗi lần nhập (≈ 200 ngày)
+// Ca từ 7 ngày trước trở đi. Chưa có trang KeHoachTuan thì không tạo (chỉ tạo khi nhập lần đầu)
+function dsKeHoachTuan() {
+  if (!SpreadsheetApp.getActive().getSheetByName('KeHoachTuan')) return [];
+  var han = hanKeHoach();
+  return docTho('KeHoachTuan').map(function (r) {
+    var o = {};
+    KHT_KHOA.forEach(function (k, j) { var v = r[j]; o[k] = k === 'ngay' ? ngayStr(v) : v instanceof Date ? tgStr(v) : s(v); });
+    return o;
+  }).filter(function (x) { return x.id && x.ngay >= han; }).map(function (x) {
+    return { id: x.id, ngay: x.ngay, dem: !!Number(x.dem), theo: docJson(x.theo, {}), tep: x.tep, sheet: x.sheet, nguoi: x.nguoi, capNhat: x.capNhat };
+  }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.dem ? 1 : 0) - (b.dem ? 1 : 0); });
+}
+function nhapKeHoachTuan(u, p) {
+  var ds = Array.isArray(p.ca) ? p.ca : [];
+  if (!ds.length || ds.length > KHT_TOI_DA) throw loi('THIEU', 'File kế hoạch tuần không có ca nào · 周计划文件没有班次');
+  var han = hanKeHoach(), tep = catChu(p.tep, 120), sheet = catChu(p.sheet, 60), bay = thoiGianStr(), gap = {}, rows = [];
+  ds.forEach(function (x) {
+    x = x || {};
+    var ng = ngayStr(x.ngay);
+    if (!hopLeNgay(ng) || ng < han) return;
+    var dem = !!x.dem, id = ng + (dem ? '|dem' : '|ngay');
+    if (gap[id]) return;
+    var theo = khTheoSach(x.theo);
+    Object.keys(theo).forEach(function (m) { theo[m] = theo[m].map(function (y) { return { ma: y.ma, ten: y.ten, vang: y.vang }; }); });
+    if (!Object.keys(theo).length) return;
+    gap[id] = 1;
+    rows.push([id, ng, dem ? 1 : 0, anToan(JSON.stringify(theo)), anToan(tep), anToan(sheet), anToan(u.ten), bay]);
+  });
+  if (!rows.length) throw loi('THIEU', 'Không có ca nào từ 7 ngày trước trở đi · 没有近7天及以后的班次');
+  rows.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  var sh = trang('KeHoachTuan'), n = sh.getLastRow();
+  if (n > 1) sh.getRange(2, 1, n - 1, BANG.KeHoachTuan.length).clearContent();
+  themNhieu('KeHoachTuan', rows);
+  ghiNhatKy(u, 'NHAP_KE_HOACH_TUAN', 'KeHoachTuan', tep, '', rows.length + ' ca · sheet ' + sheet, 'Nhập kế hoạch tuần · 导入周计划');
+  return { keHoachTuan: dsKeHoachTuan() };
 }
 function mapKhMa() {
   var o = {};
@@ -1393,6 +1437,8 @@ function layDuLieu(u) {
     // mã, tên sản phẩm chỉ gửi người xem được sản phẩm
     keHoach: coQuyen(u, 'xemkh') ? dsKeHoach(coQuyen(u, 'xemsp')) : [],
     khMa: coQuyen(u, 'xemsp') ? mapKhMa() : {},
+    // Kế hoạch tuần (dự kiến): có tên sản phẩm nên chỉ gửi người xem được sản xuất và sản phẩm
+    keHoachTuan: coQuyen(u, 'xemkh') && coQuyen(u, 'xemsp') ? dsKeHoachTuan() : [],
     me: congKhai(u),
     quyen: quyenCua(u),
     phienBan: PHIEN_BAN

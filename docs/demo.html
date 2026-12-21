@@ -1119,6 +1119,24 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 .khimg{display:block;width:100%;height:84px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0 2px;cursor:zoom-in}
 .khimg.trong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-style:dashed;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer;text-align:center}
 .khimg.trong span{font-size:10.5px}.khimg.nho{height:64px;margin:2px 0}.khimg.khong{cursor:default}
+/* Kế hoạch tuần (v2.110): bảng chuyền × ngày, cuộn ngang trên điện thoại, cột chuyền đứng yên */
+.khtdh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.note.khtok{background:var(--green-bg)}
+.khtchu{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin:0 2px 8px}.khtchu>span{display:inline-block}
+.khtk{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:5px}.khtk.khac{background:var(--orange-bg);border-color:var(--orange)}
+.khtk.vg{background:#FFF3A0}.khtk.doi{background:var(--card);border:2px solid var(--brand)}
+.khtw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.khtb{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:12.5px}
+.khtb th,.khtb td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:4px}
+.khtb thead th{background:var(--soft);font-weight:700;text-align:left;padding:6px;white-space:nowrap;position:sticky;top:0}
+.khtb thead th small{display:block;font-weight:600;color:var(--green);font-size:10.5px}.khtb thead th .zi{display:block;font-weight:500}
+.khtb th:first-child{position:sticky;left:0;z-index:1;background:var(--soft);min-width:64px}.khtb tbody th{font-size:13px;text-align:left;padding:6px}
+.khtb td{width:13.5%;min-width:128px}.khtb .nay{box-shadow:inset 0 0 0 2px var(--brand)}.khtb thead th.nay{color:var(--brand)}.khtb td.qua{opacity:.6}
+.khtc{display:flex;flex-direction:column;gap:1px;border-radius:8px;padding:4px 5px;min-width:0}.khtc+.khtc{margin-top:3px;border-top:1px dashed var(--line)}
+.khtc>i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink2);text-transform:uppercase}.khtc>i .zi{display:inline;margin-left:3px}
+.khtc>i b{color:var(--brand);text-transform:none}.khtc.khop>i{color:var(--green)}.khtc.doi{box-shadow:inset 0 0 0 2px var(--brand)}
+.khtc.khac{background:var(--orange-bg);box-shadow:inset 0 0 0 1px var(--orange)}.khtc .khp{font-size:12px}.khtc small{color:var(--ink2);font-size:11px;overflow-wrap:anywhere}
+.khtkn{font-style:normal;font-size:11.5px;font-weight:600;color:var(--orange);margin-top:2px;overflow-wrap:anywhere}
+.khtc .khimg.nho{height:52px}
 .khcap{margin:4px 0 2px}.khcapn{font-size:11px;font-weight:700;color:var(--orange);margin-top:4px}
 .khcapb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:start}
 .khcapb .khar{align-self:center;margin-top:-18px;font-weight:800;color:var(--orange);font-size:16px}
@@ -2121,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.109.0";
+const APP_VER = "2.110.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2525,7 +2543,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.109.0';
+var PHIEN_BAN = '2.110.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -2657,14 +2675,18 @@ var BANG = {
   // vang = ô mã tô vàng = sản phẩm ĐƯỢC ĐỔI SANG (quy tắc ô vàng: xem khDoiSeqS). XacNhan (JSON): {luc,nguoi,ds:[{m,ten}]}. DangChay = 1: ca đang chạy (chỉ một ca).
   KeHoachCa: ['ID', 'Ngay', 'Dem', 'Nhan', 'Theo', 'GhiChu', 'Tep', 'XacNhan', 'DangChay', 'CapNhat', 'OpId'],
   // Mã trên biểu kế hoạch → sản phẩm đã chọn tay. Lưu TÊN sản phẩm (cột Ma của SanPham), không lưu ID vì ID mỗi app khác nhau.
-  KhMa: ['ID', 'SanPham', 'CapNhat']
+  KhMa: ['ID', 'SanPham', 'CapNhat'],
+  // Kế hoạch tuần (v2.110) — biểu 周生产排程表, chỉ là DỰ KIẾN: không đổi ca, không đổi sản phẩm đang chạy.
+  // Mỗi dòng một ca: ID = "yyyy-MM-dd|ngay" / "yyyy-MM-dd|dem". Theo (JSON) như KeHoachCa: {"VKY01":[{ma,ten,vang}]}.
+  // Nhập lại file là thay toàn bộ bảng (kế hoạch tuần mới nhất luôn đúng hơn bản cũ).
+  KeHoachTuan: ['ID', 'Ngay', 'Dem', 'Theo', 'Tep', 'Sheet', 'Nguoi', 'CapNhat']
 };
 var COT_SO = { May: ['ChuKy', 'HoatDong'], LichSu: [], NguoiDung: ['HoatDong'], CongTo: ['HeSo', 'HoatDong'], ChiSo: [], KhoLK: [], NhatKy: [],
   CongViec: ['So', 'CanKiemTra', 'PhutDung'], ViecLap: ['CanKiemTra', 'HoatDong'], TaiLieu: ['KichThuoc', 'DaiDien', 'Xoa', 'ConTrenDrive', 'HienHanh'],
   NguoiTruc: ['ThuTu', 'HoatDong', 'Cap'], KiemDinh: ['NamSX', 'ChuKy', 'NghiemNgat', 'HoatDong'], MaLoi: ['HoatDong'], NghiemThu: ['STT', 'Xoa'],
   NhapKho: ['SoDong', 'SoMa', 'Moi', 'DoiTon', 'Het', 'VeLai', 'Gop', 'Tang'],
   MayNen: ['BienTan', 'ChuKyGio', 'GioBD', 'ThuTu', 'HoatDong', 'CongSuat'], GioChay: ['Gio'], LichMNK: [],
-  DoTu: ['NhietDo', 'DienAp', 'IA', 'IB', 'IC'], DatMua: ['STT', 'SoMH', 'Xoa'], SanPham: ['Xoa'], KeHoachCa: ['Dem', 'DangChay'], KhMa: [] };
+  DoTu: ['NhietDo', 'DienAp', 'IA', 'IB', 'IC'], DatMua: ['STT', 'SoMH', 'Xoa'], SanPham: ['Xoa'], KeHoachCa: ['Dem', 'DangChay'], KhMa: [], KeHoachTuan: ['Dem'] };
 // Cột số có định dạng riêng (giữ phần thập phân khi xem trên sheet)
 var COT_DD = { ChiSo: { CSTruoc: '#,##0.###', TieuThuKy: '#,##0.###' },
   MayNen: { GioBD: '#,##0.#', CongSuat: '#,##0.##' }, GioChay: { Gio: '#,##0.#' }, Chuyen: { KhiNen: '#,##0.##' },
@@ -2902,6 +2924,7 @@ function dieuHuong(a, p, req) {
     case 'khConfirm': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return xacNhanCa(u, p);
     case 'khMap': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return luuKhMa(u, p);
     case 'khGioCa': canQuyen(u, 'dieukh'); return luuGioCa(u, p);
+    case 'khTuanImport': canQuyen(u, 'dieukh'); canQuyen(u, 'xemsp'); return nhapKeHoachTuan(u, p);
     case 'shiftHistory': canQuyen(u, 'xemkh'); return { lichSuCa: lichSuCa(p, coQuyen(u, 'xemsp')) };
     case 'saveLists': canQuyen(u, 'may'); return luuDanhSach(u, p);
     case 'catalogFind': canQuyen(u, 'xemkho'); return khoTim(p);
@@ -3337,6 +3360,45 @@ function lichSuCa(p, xemSp) {
     out.push(r);
   });
   return out.reverse();
+}
+// ===== Kế hoạch tuần (v2.110) =====
+var KHT_KHOA = ['id', 'ngay', 'dem', 'theo', 'tep', 'sheet', 'nguoi', 'capNhat'];
+var KHT_TOI_DA = 400;   // số ca tối đa mỗi lần nhập (≈ 200 ngày)
+// Ca từ 7 ngày trước trở đi. Chưa có trang KeHoachTuan thì không tạo (chỉ tạo khi nhập lần đầu)
+function dsKeHoachTuan() {
+  if (!SpreadsheetApp.getActive().getSheetByName('KeHoachTuan')) return [];
+  var han = hanKeHoach();
+  return docTho('KeHoachTuan').map(function (r) {
+    var o = {};
+    KHT_KHOA.forEach(function (k, j) { var v = r[j]; o[k] = k === 'ngay' ? ngayStr(v) : v instanceof Date ? tgStr(v) : s(v); });
+    return o;
+  }).filter(function (x) { return x.id && x.ngay >= han; }).map(function (x) {
+    return { id: x.id, ngay: x.ngay, dem: !!Number(x.dem), theo: docJson(x.theo, {}), tep: x.tep, sheet: x.sheet, nguoi: x.nguoi, capNhat: x.capNhat };
+  }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : (a.dem ? 1 : 0) - (b.dem ? 1 : 0); });
+}
+function nhapKeHoachTuan(u, p) {
+  var ds = Array.isArray(p.ca) ? p.ca : [];
+  if (!ds.length || ds.length > KHT_TOI_DA) throw loi('THIEU', 'File kế hoạch tuần không có ca nào · 周计划文件没有班次');
+  var han = hanKeHoach(), tep = catChu(p.tep, 120), sheet = catChu(p.sheet, 60), bay = thoiGianStr(), gap = {}, rows = [];
+  ds.forEach(function (x) {
+    x = x || {};
+    var ng = ngayStr(x.ngay);
+    if (!hopLeNgay(ng) || ng < han) return;
+    var dem = !!x.dem, id = ng + (dem ? '|dem' : '|ngay');
+    if (gap[id]) return;
+    var theo = khTheoSach(x.theo);
+    Object.keys(theo).forEach(function (m) { theo[m] = theo[m].map(function (y) { return { ma: y.ma, ten: y.ten, vang: y.vang }; }); });
+    if (!Object.keys(theo).length) return;
+    gap[id] = 1;
+    rows.push([id, ng, dem ? 1 : 0, anToan(JSON.stringify(theo)), anToan(tep), anToan(sheet), anToan(u.ten), bay]);
+  });
+  if (!rows.length) throw loi('THIEU', 'Không có ca nào từ 7 ngày trước trở đi · 没有近7天及以后的班次');
+  rows.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  var sh = trang('KeHoachTuan'), n = sh.getLastRow();
+  if (n > 1) sh.getRange(2, 1, n - 1, BANG.KeHoachTuan.length).clearContent();
+  themNhieu('KeHoachTuan', rows);
+  ghiNhatKy(u, 'NHAP_KE_HOACH_TUAN', 'KeHoachTuan', tep, '', rows.length + ' ca · sheet ' + sheet, 'Nhập kế hoạch tuần · 导入周计划');
+  return { keHoachTuan: dsKeHoachTuan() };
 }
 function mapKhMa() {
   var o = {};
@@ -3901,6 +3963,8 @@ function layDuLieu(u) {
     // mã, tên sản phẩm chỉ gửi người xem được sản phẩm
     keHoach: coQuyen(u, 'xemkh') ? dsKeHoach(coQuyen(u, 'xemsp')) : [],
     khMa: coQuyen(u, 'xemsp') ? mapKhMa() : {},
+    // Kế hoạch tuần (dự kiến): có tên sản phẩm nên chỉ gửi người xem được sản xuất và sản phẩm
+    keHoachTuan: coQuyen(u, 'xemkh') && coQuyen(u, 'xemsp') ? dsKeHoachTuan() : [],
     me: congKhai(u),
     quyen: quyenCua(u),
     phienBan: PHIEN_BAN
@@ -10881,6 +10945,7 @@ function mergeResult(d) {
   }
   if (d.ntMau) S.base.ntMau = d.ntMau;
   if (d.keHoach) { S.base.keHoach = d.keHoach; S.lsc = null; S.lscK = null; }
+  if (d.keHoachTuan) S.base.keHoachTuan = d.keHoachTuan;
   if (d.khMa) S.base.khMa = Object.assign({}, S.base.khMa || {}, d.khMa);
   if (d.ndXong) {
     const L = S.base.ndXong = S.base.ndXong || [];
@@ -11199,7 +11264,7 @@ const TAB_OF = { chuyen: 'list', chEdit: 'list', lkChuyen: 'list', lkNhap: 'list
   tcGhi: 'tc', tcXem: 'tc', tcThang: 'tc', tcCfg: 'tc', tlCfg: 'me', tlGan: 'me', tlDS: 'me',
   trucGhi: 'truc', trucTong: 'truc', phanCa: 'truc', trucNguoi: 'truc', khoNhac: 'kho', khoMin: 'kho', datMua: 'kho', dmDS: 'kho', dmXem: 'kho',
   kd: 'list', kdEdit: 'list', kdGhi: 'list', kdXem: 'list', tt: 'list', ttLoiEdit: 'list', tlTb: 'list', ngt: 'cv', ngtGhi: 'cv', ngtXem: 'cv',
-  mnkGhi: 'mnk', mnkDS: 'mnk', spXem: 'sp', spSua: 'sp', sxCa: 'sx', sxDoi: 'sx', sxChuyen: 'sx', khNhap: 'sx', sxLs: 'sx' };
+  mnkGhi: 'mnk', mnkDS: 'mnk', spXem: 'sp', spSua: 'sp', sxCa: 'sx', sxDoi: 'sx', sxChuyen: 'sx', khNhap: 'sx', sxLs: 'sx', sxTuan: 'sx' };
 const topV = () => S.stack[S.stack.length - 1];
 const isWide = () => window.matchMedia && window.matchMedia('(min-width:1024px)').matches;
 function initials(n) { const w = String(n || '?').trim().split(/\s+/); return (w.length > 1 ? w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); }
@@ -23570,18 +23635,17 @@ function khNgay(v) {
   }
   return '';
 }
-// Đọc file: chỉ giải nén workbook, sheet cần đọc, sharedStrings, styles (ô tô vàng = đổi mã trong ca)
-async function khDocFile(buf) {
+// Mở file Excel kế hoạch: chỉ giải nén workbook, sharedStrings, styles; từng sheet chỉ giải nén khi cần đọc (doc).
+// v2.110: tách ra để kế hoạch tuần dùng chung (file tuần có nhiều sheet theo tháng / tuần).
+async function khXlsxMo(buf) {
   const get = unzipFile(buf), dp = new DOMParser(), xml = (x) => dp.parseFromString(x, 'application/xml');
   const wbS = await get('xl/workbook.xml'); if (!wbS) throw { code: 'FILE_SAI' };
   const wb = xml(wbS), rels = {}, rS = await get('xl/_rels/workbook.xml.rels');
   if (rS) Array.from(xml(rS).getElementsByTagName('Relationship')).forEach((r) => { rels[r.getAttribute('Id')] = String(r.getAttribute('Target') || '').replace(/^\/?(xl\/)?/, 'xl/'); });
-  const ds = Array.from(wb.getElementsByTagName('sheet')).map((x) => ({ name: x.getAttribute('name') || '',
+  const ds = Array.from(wb.getElementsByTagName('sheet')).map((x) => ({ name: x.getAttribute('name') || '', an: /hidden/i.test(x.getAttribute('state') || ''),
     file: rels[x.getAttribute('r:id') || x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id')] }));
   const v = wb.getElementsByTagName('workbookView')[0], act = +((v && v.getAttribute('activeTab')) || 0);
-  const sh = ds.find((x) => KH_SHEET.test(x.name.trim())) || ds[act] || ds[0];
-  if (!sh || !sh.file) throw khLoi('khLoiSheet');
-  const [shX, ssX, stX] = await Promise.all([get(sh.file), get('xl/sharedStrings.xml'), get('xl/styles.xml')]);
+  const [ssX, stX] = await Promise.all([get('xl/sharedStrings.xml'), get('xl/styles.xml')]);
   const vangXf = [];
   if (stX) {
     const st = xml(stX), fl = st.getElementsByTagName('fills')[0], xfs = st.getElementsByTagName('cellXfs')[0];
@@ -23599,19 +23663,31 @@ async function khDocFile(buf) {
   }
   const ss = ssX ? Array.from(xml(ssX).getElementsByTagName('si')).map((si) => Array.from(si.getElementsByTagName('t'))
     .filter((x) => !x.parentNode || x.parentNode.nodeName !== 'rPh').map((x) => x.textContent).join('')) : [];
-  const d = xml(shX || '<x/>'), rows = [], vang = [];
-  Array.from(d.getElementsByTagName('row')).forEach((r) => {
-    const o = [], ri = +(r.getAttribute('r') || rows.length + 1) - 1;
-    Array.from(r.getElementsByTagName('c')).forEach((c) => {
-      const col = colIdx(c.getAttribute('r') || ''), ty = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0];
-      const val = ty === 's' ? ss[+(vv && vv.textContent)] : ty === 'inlineStr' ? Array.from(c.getElementsByTagName('t')).map((x) => x.textContent).join('') : (vv ? vv.textContent : '');
-      const ci = col >= 0 ? col : o.length;
-      o[ci] = String(val === undefined || val === null ? '' : val).trim();
-      if (vangXf[+(c.getAttribute('s') || 0)]) (vang[ri] = vang[ri] || [])[ci] = true;
+  // Một sheet → rows[r][c] (chữ đã bỏ khoảng trắng đầu cuối), vang[r][c] = ô tô vàng
+  const doc = async (sh) => {
+    const d = xml((await get(sh.file)) || '<x/>'), rows = [], vang = [];
+    Array.from(d.getElementsByTagName('row')).forEach((r) => {
+      const o = [], ri = +(r.getAttribute('r') || rows.length + 1) - 1;
+      Array.from(r.getElementsByTagName('c')).forEach((c) => {
+        const col = colIdx(c.getAttribute('r') || ''), ty = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0];
+        const val = ty === 's' ? ss[+(vv && vv.textContent)] : ty === 'inlineStr' ? Array.from(c.getElementsByTagName('t')).map((x) => x.textContent).join('') : (vv ? vv.textContent : '');
+        const ci = col >= 0 ? col : o.length;
+        o[ci] = String(val === undefined || val === null ? '' : val).trim();
+        if (vangXf[+(c.getAttribute('s') || 0)]) (vang[ri] = vang[ri] || [])[ci] = true;
+      });
+      rows[ri] = Array.from(o, (x) => x || '');
     });
-    rows[ri] = Array.from(o, (x) => x || '');
-  });
-  for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+    for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+    return { rows, vang };
+  };
+  return { ds, act, doc };
+}
+// Đọc file kế hoạch hằng ngày: chỉ giải nén sheet 当天 (không có thì sheet đang mở khi lưu file) — ô tô vàng = sản phẩm đổi sang
+async function khDocFile(buf) {
+  const x = await khXlsxMo(buf), ds = x.ds;
+  const sh = ds.find((y) => KH_SHEET.test(y.name.trim())) || ds[x.act] || ds[0];
+  if (!sh || !sh.file) throw khLoi('khLoiSheet');
+  const { rows, vang } = await x.doc(sh);
   return Object.assign(khBoc(rows, vang), { sheet: sh.name });
 }
 // Bóc sheet kế hoạch → { ca: [{ nhan, dem, ngay, theo: { VKY01: [{ ma, ten, sl, vang }] } }], ghiChu: { VKY01: '…' } }
@@ -23922,6 +23998,7 @@ VIEWS.sx = {
       !k ? t('khChuaKH') : k.du ? t('mKhKhiSub', { n: k.can, q: fmtNum(k.tongKhi, 1) }) : `<span class="warnx">${t('mKhKhiThieu', { q: fmtNum(k.thieuQ, 1) })}</span>`, 'data-act="go" data-v="sxCa" id="khTileKhi"');
     if (!srvOld('sx86')) { const ym = khBay().slice(0, 7);
       h += sxTile('mt-indigo', 'clock', 'mSxLs', `${+ym.slice(5)}<small>/${ym.slice(0, 4)}</small>`, t('mSxLsSub'), 'data-act="go" data-v="sxLs" id="khTileLs"'); }
+    h += khtTile();
     if (sua) { const moi = kh.ca.slice().sort((a, b) => String(b.capNhat || '').localeCompare(String(a.capNhat || '')))[0];
       h += sxTile('mt-cyan', 'dl', 'khNhapBtn', `${kh.ca.length}<small> ${esc(tv('mSxCa'))}</small>`, moi && moi.tep ? t('khFileTen', { f: moi.tep }) : t('khChuaNhap'), 'data-act="go" data-v="khNhap" id="khTileNhap"'); }
     h += '</div>';
@@ -24352,6 +24429,274 @@ Object.assign(ACT, {
     if (td) p.tuDong = td.checked;
     try { mergeResult(await api('khGioCa', p)); S.khGio = null; toast(t('khGioDaLuu')); render(); }
     catch (e) { el.disabled = false; toast(e.code === 'MANG' ? t('needNet') : errMsg(e), true); }
+  }
+});
+// ===================== Kế hoạch tuần · 周计划 (v2.110) =====================
+// Biểu 周生产排程表 (file kế hoạch tuần): mỗi ngày một nhóm cột "Sản phẩm 产品 · Bán thành phẩm 半成品 · Sắp xếp nhân sự 人员配制",
+// mỗi chuyền hai dòng: Ca ngày 白班 rồi Ca đêm 夜班. Kế hoạch tuần chỉ là DỰ KIẾN: không đổi ca, không đổi sản phẩm đang chạy,
+// không tính máy nén khí. Chọn ca / đổi mã vẫn theo kế hoạch hằng ngày (hầu như chính xác). Màn này để xem trước tuần tới và
+// so với kế hoạch hằng ngày khi đã có: ô nào khác thì tô cam và ghi sản phẩm theo kế hoạch ngày.
+// File có nhiều sheet (theo tháng 11, 12…, theo tuần W..): app đọc mọi sheet đúng mẫu, gợi ý sheet có nhiều ô quanh hôm nay nhất,
+// người nhập chọn lại được. Nhập lại là thay toàn bộ kế hoạch tuần cũ.
+// Lưu: máy chủ ≥ 2.110.0 → bảng KeHoachTuan (mọi máy dùng chung); máy chủ cũ hơn → lưu trên máy này (localStorage).
+SRV_PHAN.push(['khtuan', '2.110.0', 'srvMissKhTuan']);
+Object.assign(TITLES, { sxTuan: 't_sxTuan' });
+Object.assign(TX, {
+  srvMissKhTuan: ['Kế hoạch tuần dùng chung mọi máy cần máy chủ bản 2.110.0 — dán Code.gs mới rồi triển khai lại. Trước đó kế hoạch tuần chỉ lưu trên máy đã nhập.', '周计划多设备共享需要服务器2.110.0版——请更新Code.gs并重新部署。在此之前周计划只保存在导入的设备上。'],
+  t_sxTuan: ['Kế hoạch tuần', '周计划'], mSxTuan: ['Kế hoạch tuần', '周计划'],
+  khtDuKien: ['Dự kiến', '预计'],
+  khtGiaiThich: ['Kế hoạch tuần chỉ là dự kiến. Chọn ca và thay đổi mã vẫn theo kế hoạch hằng ngày.', '周计划仅为预计。选择班次和换料仍以每日计划为准。'],
+  khtChuaNhap: ['Chưa nhập kế hoạch tuần.', '尚未导入周计划。'],
+  khtNhapBtn: ['Nhập kế hoạch tuần', '导入周计划'], khtFile: ['File kế hoạch tuần (.xlsx)', '周计划文件（.xlsx）'],
+  khtNhapHelp: ['App đọc mọi sheet có dạng 周生产排程表 (dòng ngày, mỗi chuyền một dòng Ca ngày 白班 và một dòng Ca đêm 夜班) và chọn sẵn sheet có nhiều ngày quanh hôm nay nhất; chọn sheet khác được. Nhập lại là thay toàn bộ kế hoạch tuần cũ. Ngày đã qua quá 7 ngày không lưu.',
+    '读取所有“周生产排程表”格式的工作表（日期行，每条线一行白班一行夜班），默认选中今天前后日期最多的工作表，可改选。重新导入将替换整个旧周计划。超过7天前的日期不保存。'],
+  khtChonSheet: ['Sheet', '工作表'], khtSheetTom: ['{s}: {a} → {b} · {n} chuyền', '{s}：{a} → {b} · {n}条线'],
+  khtLuu: ['Lưu kế hoạch tuần', '保存周计划'], khtHuy: ['Huỷ', '取消'],
+  khtDaLuu: ['Đã lưu kế hoạch tuần', '周计划已保存'], khtDaLuuMay: ['Đã lưu kế hoạch tuần trên máy này', '周计划已保存在本设备'],
+  khtTom: ['{a} → {b} · {n} chuyền · {c} ca có kế hoạch', '{a} → {b} · {n}条线 · {c}个班次有计划'],
+  khtKhongSheet: ['Không thấy sheet nào có dạng kế hoạch tuần (dòng ngày + mã chuyền VKY01…).', '未找到周计划格式的工作表（日期行 + 产线VKY01…）。'],
+  khtQua: ['Các ngày trong sheet này đều đã qua quá 7 ngày — chọn sheet khác.', '该工作表的日期均已过去7天以上——请选择其他工作表。'],
+  khtNguon: ['File: {f} · Sheet {s}', '文件：{f} · 工作表 {s}'], khtLuc: ['Nhập lúc {t} · {n}', '导入时间 {t} · {n}'],
+  khtChiMay: ['Chỉ lưu trên máy này — máy khác chưa thấy (máy chủ chưa lên 2.110.0).', '仅保存在本设备——其他设备看不到（服务器未升级到2.110.0）。'],
+  khtNgay: ['Ngày', '白'], khtDem: ['Đêm', '夜'], khtChuyen: ['Chuyền', '产线'],
+  khtKhac: ['Khác kế hoạch ngày', '与每日计划不同'], khtKhacN: ['{n} ca khác kế hoạch ngày', '{n}个班次与每日计划不同'],
+  khtKhopHet: ['Các ca đã có kế hoạch ngày đều khớp', '已有每日计划的班次全部一致'],
+  khtKhNgay: ['KH ngày', '日计划'], khtKhNgayDung: ['KH ngày: dừng', '日计划：停'],
+  khtCoKhNgay: ['đã có KH ngày', '已有日计划'], khtVang: ['Ô vàng trên file = sản phẩm đổi sang', '文件黄色格 = 换成的产品'],
+  khtDoiSp: ['Đổi sản phẩm', '换产品'], khtTrong: ['Tuần này không có kế hoạch.', '本周无计划。'],
+  khtTuanSau: ['Tuần có kế hoạch gần nhất: {d}', '最近有计划的一周：{d}'], khtDenNgay: ['Dự kiến · đến {d}', '预计 · 至 {d}'],
+  khtSoNgay: ['ngày', '天'], khtLoiNgay: ['Không thấy dòng ngày trong 15 dòng đầu', '前15行中找不到日期行']
+});
+const KHT_LS = 'cmms_khTuan';
+const KHT_RAC = /^#(N\/A|REF!|VALUE!|DIV\/0!|NAME\?|NULL!|NUM!)$/i;
+const khtO = (v) => { v = String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); return KHT_RAC.test(v) ? '' : v; };
+// Ô ngày: chỉ nhận năm 2020–2045 để mã sản phẩm 5 chữ số (58298…) không bị đọc thành ngày
+const khtNgayO = (v) => { const d = khNgay(v); return d && d >= '2020-01-01' && d <= '2045-12-31' ? d : ''; };
+const khtThu2 = (d) => addD(d, -((new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7));
+// Bóc một sheet kế hoạch tuần → { ngay: [ngày theo cột], ca: [{ ngay, dem, theo: { VKY01: [{ ma, ten, vang }] } }], thuTu } — không đúng mẫu thì null
+function khTuanBoc(rows, vang) {
+  const o2 = (r, c) => String(((rows[r] || [])[c]) === undefined || ((rows[r] || [])[c]) === null ? '' : rows[r][c]);
+  // Dòng ngày: trong 15 dòng đầu, dòng có nhiều ô ngày nhất (ít nhất 2)
+  let dr = -1, dc = [];
+  for (let r = 0; r < Math.min(rows.length, 15); r++) {
+    const c = (rows[r] || []).map((x, i) => (khtNgayO(x) ? i : -1)).filter((i) => i >= 0);
+    if (c.length >= 2 && c.length > dc.length) { dr = r; dc = c; }
+  }
+  if (dr < 0) return null;
+  // Cột mã chuyền: cột có nhiều ô dạng VKY01 nhất phía dưới dòng ngày
+  const dem = {};
+  for (let r = dr + 1; r < rows.length; r++) (rows[r] || []).forEach((x, i) => { if (i < dc[0] && KH_LINE.test(String(x).trim())) dem[i] = (dem[i] || 0) + 1; });
+  const cl = +Object.keys(dem).sort((a, b) => dem[b] - dem[a] || a - b)[0];
+  if (isNaN(cl)) return null;
+  // Mỗi ngày một nhóm cột: cột sản phẩm (产品), tên (半成品) theo dòng tiêu đề ngay dưới dòng ngày
+  const buoc = dc[1] - dc[0] || 3;
+  const nhom = dc.map((c, k) => {
+    const den = dc[k + 1] || c + buoc, g = { ngay: khtNgayO(o2(dr, c)), cp: c, cn: -1 };
+    for (let r = dr + 1; r <= Math.min(dr + 4, rows.length - 1); r++) {
+      let co = false;
+      for (let i = c; i < den; i++) {
+        const x = o2(r, i);
+        if (/半成品|Bán thành phẩm/i.test(x)) { if (g.cn < 0) g.cn = i; co = true; } else if (/产品|Sản phẩm/i.test(x)) { g.cp = i; co = true; }
+      }
+      if (co) break;
+    }
+    return g;
+  });
+  const caMap = {}, thuTu = [];
+  let cv = '', dongCv = 0;
+  for (let r = dr + 1; r < rows.length; r++) {
+    const g = o2(r, cl).trim();
+    if (g) { cv = KH_LINE.test(g) ? g.toUpperCase() : ''; dongCv = 0; } else dongCv++;   // ô trống ở cột chuyền: dòng ca đêm của chuyền phía trên
+    if (!cv) continue;
+    const nh = o2(r, cl + 1), laDem = /夜|ĐÊM|đêm/i.test(nh) ? true : /白|NGÀY|ngày/i.test(nh) ? false : dongCv > 0;
+    nhom.forEach((gr) => {
+      if (!gr.ngay) return;
+      const ma = khtO(o2(r, gr.cp)), ten = gr.cn >= 0 ? khtO(o2(r, gr.cn)) : '';
+      if (!ma && !ten) return;
+      const vg = !!(vang && vang[r] && (vang[r][gr.cp] || (gr.cn >= 0 && vang[r][gr.cn])));
+      const k = gr.ngay + (laDem ? '|dem' : '|ngay'), o = caMap[k] = caMap[k] || { ngay: gr.ngay, dem: laDem, theo: {} };
+      (o.theo[cv] = o.theo[cv] || []).push({ ma, ten, vang: vg });
+      if (thuTu.indexOf(cv) < 0) thuTu.push(cv);
+    });
+  }
+  const ca = Object.keys(caMap).sort().map((k) => caMap[k]);
+  if (!ca.length) return null;
+  return { ngay: nhom.map((g) => g.ngay).filter(Boolean), ca, thuTu: thuTu.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) };
+}
+// Đọc file kế hoạch tuần: mọi sheet đúng mẫu (tối đa 120 sheet), chấm điểm = số ô có kế hoạch từ 3 ngày trước đến 14 ngày tới
+async function khTuanDocFile(buf) {
+  const x = await khXlsxMo(buf), hom = khBay().slice(0, 10), tu = addD(hom, -3), den = addD(hom, 14), ds = [];
+  for (const sh of x.ds.slice(0, 120)) {
+    if (!sh.file) continue;
+    let kq = null;
+    try { const d = await x.doc(sh); kq = khTuanBoc(d.rows, d.vang); } catch (e) { kq = null; }
+    if (!kq) continue;
+    const diem = kq.ca.filter((o) => o.ngay >= tu && o.ngay <= den).reduce((a, o) => a + Object.keys(o.theo).length, 0);
+    const nd = kq.ca.map((o) => o.ngay);
+    ds.push(Object.assign(kq, { name: sh.name, an: sh.an, diem, tu: nd[0], den: nd[nd.length - 1], act: x.ds.indexOf(sh) === x.act }));
+  }
+  if (!ds.length) throw khLoi('khtKhongSheet');
+  // Gợi ý: nhiều ô quanh hôm nay nhất → ngày mới nhất → sheet đang mở khi lưu file → sheet đứng sau
+  const best = ds.map((o, i) => ({ o, i })).sort((a, b) => b.o.diem - a.o.diem || String(b.o.den).localeCompare(String(a.o.den)) || (b.o.act ? 1 : 0) - (a.o.act ? 1 : 0) || b.i - a.i)[0].i;
+  return { ds, chon: best };
+}
+function khtMay() { try { const x = JSON.parse(localStorage.getItem(KHT_LS) || 'null'); return x && Array.isArray(x.ca) ? x : null; } catch (e) { return null; } }
+// Kế hoạch tuần đang dùng: máy chủ (nếu đã có) > bản lưu trên máy này
+function khTuanNap() {
+  const sv = (S.base && S.base.keHoachTuan) || [];
+  if (!srvOld('khtuan') && sv.length) { const m = sv[0]; return { ca: sv, tep: m.tep, sheet: m.sheet, nguoi: m.nguoi, capNhat: m.capNhat }; }
+  const x = khtMay(), han = addD(khBay().slice(0, 10), -7);
+  return x ? Object.assign({}, x, { ca: x.ca.filter((o) => o.ngay >= han), may: true }) : { ca: [] };
+}
+const khtCa = (kt, ngay, dem) => kt.ca.find((o) => o.ngay === ngay && !!o.dem === dem) || null;
+// So một dòng kế hoạch tuần với một dòng kế hoạch ngày: cùng sản phẩm trong danh mục, không thì trùng mã / trùng tên
+function khtGiong(m, a, b) {
+  const ha = khSpCho(m, a), hb = khSpCho(m, b);
+  if (ha.sp && hb.sp && ha.sp.id === hb.sp.id) return true;
+  const ka = khChuan(a.ma), kb = khChuan(b.ma), ta = khChuan(a.ten), tb = khChuan(b.ten);
+  return !!((ka && ka === kb) || (ta && ta === tb) || (ka && ka === tb) || (ta && ta === kb));
+}
+// Một ô (chuyền × ca): { w: dòng tuần, d: dòng ngày (null = chưa có kế hoạch ngày cho ca này), khac }
+function khtSo(m, w, kd) {
+  if (!kd) return { w, d: null, khac: false };
+  const d = (kd.theo || {})[m] || [];
+  if (!w.length && !d.length) return { w, d, khac: false };
+  if (!w.length || !d.length) return { w, d, khac: true };
+  return { w, d, khac: !w.every((x) => d.some((y) => khtGiong(m, x, y))) };
+}
+const khtKey = (m, a) => (a || []).map((x) => { const h = khSpCho(m, x); return h.sp ? 'sp' + h.sp.id : khChuan(x.ten) || khChuan(x.ma); }).join('+');
+// Số ca khác kế hoạch ngày, từ hôm nay trở đi (để hiện trên ô Kế hoạch tuần ở màn Sản xuất)
+function khtDemKhac(kt) {
+  const hom = khBay().slice(0, 10), kh = khNap(); let n = 0;
+  kh.ca.filter((o) => o.ngay >= hom).forEach((kd) => {
+    const w = khtCa(kt, kd.ngay, !!kd.dem); if (!w) return;
+    const ms = new Set(Object.keys(w.theo || {}).concat(Object.keys(kd.theo || {})));
+    if (Array.from(ms).some((m) => khtSo(m, (w.theo || {})[m] || [], kd).khac)) n++;
+  });
+  return n;
+}
+function khtTile() {
+  if (!can('xemsp')) return '';
+  const kt = khTuanNap(), hom = khBay().slice(0, 10), toi = kt.ca.filter((o) => o.ngay >= hom), nd = new Set(toi.map((o) => o.ngay));
+  const k = kt.ca.length ? khtDemKhac(kt) : 0, cuoi = toi.length ? toi[toi.length - 1].ngay : '';
+  return sxTile(k ? 'mt-orange' : 'mt-purple', 'cal', 'mSxTuan', kt.ca.length ? `${nd.size}<small> ${esc(tv('khtSoNgay'))}</small>` : '—',
+    !kt.ca.length ? t('khtChuaNhap') : k ? `<span class="warnx">${t('khtKhacN', { n: k })}</span>` : cuoi ? t('khtDenNgay', { d: fmtDM(cuoi) }) : t('khtDuKien'),
+    'data-act="go" data-v="sxTuan" id="khTileTuan"');
+}
+const khtThu = (d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return `${WD_VI[w]} ${fmtDM(d)}<span class="zi" lang="zh-CN">${WD_ZH_F[w]}</span>`; };
+// Một ca trong ô: sản phẩm theo tuần (ảnh khi đổi sản phẩm hoặc ở ngày đầu), ô vàng như file; khác kế hoạch ngày thì ghi KH ngày
+function khtCaHtml(m, dem, s, doi, dau) {
+  const lb = dem ? 'khtDem' : 'khtNgay';
+  const sp = s.w.map((x) => { const h = khSpCho(m, x);
+    return `${(doi || dau) && h.sp ? khAnhHtml(h.sp, 1) : ''}<span class="khp${x.vang ? ' vg' : ''}"${x.vang ? ` title="${esc(tv('khtVang'))}"` : ''}>${esc(x.ten || x.ma)}</span>${x.ten && x.ma ? `<small class="mono">${esc(x.ma)}</small>` : ''}`; }).join('');
+  const kd = s.d ? (s.d.length ? s.d.map((y) => esc(y.ten || y.ma)).join(' → ') : '') : null;
+  return `<div class="khtc${s.khac ? ' khac' : ''}${doi ? ' doi' : ''}${s.d && !s.khac ? ' khop' : ''}" data-ca="${dem ? 'dem' : 'ngay'}"><i>${t(lb)}${s.d && !s.khac ? ' ✓' : ''}${doi ? ` <b>${t('khtDoiSp')}</b>` : ''}</i>
+    ${sp || '<span class="muted">—</span>'}${s.khac ? `<em class="khtkn">${kd ? `${t('khtKhNgay')}: ${kd}` : t('khtKhNgayDung')}</em>` : ''}</div>`;
+}
+VIEWS.sxTuan = {
+  html(p) {
+    if (!can('xemkh')) return `<div class="card empty">${t('khKhongXem')}</div>`;
+    if (!can('xemsp')) return `<div class="card empty">${t('khKhongQuyen')}</div>`;
+    const kt = khTuanNap(), sua = khSua(), hom = khBay().slice(0, 10), kh = khNap();
+    let h = `<div class="card pad" id="khtDau"><div class="khtdh"><span class="pill p-nay">${t('khtDuKien')}</span><span class="help" style="margin:0">${t('khtGiaiThich')}</span></div>`;
+    if (kt.ca.length) h += `<div class="sub" id="khtNguon" style="margin-top:6px">${t('khtNguon', { f: kt.tep || '—', s: kt.sheet || '—' })}${kt.capNhat ? ' · ' + t('khtLuc', { t: String(kt.capNhat).slice(0, 16), n: kt.nguoi || '' }) : ''}</div>`
+      + (kt.may ? `<div class="help" id="khtChiMay" style="margin-top:4px;color:var(--orange)">${t('khtChiMay')}</div>` : '');
+    if (sua && !p.nhap) h += `<div class="btns" style="margin-top:10px"><button class="btn ghost" data-act="khtMoNhap" id="khtMoNhap">${IC.dl} ${t('khtNhapBtn')}</button></div>`;
+    h += '</div>';
+    if (sua && p.nhap) h += khtNhapHtml(p);
+    if (!kt.ca.length) return h + (p.nhap ? '' : `<div class="card empty" id="khtTrong">${t('khtChuaNhap')}</div>`);
+    // Tuần đang xem: thứ Hai → Chủ nhật. Mặc định tuần này; tuần này không có thì tuần gần nhất có kế hoạch
+    const coTuan = (tu) => kt.ca.some((o) => o.ngay >= tu && o.ngay <= addD(tu, 6));
+    if (!p.tu) { p.tu = khtThu2(hom); if (!coTuan(p.tu)) { const sau = kt.ca.find((o) => o.ngay >= p.tu) || kt.ca[kt.ca.length - 1]; p.tu = khtThu2(sau.ngay); } }
+    const ngay = Array.from({ length: 7 }, (_, i) => addD(p.tu, i)), dau = kt.ca[0].ngay, cuoi = kt.ca[kt.ca.length - 1].ngay;
+    h += `<div class="caltools"><div class="stepper"><button data-act="khtTuan" data-d="-7" aria-label="-"${p.tu <= khtThu2(dau) ? ' disabled' : ''}>${IC.left}</button>
+      <b id="khtKhoang">${fmtDM(ngay[0])} – ${fmtDM(ngay[6])}</b><button data-act="khtTuan" data-d="7" aria-label="+"${p.tu >= khtThu2(cuoi) ? ' disabled' : ''}>${IC.right}</button></div></div>`;
+    if (!coTuan(p.tu)) return h + `<div class="card empty">${t('khtTrong')}</div>`;
+    // Chuyền: chuyền có trong kế hoạch tuần + chuyền chạy theo kế hoạch ngày trong tuần này (để thấy chuyền tuần không có)
+    const kdOf = (d, dem) => kh.ca.find((o) => o.ngay === d && !!o.dem === dem) || null;
+    const ms = new Set();
+    ngay.forEach((d) => [false, true].forEach((dem) => {
+      const w = khtCa(kt, d, dem), kd = kdOf(d, dem);
+      if (w) Object.keys(w.theo || {}).forEach((m) => ms.add(m));
+      if (kd && w) Object.keys(kd.theo || {}).forEach((m) => ms.add(m));
+    }));
+    const dsM = Array.from(ms).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const app = new Set(khChApp().map((c) => khLine(c.ma)));
+    let nKhac = 0, coKd = 0;
+    ngay.forEach((d) => [false, true].forEach((dem) => { const kd = kdOf(d, dem), w = khtCa(kt, d, dem); if (kd && w) { coKd++; if (dsM.some((m) => khtSo(m, (w.theo || {})[m] || [], kd).khac)) nKhac++; } }));
+    if (coKd) h += `<div class="note${nKhac ? '' : ' khtok'}" id="khtSoKhac" style="margin:0 0 10px">${nKhac ? t('khtKhacN', { n: nKhac }) : t('khtKhopHet')}</div>`;
+    h += `<div class="khtchu"><span><b class="khtk khac"></b>${t('khtKhac')}</span><span><b class="khtk vg"></b>${t('khtVang')}</span><span><b class="khtk doi"></b>${t('khtDoiSp')}</span></div>`;
+    h += `<div class="khtw"><table class="khtb" id="khtBang"><thead><tr><th>${t('khtChuyen')}</th>${ngay.map((d) => {
+      const kd = kdOf(d, false) || kdOf(d, true);
+      return `<th class="${d === hom ? 'nay' : ''}${d < hom ? ' qua' : ''}">${khtThu(d)}${kd ? `<small>${t('khtCoKhNgay')}</small>` : ''}</th>`; }).join('')}</tr></thead><tbody>`;
+    dsM.forEach((m) => {
+      const c = khChApp().find((y) => khLine(y.ma) === m);
+      // Sản phẩm ca liền trước (để biết ca này đổi sản phẩm): ca đêm hôm trước của ngày đầu tuần
+      let truoc = (() => { const w = khtCa(kt, addD(ngay[0], -1), true); return w ? khtKey(m, (w.theo || {})[m]) : null; })();
+      h += `<tr data-m="${esc(m)}"><th class="mono">${esc(c ? mh(c.ma) : m)}${app.has(m) ? '' : ' <small class="muted">?</small>'}</th>`;
+      ngay.forEach((d, i) => {
+        h += `<td class="${d === hom ? 'nay' : ''}${d < hom ? ' qua' : ''}">`;
+        [false, true].forEach((dem) => {
+          const w = khtCa(kt, d, dem), wl = w ? (w.theo || {})[m] || [] : [], s = w ? khtSo(m, wl, kdOf(d, dem)) : { w: [], d: null, khac: false };
+          const key = w ? khtKey(m, wl) : null, doi = !!(key && truoc && key !== truoc);
+          h += khtCaHtml(m, dem, s, doi, i === 0 && !dem);
+          if (key) truoc = key;                 // chuyền nghỉ ca này: so với sản phẩm chạy gần nhất
+        });
+        h += '</td>';
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table></div>';
+  },
+  after(p) {
+    const sl = $('#khtSheet');
+    if (sl) sl.addEventListener('change', () => { if (p.doc && p.doc.ds) { p.doc.chon = +sl.value; render(); } });
+    const f = $('#khtFile'); if (!f) return;
+    f.addEventListener('change', async () => {
+      const file = f.files[0]; if (!file) return;
+      p.doc = { dang: 1 }; render();
+      try { p.doc = Object.assign(await khTuanDocFile(await file.arrayBuffer()), { tep: file.name }); }
+      catch (e) { p.doc = { loi: e && e.message ? e.message : tp(!e ? 'LOI' : e.code === 'FILE_SAI' ? 'khLoiFile' : e.code || 'LOI') }; }
+      if (topV().v === 'sxTuan') render();
+    });
+  }
+};
+function khtNhapHtml(p) {
+  const d = p.doc;
+  let h = `<div class="card pad" id="khtNhap"><label class="fld"><span>${t('khtFile')}</span><input class="inp" type="file" id="khtFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    ${hoiDong('khtNhapHelp', null, 'margin:8px 0 0')}`;
+  if (d && d.dang) h += `<div class="sub" style="margin-top:10px">${t('khDangDoc')}</div>`;
+  if (d && d.loi) h += `<div class="err" id="khtLoi" style="margin-top:10px">${esc(d.loi)}</div>`;
+  if (d && d.ds) {
+    const k = d.ds[d.chon], han = addD(khBay().slice(0, 10), -7), luu = k.ca.filter((o) => o.ngay >= han);
+    h += `<label class="fld" style="margin-top:10px"><span>${t('khtChonSheet')}</span><select class="inp" id="khtSheet">${d.ds.map((o, i) =>
+      `<option value="${i}"${i === d.chon ? ' selected' : ''}>${esc(tv('khtSheetTom', { s: o.name, a: fmtDM(o.tu), b: fmtDM(o.den), n: o.thuTu.length }))}</option>`).join('')}</select></label>`;
+    h += `<div class="sub" id="khtTom" style="margin-top:6px">${luu.length ? t('khtTom', { a: fmtDM(luu[0].ngay), b: fmtDM(luu[luu.length - 1].ngay), n: k.thuTu.length, c: luu.length }) : `<span class="warnx">${t('khtQua')}</span>`}</div>`;
+    h += `<div class="btns" style="margin-top:10px"><button class="btn" data-act="khtLuu" id="khtLuuBtn"${luu.length ? '' : ' disabled'}>${t('khtLuu')}</button>`;
+  } else h += '<div class="btns" style="margin-top:10px">';
+  return h + `<button class="btn ghost" data-act="khtHuyNhap">${t('khtHuy')}</button></div></div>`;
+}
+Object.assign(ACT, {
+  khtMoNhap: () => { const p = topV().p; p.nhap = 1; p.doc = null; render(); },
+  khtHuyNhap: () => { const p = topV().p; p.nhap = 0; p.doc = null; render(); },
+  khtTuan: (el) => { const p = topV().p; p.tu = addD(p.tu, +el.dataset.d); render(); },
+  khtLuu: async (el) => {
+    const p = topV().p, d = p.doc; if (!d || !d.ds) return;
+    const k = d.ds[d.chon], han = addD(khBay().slice(0, 10), -7);
+    const ca = k.ca.filter((o) => o.ngay >= han).map((o) => ({ ngay: o.ngay, dem: !!o.dem, theo: o.theo }));
+    if (!ca.length) return;
+    el.disabled = true;
+    try {
+      if (!srvOld('khtuan')) {
+        mergeResult(await api('khTuanImport', { ca, tep: d.tep, sheet: k.name }));
+        try { localStorage.removeItem(KHT_LS); } catch (e) { /* bỏ qua */ }
+        toast(t('khtDaLuu'));
+      } else {
+        localStorage.setItem(KHT_LS, JSON.stringify({ ca, tep: d.tep, sheet: k.name, capNhat: khBay(), nguoi: (S.base && S.base.me && S.base.me.ten) || '' }));
+        toast(t('khtDaLuuMay'));
+      }
+      Object.assign(p, { nhap: 0, doc: null, tu: '' }); render();
+    } catch (e) { el.disabled = false; toast(e.code === 'MANG' ? t('needNet') : errMsg(e), true); }
   }
 });
 // ===================== Nghiệm thu sửa chữa ngoài · 外修验收 =====================
