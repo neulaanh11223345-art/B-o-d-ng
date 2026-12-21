@@ -3972,43 +3972,64 @@ function luuNDXong(u, p) {
 
 // Lưu danh sách người điểm danh: theo tên; giữ ID cũ để điểm danh đã ghi không lạc người
 function luuNguoiDD(u, p) {
-  var tk = {}, ids = {}, ds = [], n0 = Date.now();
+  var tk = {}, ids = {}, ds = [], n0 = Date.now(), cu = {};
   dsNguoiDung().forEach(function (n) { tk[n.id] = 1; });
+  (docCaiDat().ddNguoi || []).forEach(function (n) { if (n && n.id && n.nghiTu) cu[n.id] = n.nghiTu; });
   (Array.isArray(p.ds) ? p.ds : []).slice(0, 200).forEach(function (o, i) {
     var ten = catChu(o && o.ten, 60).replace(/\s+/g, ' ').trim();
     if (!ten) return;
     var id = s(o.id);
     if (!/^DD[A-Za-z0-9]{1,20}$/.test(id) || ids[id]) id = 'DD' + (n0 + i).toString(36).toUpperCase();
     ids[id] = 1;
-    ds.push({ id: id, ten: ten, tenZh: catChu(o.tenZh, 60), maThe: catChu(o.maThe, 30), chucVu: catChu(o.chucVu, 60), uid: tk[s(o.uid)] ? s(o.uid) : '' });
+    var x = { id: id, ten: ten, tenZh: catChu(o.tenZh, 60), maThe: catChu(o.maThe, 30), chucVu: catChu(o.chucVu, 60), uid: tk[s(o.uid)] ? s(o.uid) : '' };
+    var nt = ngayStr(o.nghiTu);
+    if (o.nghiTu && hopLeNgay(nt)) x.nghiTu = nt; else if (cu[id]) x.nghiTu = cu[id];
+    ds.push(x);
   });
-  var cd = docCaiDat();
-  cd.ddNguoi = ds;
+  var cd = docCaiDat(), gui = ddNguoiGui(ds, true);
+  cd.ddNguoi = gui.map(function (n) { var x = {}; Object.keys(n).forEach(function (f) { if (f !== 'nghi') x[f] = n[f]; }); return x; });
   if (p.boPhan !== undefined) cd.ddBoPhan = catChu(p.boPhan, 80);
   if (p.boPhanZh !== undefined) cd.ddBoPhanZh = catChu(p.boPhanZh, 80);
   ghiCaiDat(cd);
   ghiNhatKy(u, 'DS_DIEM_DANH', 'CaiDat', 'ddNguoi', '', ds.map(function (x) { return x.ten; }).join(', '), 'Danh sách điểm danh · 考勤名单');
-  return { caiDat: { ddNguoi: ddNguoiGui(ds), ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
+  return { caiDat: { ddNguoi: gui, ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
 }
 // v2.107: đánh dấu nghi = true cho người đã nghỉ việc để app bỏ khỏi các ô chọn người (bảng cũ vẫn giữ tên):
 // nối với tài khoản đã khoá (Đang hoạt động tắt), hoặc chưa nối tài khoản mà trùng tên một tài khoản đã khoá /
 // một người trực đã tick Đã nghỉ (và không có tài khoản / người trực nào cùng tên còn làm).
-function ddNguoiGui(ds) {
+// nghiTu: ngày đầu tiên máy chủ thấy người đó đã nghỉ (lưu lại) — điểm danh từ ngày này trở đi không còn họ,
+// các ngày trước vẫn giữ. Làm lại (mở lại tài khoản) thì xoá nghiTu. dangLuu: đang lưu danh sách, khỏi ghi riêng.
+function ddNguoiGui(ds, dangLuu) {
   ds = Array.isArray(ds) ? ds : [];
   if (!ds.length) return ds;
+  var homNay = homNayStr(), doi = false;
   var tk = {}, nghiTen = {}, conTen = {};
   dsNguoiDung().forEach(function (n) {
     tk[n.id] = n.hoatDong;
     (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1;
   });
   docNguoiTruc().forEach(function (n) { (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1; });
-  return ds.map(function (n) {
+  var out = ds.map(function (n) {
     var o = {}, k = boDau(n.ten);
     Object.keys(n).forEach(function (f) { if (f !== 'nghi') o[f] = n[f]; });
     var nghi = n.uid && tk[n.uid] !== undefined ? !tk[n.uid] : !!(nghiTen[k] && !conTen[k]);
-    if (nghi) o.nghi = true;
+    if (nghi) { o.nghi = true; if (!o.nghiTu) { o.nghiTu = homNay; doi = true; } }
+    else if (o.nghiTu) { delete o.nghiTu; doi = true; }
     return o;
   });
+  if (doi && !dangLuu) {
+    var cd = docCaiDat(), moi = {};
+    out.forEach(function (n) { moi[n.id] = n; });
+    cd.ddNguoi = (cd.ddNguoi || []).map(function (n) {
+      var m = n && moi[n.id], x = {};
+      if (!m) return n;
+      Object.keys(n).forEach(function (f) { if (f !== 'nghiTu') x[f] = n[f]; });
+      if (m.nghiTu) x.nghiTu = m.nghiTu;
+      return x;
+    });
+    ghiCaiDat(cd);
+  }
+  return out;
 }
 function sachDD(x) { return { ngay: x.ngay, tt: x.tt || {}, ghiChu: x.ghiChu || '', nguoi: x.nguoi || '', capNhat: x.capNhat || '' }; }
 // Lưu trạng thái cả ngày: tt = {uid: mã}. Mã trùng mặc định thì bỏ (ngày thường X), để sheet chỉ còn ngoại lệ.
@@ -7589,6 +7610,7 @@ function luuNguoiDung(u, p) {
     }
   }
   capNhatTieuDe('NguoiDung');
+  x._hd = x.hoatDong;
   x.ten = ten; x.vaiTro = vai; x.pinHash = hash; x.email = email; x.hoatDong = hoatDong;
   if (maNV) x.maNV = maNV;
   if (p.tenZh !== undefined) x.tenZh = catChu(p.tenZh, 60);
@@ -7597,7 +7619,10 @@ function luuNguoiDung(u, p) {
   if (p.boPhanZh !== undefined) x.boPhanZh = catChu(p.boPhanZh, 60);
   if (p.chucVu !== undefined) x.chucVu = catChu(p.chucVu, 60);
   if (p.quyen !== undefined) x.quyen = quyenSach(p.quyen);
+  var doiHD = !moi && x._hd !== x.hoatDong;
   if (moi) themDong('NguoiDung', ndThanhDong(x)); else suaDong('NguoiDung', x._r, ndThanhDong(x));
+  // v2.107: khoá / mở lại tài khoản thì ghi ngày nghỉ cho người nối trong danh sách điểm danh ngay hôm nay
+  if (doiHD) try { ddNguoiGui(docCaiDat().ddNguoi); } catch (e) { /* lần tải dữ liệu sau sẽ ghi */ }
   return { user: congKhaiAdmin(x) };
 }
 function doiPin(u, p) {
@@ -27240,7 +27265,7 @@ function ddLechTxt(l, zh) {
 }
 function ddLechThangDS(ym) {
   const [y, mo] = ym.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), out = [];
-  for (let i = 1; i <= nd; i++) { const d = ym + '-' + pad2(i); ddNguoi().forEach((n) => { const l = ddLech(d, n); if (l) out.push(Object.assign({ d, n }, l)); }); }
+  for (let i = 1; i <= nd; i++) { const d = ym + '-' + pad2(i); ddNguoiNgay(d).forEach((n) => { const l = ddLech(d, n); if (l) out.push(Object.assign({ d, n }, l)); }); }
   return out;
 }
 const ddMa = (ngay, id) => ((S.V && S.V.dd && S.V.dd[ngay]) || {})[id] || (wday(ngay) === 0 ? (ddTcCN(ngay, id).length ? 'TC' : 'CN') : 'X');
@@ -27251,6 +27276,10 @@ const ddNguoi = () => ((S.base && S.base.caiDat && S.base.caiDat.ddNguoi) || [])
 // Danh sách nhân viên máy chủ gửi chỉ gồm tài khoản đang hoạt động, nên tài khoản nối mà không có trong đó là đã khoá.
 const ddDaNghi = (n) => !!(n && (n.nghi || (n.uid && S.V && S.V.nvById && S.V.nv && S.V.nv.length && !S.V.nvById[n.uid])));
 const ddConLam = () => ddNguoi().filter((n) => !ddDaNghi(n));
+// Điểm danh: người đã nghỉ chỉ còn ở các ngày trước ngày nghỉ (máy chủ ghi nghiTu; máy chủ cũ thì tính từ hôm nay),
+// hoặc ngày đã ghi điểm danh cho họ — số liệu cũ giữ nguyên
+const ddCoNgay = (n, d) => !ddDaNghi(n) || d < (n.nghiTu || TODAY()) || ((S.V && S.V.dd && S.V.dd[d]) || {})[n.id] !== undefined;
+const ddNguoiNgay = (d) => ddNguoi().filter((n) => ddCoNgay(n, d));
 const ddCuaTK = (uid) => ddNguoi().find((n) => n.uid && n.uid === uid) || null;
 // Mã điểm danh của người gắn với một tài khoản (lịch trực dùng tài khoản)
 const ddMaUid = (ngay, uid) => { const n = ddCuaTK(uid); return n ? ddMa(ngay, n.id) : ddMa(ngay, uid); };
@@ -27264,7 +27293,7 @@ const ddSua = () => trucSua() && !srvOld('diemdanh');
 const ddNgayHT = () => S.f.ddNgay || TODAY();
 const DD_PILL = { X: 'p-ok', M: 'p-nay', P: 'p-sap', KP: 'p-qua', O: 'p-sap', CN: 'p-off', TC: 'p-ok', L: 'p-off' };
 function ddHtml() {
-  const ngay = ddNgayHT(), cn = wday(ngay) === 0, sua = ddSua(), ds = ddNguoi(), today = TODAY();
+  const ngay = ddNgayHT(), cn = wday(ngay) === 0, sua = ddSua(), ds = ddNguoiNgay(ngay), today = TODAY();
   const tl = ngay > today, ma = (n) => ddMa(ngay, n.id);
   const nLam = ds.filter((n) => ['X', 'M', 'TC'].indexOf(ma(n)) >= 0).length, nMuon = ds.filter((n) => ma(n) === 'M').length;
   const nNghi = ds.filter((n) => DD_NGHI.indexOf(ma(n)) >= 0).length;
@@ -27320,9 +27349,11 @@ function ddHtml() {
 function ddThangDS(ym) {
   const [y, mo] = ym.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), today = TODAY();
   return ddNguoi().map((n) => {
-    const r = { n, cong: 0, M: 0, P: 0, KP: 0, O: 0, L: 0, TC: 0, ngay: [] };
+    const r = { n, cong: 0, M: 0, P: 0, KP: 0, O: 0, L: 0, TC: 0, ngay: [], co: 0 };
     for (let i = 1; i <= nd; i++) {
       const d = ym + '-' + pad2(i);
+      if (!ddCoNgay(n, d)) { r.ngay.push(''); continue; }
+      r.co = 1;
       if (d > today) { r.ngay.push(''); continue; }
       const m = ddMa(d, n.id); r.ngay.push(m);
       if (wday(d) === 0) { if (m === 'TC' || m === 'X' || m === 'M') r.TC++; continue; }
@@ -27330,7 +27361,7 @@ function ddThangDS(ym) {
       if (r[m] !== undefined && m !== 'X' && m !== 'TC') r[m]++;
     }
     return r;
-  });
+  }).filter((r) => r.co); // người nghỉ từ trước tháng này thì không còn dòng
 }
 // Excel chấm công tháng của bộ phận: mỗi người một dòng, mỗi ngày một cột (X, M, P, KP, Ô, CN), cột tổng cuối
 function ddXlsx(ym) {
@@ -27379,7 +27410,7 @@ Object.assign(ACT, {
     const ngay = ddNgayHT(), tt = Object.assign({}, (S.V.dd || {})[ngay] || {}), bat = el.dataset.v === '1';
     const truc = trucNgayGoc(ngay).map((x) => x.uid).filter(Boolean);
     let n = 0;
-    if (bat) ddNguoi().forEach((x) => { if (!tt[x.id] && !(x.uid && (truc.indexOf(x.uid) >= 0 || tcCuaNgay(x.uid, ngay).length))) { tt[x.id] = 'L'; n++; } });
+    if (bat) ddNguoiNgay(ngay).forEach((x) => { if (!tt[x.id] && !(x.uid && (truc.indexOf(x.uid) >= 0 || tcCuaNgay(x.uid, ngay).length))) { tt[x.id] = 'L'; n++; } });
     else Object.keys(tt).forEach((k) => { if (tt[k] === 'L') delete tt[k]; });
     const r = await send('attendanceSet', { ngay, tt });
     if (r.err) { toast(errMsg(r.err), true); return; }
@@ -27404,7 +27435,7 @@ Object.assign(TX, {
   ddTen: ['Tên', '姓名'], ddTenZh: ['Tên tiếng Trung', '中文名'], ddMaThe: ['Mã số thẻ', '工号'], ddChucVu: ['Chức vụ', '职位'],
   ddTK: ['Tài khoản app (để bỏ khỏi lịch trực khi nghỉ)', '应用账号（请假时移出值班表）'], ddKhongTK: ['— Không có tài khoản —', '— 无账号 —'],
   ddBoPhan: ['Tên bộ phận (in trên bảng chấm công)', '部门名称（打印在考勤表上）'], ddBoPhanZh: ['Tên bộ phận tiếng Trung', '部门中文名'],
-  ddDaNghi: ['Đã nghỉ việc · không hiện ở ô chọn người', '已离职 · 不在人员选择中显示'], ddTKKhoa: ['{t} (tài khoản đã khoá)', '{t}（账号已停用）'],
+  ddDaNghi: ['Đã nghỉ việc · không hiện ở ô chọn người, điểm danh từ ngày nghỉ trở đi', '已离职 · 自离职日起不在人员选择和考勤中显示'], ddNghiTu: ['Nghỉ từ ngày', '离职日期'], ddTKKhoa: ['{t} (tài khoản đã khoá)', '{t}（账号已停用）'],
   ddBo: ['Bỏ', '删除'], ddDSLuu: ['Lưu danh sách', '保存名单'], ddDSDaLuu: ['Đã lưu danh sách điểm danh ({n} người)', '考勤名单已保存（{n}人）'],
   ddTKTrung: ['Một tài khoản chỉ nối với một người', '一个账号只能对应一个人'], ddCanTen: ['Người thứ {n} chưa có tên', '第{n}人未填写姓名']
 });
@@ -27433,7 +27464,8 @@ VIEWS.ddDS = {
         <button type="button" class="btn ghost sm" data-act="ddDSDoi" data-i="${i}" data-d="-1"${i ? '' : ' disabled'} aria-label="↑">${IC.up || '↑'}</button>
         <button type="button" class="btn ghost sm" data-act="ddDSDoi" data-i="${i}" data-d="1"${i < p.ds.length - 1 ? '' : ' disabled'} aria-label="↓">${IC.down || '↓'}</button>
         <button type="button" class="btn ghost sm" data-act="ddDSBo" data-i="${i}">${t('ddBo')}</button></div>
-      ${ddDaNghi(n) ? `<div style="margin-top:6px"><span class="pill p-huy">${esc(tv('ddDaNghi'))}</span> <span class="zi" lang="zh-CN">${esc(tz('ddDaNghi'))}</span></div>` : ''}
+      ${ddDaNghi(n) ? `<div style="margin-top:6px"><span class="pill p-huy">${esc(tv('ddDaNghi'))}</span> <span class="zi" lang="zh-CN">${esc(tz('ddDaNghi'))}</span></div>
+        ${n.nghiTu ? `<label class="fld" style="margin-top:8px"><span>${t('ddNghiTu')}</span><input class="inp" type="date" data-dd="${i}:nghiTu" value="${esc(n.nghiTu)}"></label>` : ''}` : ''}
       <div class="row2f" style="margin-top:8px">
         <label class="fld"><span>${t('ddTenZh')}</span><input class="inp" data-dd="${i}:tenZh" value="${esc(n.tenZh || '')}" maxlength="60" lang="zh-CN"></label>
         <label class="fld"><span>${t('ddMaThe')}</span><input class="inp mono" data-dd="${i}:maThe" value="${esc(n.maThe || '')}" maxlength="30"></label></div>

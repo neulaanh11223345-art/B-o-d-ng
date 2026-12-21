@@ -899,8 +899,27 @@ test('danh sách điểm danh: người nghỉ việc (tài khoản đã khoá, 
   assert.equal(r[0].uid, a.id, 'vẫn giữ nối với tài khoản đã khoá');
   const d = ok(b.call('data', {}, ql)).caiDat.ddNguoi;
   assert.deepEqual(d.map((x) => !!x.nghi), [true, false, true, true, false], 'tải dữ liệu cũng có');
+  assert.equal(r[0].nghiTu, '2026-11-26', 'ghi ngày nghỉ');
+  assert.equal(r[1].nghiTu, undefined);
+  // Sửa ngày nghỉ ở Danh sách điểm danh thì giữ ngày đã sửa
+  const sua = d.map((x) => Object.assign({}, x)); sua[0].nghiTu = '2026-11-20';
+  assert.equal(ok(b.call('attendancePeople', { ds: sua }, ql)).caiDat.ddNguoi[0].nghiTu, '2026-11-20');
+  assert.equal(ok(b.call('data', {}, ql)).caiDat.ddNguoi[0].nghiTu, '2026-11-20', 'lưu lại');
   ok(b.call('saveUser', { id: a.id, ten: a.ten, vaiTro: a.vaiTro, maNV: a.maNV, hoatDong: true }, ad));
-  assert.equal(!!ok(b.call('data', {}, ql)).caiDat.ddNguoi[0].nghi, false, 'mở lại tài khoản thì hiện lại');
+  const d2 = ok(b.call('data', {}, ql)).caiDat.ddNguoi[0];
+  assert.deepEqual([!!d2.nghi, d2.nghiTu], [false, undefined], 'mở lại tài khoản thì hiện lại');
+});
+
+test('khoá tài khoản thì ghi ngày nghỉ ngay cho người nối trong danh sách điểm danh', () => {
+  const b = loadBackend({ seed: 'demo', now: '2026-11-26T03:00:00Z' });
+  const ql = b.login('NV002', '222222'), ad = b.login('NV001', '111111');
+  const a = ok(b.call('data', {}, ql)).nhanVien.find((x) => x.maNV === 'NV004');
+  ok(b.call('attendancePeople', { ds: [{ ten: 'TEST X', uid: a.id }] }, ql));
+  b.setNow('2026-11-28T03:00:00Z');
+  ok(b.call('saveUser', { id: a.id, ten: a.ten, vaiTro: a.vaiTro, maNV: a.maNV, hoatDong: false }, ad));
+  const cd = JSON.parse(b.ctx.PropertiesService.getScriptProperties().getProperty('CAI_DAT'));
+  assert.equal(cd.ddNguoi[0].nghiTu, '2026-11-28', 'đã lưu ngày nghỉ đúng hôm khoá');
+  assert.equal(cd.ddNguoi[0].nghi, undefined, 'không lưu cờ nghi');
 });
 
 test('chuyền đang sản xuất sản phẩm nào: chỉ tài khoản xem được sản phẩm mới chọn; lưu ID (không lộ mã), giữ khi sửa chuyền', () => {

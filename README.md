@@ -104,9 +104,10 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 ## Điểm mới của v2.107.0: người đã nghỉ việc không còn ở ô chọn người
 
 - Người đã nghỉ việc không hiện ở các ô chọn người nữa, kể cả ở **Bảng phân công công việc** (danh sách này lấy theo danh sách điểm danh). Người được tính là đã nghỉ khi tài khoản app nối với họ đã tắt **Đang hoạt động**, hoặc khi chưa nối tài khoản mà trùng tên một tài khoản đã khoá hay một người trực đã tick **Đã nghỉ**.
+- **Điểm danh**: từ ngày app thấy người đó đã nghỉ, họ không còn trong danh sách điểm danh hằng ngày, bảng tổng hợp tháng và file Excel chấm công. Các ngày trước đó vẫn giữ nguyên số liệu, kể cả tổng tháng. Ngày nào đã ghi điểm danh cho họ thì vẫn hiện ngày đó. Mở lại tài khoản thì họ hiện lại.
 - Bảng phân công, việc và bản ghi cũ vẫn giữ tên người đó.
 - **Danh sách điểm danh** ghi rõ *Đã nghỉ việc* cạnh người đó, và giữ đúng tài khoản đã khoá khi lưu lại danh sách (trước đây lưu lại sẽ làm mất liên kết).
-- **Cách cập nhật**: dán `Code.gs-v2.107.0.txt` vào Apps Script rồi triển khai phiên bản mới (hoặc chờ script Tự cập nhật), sau đó đăng lại app (thư mục `docs/`). Chưa dán Code.gs thì app vẫn ẩn được người có tài khoản đã khoá; người chưa nối tài khoản cần Code.gs mới.
+- **Cách cập nhật**: dán `Code.gs-v2.107.0.txt` vào Apps Script rồi triển khai phiên bản mới (hoặc chờ script Tự cập nhật), sau đó đăng lại app (thư mục `docs/`). Cần dán Code.gs mới để app ghi được ngày nghỉ, nhờ vậy số liệu điểm danh các ngày cũ được giữ.
 
 ## Điểm mới của v2.106.0: Chọn ca có ảnh sản phẩm
 

@@ -1469,43 +1469,64 @@ function luuNDXong(u, p) {
 
 // Lưu danh sách người điểm danh: theo tên; giữ ID cũ để điểm danh đã ghi không lạc người
 function luuNguoiDD(u, p) {
-  var tk = {}, ids = {}, ds = [], n0 = Date.now();
+  var tk = {}, ids = {}, ds = [], n0 = Date.now(), cu = {};
   dsNguoiDung().forEach(function (n) { tk[n.id] = 1; });
+  (docCaiDat().ddNguoi || []).forEach(function (n) { if (n && n.id && n.nghiTu) cu[n.id] = n.nghiTu; });
   (Array.isArray(p.ds) ? p.ds : []).slice(0, 200).forEach(function (o, i) {
     var ten = catChu(o && o.ten, 60).replace(/\s+/g, ' ').trim();
     if (!ten) return;
     var id = s(o.id);
     if (!/^DD[A-Za-z0-9]{1,20}$/.test(id) || ids[id]) id = 'DD' + (n0 + i).toString(36).toUpperCase();
     ids[id] = 1;
-    ds.push({ id: id, ten: ten, tenZh: catChu(o.tenZh, 60), maThe: catChu(o.maThe, 30), chucVu: catChu(o.chucVu, 60), uid: tk[s(o.uid)] ? s(o.uid) : '' });
+    var x = { id: id, ten: ten, tenZh: catChu(o.tenZh, 60), maThe: catChu(o.maThe, 30), chucVu: catChu(o.chucVu, 60), uid: tk[s(o.uid)] ? s(o.uid) : '' };
+    var nt = ngayStr(o.nghiTu);
+    if (o.nghiTu && hopLeNgay(nt)) x.nghiTu = nt; else if (cu[id]) x.nghiTu = cu[id];
+    ds.push(x);
   });
-  var cd = docCaiDat();
-  cd.ddNguoi = ds;
+  var cd = docCaiDat(), gui = ddNguoiGui(ds, true);
+  cd.ddNguoi = gui.map(function (n) { var x = {}; Object.keys(n).forEach(function (f) { if (f !== 'nghi') x[f] = n[f]; }); return x; });
   if (p.boPhan !== undefined) cd.ddBoPhan = catChu(p.boPhan, 80);
   if (p.boPhanZh !== undefined) cd.ddBoPhanZh = catChu(p.boPhanZh, 80);
   ghiCaiDat(cd);
   ghiNhatKy(u, 'DS_DIEM_DANH', 'CaiDat', 'ddNguoi', '', ds.map(function (x) { return x.ten; }).join(', '), 'Danh sách điểm danh · 考勤名单');
-  return { caiDat: { ddNguoi: ddNguoiGui(ds), ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
+  return { caiDat: { ddNguoi: gui, ddBoPhan: cd.ddBoPhan, ddBoPhanZh: cd.ddBoPhanZh } };
 }
 // v2.107: đánh dấu nghi = true cho người đã nghỉ việc để app bỏ khỏi các ô chọn người (bảng cũ vẫn giữ tên):
 // nối với tài khoản đã khoá (Đang hoạt động tắt), hoặc chưa nối tài khoản mà trùng tên một tài khoản đã khoá /
 // một người trực đã tick Đã nghỉ (và không có tài khoản / người trực nào cùng tên còn làm).
-function ddNguoiGui(ds) {
+// nghiTu: ngày đầu tiên máy chủ thấy người đó đã nghỉ (lưu lại) — điểm danh từ ngày này trở đi không còn họ,
+// các ngày trước vẫn giữ. Làm lại (mở lại tài khoản) thì xoá nghiTu. dangLuu: đang lưu danh sách, khỏi ghi riêng.
+function ddNguoiGui(ds, dangLuu) {
   ds = Array.isArray(ds) ? ds : [];
   if (!ds.length) return ds;
+  var homNay = homNayStr(), doi = false;
   var tk = {}, nghiTen = {}, conTen = {};
   dsNguoiDung().forEach(function (n) {
     tk[n.id] = n.hoatDong;
     (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1;
   });
   docNguoiTruc().forEach(function (n) { (n.hoatDong ? conTen : nghiTen)[boDau(n.ten)] = 1; });
-  return ds.map(function (n) {
+  var out = ds.map(function (n) {
     var o = {}, k = boDau(n.ten);
     Object.keys(n).forEach(function (f) { if (f !== 'nghi') o[f] = n[f]; });
     var nghi = n.uid && tk[n.uid] !== undefined ? !tk[n.uid] : !!(nghiTen[k] && !conTen[k]);
-    if (nghi) o.nghi = true;
+    if (nghi) { o.nghi = true; if (!o.nghiTu) { o.nghiTu = homNay; doi = true; } }
+    else if (o.nghiTu) { delete o.nghiTu; doi = true; }
     return o;
   });
+  if (doi && !dangLuu) {
+    var cd = docCaiDat(), moi = {};
+    out.forEach(function (n) { moi[n.id] = n; });
+    cd.ddNguoi = (cd.ddNguoi || []).map(function (n) {
+      var m = n && moi[n.id], x = {};
+      if (!m) return n;
+      Object.keys(n).forEach(function (f) { if (f !== 'nghiTu') x[f] = n[f]; });
+      if (m.nghiTu) x.nghiTu = m.nghiTu;
+      return x;
+    });
+    ghiCaiDat(cd);
+  }
+  return out;
 }
 function sachDD(x) { return { ngay: x.ngay, tt: x.tt || {}, ghiChu: x.ghiChu || '', nguoi: x.nguoi || '', capNhat: x.capNhat || '' }; }
 // Lưu trạng thái cả ngày: tt = {uid: mã}. Mã trùng mặc định thì bỏ (ngày thường X), để sheet chỉ còn ngoại lệ.
@@ -5086,6 +5107,7 @@ function luuNguoiDung(u, p) {
     }
   }
   capNhatTieuDe('NguoiDung');
+  x._hd = x.hoatDong;
   x.ten = ten; x.vaiTro = vai; x.pinHash = hash; x.email = email; x.hoatDong = hoatDong;
   if (maNV) x.maNV = maNV;
   if (p.tenZh !== undefined) x.tenZh = catChu(p.tenZh, 60);
@@ -5094,7 +5116,10 @@ function luuNguoiDung(u, p) {
   if (p.boPhanZh !== undefined) x.boPhanZh = catChu(p.boPhanZh, 60);
   if (p.chucVu !== undefined) x.chucVu = catChu(p.chucVu, 60);
   if (p.quyen !== undefined) x.quyen = quyenSach(p.quyen);
+  var doiHD = !moi && x._hd !== x.hoatDong;
   if (moi) themDong('NguoiDung', ndThanhDong(x)); else suaDong('NguoiDung', x._r, ndThanhDong(x));
+  // v2.107: khoá / mở lại tài khoản thì ghi ngày nghỉ cho người nối trong danh sách điểm danh ngay hôm nay
+  if (doiHD) try { ddNguoiGui(docCaiDat().ddNguoi); } catch (e) { /* lần tải dữ liệu sau sẽ ghi */ }
   return { user: congKhaiAdmin(x) };
 }
 function doiPin(u, p) {
