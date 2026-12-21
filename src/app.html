@@ -1117,9 +1117,14 @@ table.mtab tr.child th.nmc button{font-weight:500;padding-left:10px}
 .khrh{display:flex;align-items:center;justify-content:space-between;gap:6px}.khrh b{font-size:15px}.khrh .pill{padding:2px 7px;font-size:11px}
 .khp{font-weight:600;font-size:13px;line-height:1.25;overflow-wrap:anywhere}.khp.vg{background:#FFF3A0;color:#0F1B2D;border-radius:4px;padding:0 4px}
 .khimg{display:block;width:100%;height:84px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0 2px;cursor:zoom-in}
-.khimg.trong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-style:dashed;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer}
-.khimg.trong span{font-size:10.5px}.khr .khtc.coanh{display:flex;align-items:center;gap:6px}
-.khimgn{width:52px;height:38px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}
+.khimg.trong{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-style:dashed;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;cursor:pointer;text-align:center}
+.khimg.trong span{font-size:10.5px}.khimg.nho{height:64px;margin:2px 0}.khimg.khong{cursor:default}
+.khcap{margin:4px 0 2px}.khcapn{font-size:11px;font-weight:700;color:var(--orange);margin-top:4px}
+.khcapb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:start}
+.khcapb .khar{align-self:center;margin-top:-18px;font-weight:800;color:var(--orange);font-size:16px}
+.khben{display:flex;flex-direction:column;gap:1px;min-width:0}.khben>i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink2);text-transform:uppercase}
+.khben:last-child .khp{color:var(--orange)}
+@media (max-width:719px){.khr.cap{grid-column:span 2}}
 .khr small{color:var(--ink2);font-size:11.5px;overflow-wrap:anywhere}.khr .khtu,.khr .khtc{color:var(--orange)}.khr .khtc{font-weight:600}.khr .khtc.dg{color:var(--ink2);font-weight:400}.khr .khtc .khp{font-size:12px}.khr select{margin-top:4px;font-size:13px;padding:6px;min-height:0}
 .khtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .khtabs button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);min-width:0}
@@ -15259,7 +15264,7 @@ Object.assign(TX, {
   khCaNgay: ['Ca ngày {d}', '白班 {d}'], khCaDem: ['Ca đêm {d}', '夜班 {d}'],
   khChuaKH: ['Chưa có kế hoạch', '无计划'], khChayDung: ['{a} chạy · {b} dừng', '{a}开 · {b}停'],
   khDangChay: ['Đang chạy', '运行中'], khCaTruoc: ['Ca trước', '上一班'], khCaHienTai: ['Ca hiện tại', '当前班'], khCaSau: ['Ca sau', '下一班'], khDaXN: ['đã xác nhận {t}', '已确认 {t}'],
-  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'], khTrongCa: ['Đổi trong ca', '班中换料'], khTrongCaDG: ['Đổi đóng gói trong ca', '班中换包装'], khChuaAnh: ['Chưa có ảnh', '无图片'], khChuaAnhThem: ['+ Thêm ảnh', '+ 添加图片'],
+  khSoChay: ['Chuyền hoạt động', '运行产线'], khSoDung: ['Chuyền dừng', '停机产线'], khSoDoi: ['Đổi sản phẩm', '更换产品'], khTrongCa: ['Đổi trong ca', '班中换料'], khTrongCaDG: ['Đổi đóng gói trong ca', '班中换包装'], khChuaAnh: ['Chưa có ảnh', '无图片'], khDoiDauCa: ['Đổi đầu ca', '班初换料'], khChuaAnhThem: ['+ Thêm ảnh', '+ 添加图片'],
   khDungDS: ['Dừng (không có trên biểu)', '停机（计划表中无）'],
   khCanChon: ['{n} chuyền cần chọn sản phẩm', '{n}条线需选择产品'],
   khGiu: ['giữ', '不变'], khDoi: ['đổi', '更换'], khChon: ['chọn', '选择'], khTu: ['từ', '原'], khChuaCo: ['chưa có', '无'],
@@ -15819,21 +15824,43 @@ VIEWS.sxLs = {
 };
 // ---- Chọn ca sản xuất ----
 // v2.106: ảnh sản phẩm trên thẻ chuyền (ảnh đầu tiên ở mục Sản phẩm). Bấm ảnh xem to; chưa có ảnh thì bấm mở sản phẩm để thêm.
+// v2.108: chuyền đổi sản phẩm hiện hai ảnh cạnh nhau: Từ sản phẩm cũ → Sang sản phẩm mới (đổi đầu ca và đổi trong ca).
 const khAnhHtml = (sp, nho) => {
-  if (!sp) return '';
+  const cls = nho ? 'khimg nho' : 'khimg';
+  if (!sp) return nho ? `<span class="${cls} trong khong">—</span>` : '';
   const a = (sp.anh || [])[0];
-  if (a) return anhNhoImg(a, `class="${nho ? 'khimgn' : 'khimg'}" data-act="anhView" title="${esc(sp.ma)}"`);
-  if (nho) return '';
+  if (a) return anhNhoImg(a, `class="${cls}" data-act="anhView" title="${esc(sp.ma)}"`);
   const k = can('suasp') ? 'khChuaAnhThem' : 'khChuaAnh';
-  return `<button type="button" class="khimg trong" data-act="spMo" data-id="${esc(sp.id)}">${esc(tv(k))}<span lang="zh-CN">${esc(tz(k))}</span></button>`;
+  return `<button type="button" class="${cls} trong" data-act="spMo" data-id="${esc(sp.id)}">${esc(tv(k))}<span lang="zh-CN">${esc(tz(k))}</span></button>`;
 };
-const khDongHtml = (d) => `<div class="khr ${d.h.sp ? (d.doi || d.doiTrong ? 'doi' : 'giu') : 'chon'}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
-  <span class="pill ${d.h.sp ? (d.doi || d.doiTrong ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : d.doiTrong ? 'khTrongCa' : 'khGiu') : 'khChon')}</span></div>
-  ${khAnhHtml(d.h.sp)}<span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${d.x.sl !== '' && d.x.sl !== undefined ? ' · ' + esc(d.x.sl) + ' ' + esc(tv('khVan')) : ''}</small>
-  ${d.h.sp && khChuan(d.h.sp.ma) !== khChuan(d.x.ten) ? `<small>▶ ${esc(d.h.sp.ma)}</small>` : ''}
-  ${d.h.sp ? (d.doi ? `<small class="khtu">${t('khTu')}: ${d.dang ? esc(d.dang.ma) : t('khChuaCo')}</small>` : '') : khSua() ? khSelHtml(d.m, d.x.ma, d.h.cua) : ''}
-  ${d.trong.map((y) => { const im = y.dg ? '' : khAnhHtml(khSpCho(d.m, y.x).sp, 1);
-    return `<small class="khtc${y.dg ? ' dg' : ''}${im ? ' coanh' : ''}">${im}<span>${t(y.dg ? 'khTrongCaDG' : 'khTrongCa')} → <span class="khp vg mono">${esc(y.x.ma)}</span> ${esc(y.x.ten)}${y.x.sl !== '' && y.x.sl !== undefined ? ' · ' + esc(y.x.sl) + ' ' + esc(tv('khVan')) : ''}</span></small>`; }).join('')}</div>`;
+const khSlTxt = (x) => (x && x.sl !== '' && x.sl !== undefined ? ' · ' + esc(x.sl) + ' ' + esc(tv('khVan')) : '');
+// Một bên của cặp đổi: ảnh, tên, mã · sản lượng (x = dòng trên biểu kế hoạch; không có thì lấy tên sản phẩm trong danh mục)
+const khBen = (lb, sp, x) => `<div class="khben"><i>${t(lb)}</i>${khAnhHtml(sp, 1)}
+  <span class="khp">${esc(x ? x.ten : sp ? sp.ma : tv('khChuaCo'))}</span>${x ? `<small class="mono">${esc(x.ma)}${khSlTxt(x)}</small>` : ''}
+  ${x && sp && khChuan(sp.ma) !== khChuan(x.ten) ? `<small>▶ ${esc(sp.ma)}</small>` : ''}</div>`;
+const khCap = (tu, den, nhan) => `<div class="khcap">${nhan ? `<div class="khcapn">${t(nhan)}</div>` : ''}<div class="khcapb">${tu}<span class="khar">→</span>${den}</div></div>`;
+function khDongHtml(d) {
+  const cls = d.h.sp ? (d.doi || d.doiTrong ? 'doi' : 'giu') : 'chon';
+  const coCap = d.doi || d.trong.some((y) => !y.dg);
+  let h = `<div class="khr ${cls}${coCap ? ' cap' : ''}" data-m="${esc(d.m)}"><div class="khrh"><b class="mono">${esc(mh(d.c.ma))}</b>
+    <span class="pill ${d.h.sp ? (d.doi || d.doiTrong ? 'p-nay' : 'p-xong') : 'p-qua'}">${t(d.h.sp ? (d.doi ? 'khDoi' : d.doiTrong ? 'khTrongCa' : 'khGiu') : 'khChon')}</span></div>`;
+  const cap = [];
+  if (d.doi) cap.push([khBen('khTuL', d.dang, null), khBen('khSangL', d.h.sp, d.x), 'khDoiDauCa']);
+  let tr = { sp: d.h.sp, x: d.x };
+  d.trong.forEach((y) => {
+    if (y.dg) return;
+    const sp = khSpCho(d.m, y.x).sp;
+    cap.push([khBen('khTuL', tr.sp, tr.x), khBen('khSangL', sp, y.x), 'khTrongCa']);
+    tr = { sp, x: y.x };
+  });
+  if (cap.length) h += cap.map((c) => khCap(c[0], c[1], cap.length > 1 ? c[2] : '')).join('');
+  else h += `${khAnhHtml(d.h.sp)}<span class="khp">${esc(d.x.ten)}</span><small class="mono">${esc(d.x.ma)}${khSlTxt(d.x)}</small>
+    ${d.h.sp && khChuan(d.h.sp.ma) !== khChuan(d.x.ten) ? `<small>▶ ${esc(d.h.sp.ma)}</small>` : ''}`;
+  if (!d.h.sp && khSua()) h += khSelHtml(d.m, d.x.ma, d.h.cua);
+  // Đổi đóng gói trong ca (sản phẩm giữ nguyên): chỉ một dòng chữ
+  h += d.trong.filter((y) => y.dg).map((y) => `<small class="khtc dg">${t('khTrongCaDG')} → <span class="khp vg mono">${esc(y.x.ma)}</span> ${esc(y.x.ten)}${khSlTxt(y.x)}</small>`).join('');
+  return h + '</div>';
+}
 // Dòng báo tự đổi ở Chọn ca: ca đã tự đổi lúc nào, chuyền chưa khớp; ca chưa tới thì báo giờ sẽ tự đổi
 function khTuDoiHtml(o) {
   if (srvOld('tudong') || !o || !o.kh) return '';
