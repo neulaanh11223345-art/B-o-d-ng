@@ -1236,7 +1236,7 @@ table.ctbang td:first-child,table.ctbang th:first-child{white-space:normal;min-w
 .chmod.qua{border-left-color:var(--red)}.chmod.qua .st{color:var(--red);font-weight:600}
 .chmod.canh{border-left-color:var(--orange)}.chmod.canh .st{color:var(--orange);font-weight:600}
 .chmod.on{outline:2px solid var(--blue);outline-offset:1px}
-.chmodp{margin:0 0 10px}.chmodh{display:flex;align-items:center;gap:6px;padding:12px 14px 4px}.chmodh .nhomn{margin-left:auto}
+.chmodp{margin:0 0 10px}.list .row.dvcon{padding-left:34px;background:var(--surface-2,rgba(0,0,0,.025))}.list .row.dvcon .nm::before{content:'↳ ';color:var(--muted,#888)}.chmodh{display:flex;align-items:center;gap:6px;padding:12px 14px 4px}.chmodh .nhomn{margin-left:auto}
 .chbang td:first-child,.chbang th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 .chbang td.chbc small{display:block;font-size:11px}
 @media (max-width:699px){.chbang td:first-child,.chbang th:first-child{max-width:96px}.chbang td:first-child .zi{display:none}
@@ -4052,6 +4052,14 @@ VIEWS.may = {
         ${m.phuTrach ? `<dt>${t('phuTrach')}</dt><dd>${esc(m.phuTrach)}</dd>` : ''}
         <dt>${t('cycle')}</dt><dd>${m.chuKy ? t('days', { n: m.chuKy }) : t('tbKhongBD')}</dd>
       </dl></div>`;
+      // Quạt gió của máy đóng gói (v2.113): quạt nằm trong bản ghi quạt của chuyền, cột "Thuộc máy" = mã máy này
+      if (laMayDongGoi(m)) {
+        const qm = quatCuaMay(m), them = qgSuaDuoc() && !srvOld('donvi');
+        if (qm.length || them) {
+          o += sec('qgCuaMay', qm.length) + `<div class="card">${qm.length ? `<div class="list">${qm.map((q) => qgDongHtml(q)).join('')}</div>` : `<div class="empty" style="padding:14px">${t('qgMayChuaCo')}</div>`}
+            ${them ? `<div class="btns pad" style="padding-top:10px"><button class="btn sm" data-act="qgThemMay" data-ma="${esc(m.ma)}">${IC.plus} ${t('qgThemMay')}</button></div>` : ''}</div>`;
+        }
+      }
       // Thông số kỹ thuật lấy nguyên từ bảng tổng hợp của nhà máy, mỗi loại máy một bộ nhãn riêng
       const ts = m.thongSo || [];
       if (ts.length) {
@@ -4355,15 +4363,14 @@ function chModPanel(c, k, x, today, sua) {
   const def = chModDef(k);
   let o = `<div class="card chmodp"><div class="chmodh"><b>${esc(tv('chm_' + k))}</b> <span class="zi">${esc(tz('chm_' + k))}</span><span class="nhomn">${x.n}</span></div>`;
   if (!x.n) o += `<div class="empty" style="padding:14px">${esc(tv('chmTrong', { m: tv('chm_' + k) }))}<span class="zi">${esc(tz('chmTrong', { m: tz('chm_' + k) }))}</span></div>`;
-  const dongDV = (q) => {
-    const cs = tsLay(q.ts, RE_CS, 1), md = tsLay(q.ts, /^model/i), n = scCuaQuat(q).length + ntCuaQuat(q).length;
-    return `<button class="row" data-act="qgXem" data-ma="${esc(q.m.ma)}" data-i="${q.i}"><div class="main"><div class="nm">${q.maDV ? `<span class="code">${esc(q.maDV)}</span> ` : `<span class="pill p-nay">${esc(tv('chmChuaMa'))}</span> `}${esc(q.ten || q.m.ten)}</div>
-      <div class="sub">${[cs ? cs + ' kW' : '', md].filter(Boolean).map(esc).join(' · ') || esc(q.m.nhom || '')}</div></div>
-      <div class="end">${n ? `<span class="pill p-nay">${esc(tv(K('qgSuaN'), { n }))}</span>` : ''}${IC.chev}</div></button>`;
-  };
+  const dongDV = (q) => qgDongHtml(q);
   if (x.n) {
     o += '<div class="list">';
-    x.may.forEach((m) => { o += (m.chiTiet || []).length ? quatCua(m).map(dongDV).join('') : mRow(m, stOf(m, today), true); });
+    x.may.forEach((m) => {
+      o += (m.chiTiet || []).length ? quatCua(m).map(dongDV).join('') : mRow(m, stOf(m, today), true);
+      // Máy đóng gói: quạt gió của máy hiện ngay dưới máy (v2.113)
+      if (k === 'donggoi' && laMayDongGoi(m)) o += quatCuaMay(m).map((q) => qgDongHtml(q, true)).join('');
+    });
     // Tủ nhánh của chuyền (đo tủ điện): số đo gần nhất
     x.tu.forEach((y) => {
       const g = dtGanNhat(y.ma);
@@ -21885,6 +21892,10 @@ Object.assign(TX, {
   qgKhong: ['Chưa có quạt gió nào trong danh sách thiết bị', '设备列表中暂无风机'],
   qgLS: ['Lịch sử sửa chữa của quạt này', '该风机维修记录'], qgChuaSua: ['Chưa sửa lần nào', '暂无维修记录'],
   qgGhiSC: ['Ghi sửa chữa quạt này', '记录该风机维修'], qgNghiemThu: ['Lập biên bản nghiệm thu', '新建验收单'],
+  qgCuaMay: ['Quạt gió của máy', '本机风机'], qgCuaMayNgan: ['máy {m}', '设备 {m}'], qgMayChuaCo: ['Máy này chưa có quạt gió nào', '本机暂无风机'],
+  qgThemMay: ['Thêm quạt cho máy này', '为本机新增风机'], qgThuocMayO: ['Thuộc máy đóng gói', '所属包装机'], qgThuocMayKhong: ['— Không (quạt của chuyền) —', '— 无（产线风机）—'],
+  qgThuocMayHelp: ['Chọn máy đóng gói thì quạt hiện ngay dưới máy đó (màn máy và mục Đóng gói của chuyền). Mã quạt vẫn là mã Q của chuyền.',
+    '选择包装机后，风机显示在该包装机下（设备页和产线的包装栏）。风机编号仍为产线的 Q 编号。'],
   qgQuatNao: ['Quạt nào', '哪台风机'], qgChonQuat: ['— Chọn quạt đem sửa —', '— 选择送修风机 —'], qgXemDS: ['Xem từng quạt', '查看每台风机'],
   srvMissDvMay: ['Máy chủ chưa lưu được quạt nào đem sửa. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不能保存送修的风机。请更新 Code.gs 并重新部署。'],
   ngtLoai: ['Thiết bị đem sửa', '送修设备'], ngtLoaiQuat: ['Quạt gió · chọn trong danh sách', '风机 · 从列表选择'],
@@ -21949,6 +21960,35 @@ function dvTheoMa(code) {
     if (q) return { m, q };
   }
   return null;
+}
+// Quạt gió gắn với một máy (v2.113): quạt vẫn nằm trong bản ghi quạt gió của chuyền (mã Q, in tem như cũ);
+// cột "Thuộc máy" ghi mã máy đóng gói → màn máy đó và module Đóng gói hiện quạt ngay dưới máy.
+// Quạt chưa ghi "Thuộc máy" mà ô "Vị trí" đúng bằng mã máy cũng tính là quạt của máy đó.
+const KHOA_THUOC_MAY = 'Thuộc máy (所属设备)', RE_THUOC_MAY = /^thu[oộ]c m[aá]y|所属设备/i, RE_VI_TRI = /^v[iị] tr[ií]/i;
+const qgThuocMay = (q) => tsLay(q.ts, RE_THUOC_MAY).toUpperCase();
+const laMayDongGoi = (m) => !!m && !(m.chiTiet || []).length && chModOf(m) === 'donggoi';
+const mayGanQuat = (ch) => (ch ? mayCuaCh(ch).filter(laMayDongGoi).sort(sapMay) : []);
+function quatCuaMay(m) {
+  const keys = [m && m.ma, m && m.maHT].filter(Boolean).map((x) => String(x).trim().toUpperCase());
+  if (!keys.length) return [];
+  return activeMay().filter((x) => laQuatGio(x) && (x.chiTiet || []).length).flatMap(quatCua).filter((q) => {
+    const tm = qgThuocMay(q);
+    return tm ? keys.indexOf(tm) >= 0 : keys.indexOf(tsLay(q.ts, RE_VI_TRI).toUpperCase()) >= 0;
+  });
+}
+// Một dòng quạt (mã riêng, tên, công suất / model, số lần sửa); lui vào khi nằm dưới một máy
+function qgDongHtml(q, con) {
+  const cs = tsLay(q.ts, RE_CS, 1), md = tsLay(q.ts, /^model/i), n = scCuaQuat(q).length + ntCuaQuat(q).length, tm = con ? '' : qgThuocMay(q);
+  return `<button class="row${con ? ' dvcon' : ''}" data-act="qgXem" data-ma="${esc(q.m.ma)}" data-i="${q.i}"><div class="main"><div class="nm">${q.maDV ? `<span class="code">${esc(q.maDV)}</span> ` : `<span class="pill p-nay">${esc(tv('chmChuaMa'))}</span> `}${esc(q.ten || q.m.ten)}</div>
+    <div class="sub">${[tm ? tv('qgCuaMayNgan', { m: tm }) : '', cs ? cs + ' kW' : '', md].filter(Boolean).map(esc).join(' · ') || esc(q.m.nhom || '')}</div></div>
+    <div class="end">${n ? `<span class="pill p-nay">${esc(tv(K('qgSuaN'), { n }))}</span>` : ''}${IC.chev}</div></button>`;
+}
+// Tên gợi ý cho quạt thêm vào một máy đóng gói: "Quạt máy đóng gói số n", đánh số chung trong chuyền để tên không trùng
+function qgTenDG(ch, boMa, boI) {
+  const g = quatTheoChuyen().find((x) => x.ch === ch);
+  let n = 0;
+  (g ? g.ds : []).forEach((q) => { if (q.m.ma === boMa && q.i === boI) return; const k = /^qu[aạ]t m[aá]y [đd][oó]ng g[oó]i s[oố]\s*(\d+)\s*$/i.exec(q.ten); if (k) n = Math.max(n, +k[1]); });
+  return 'Quạt máy đóng gói số ' + (n + 1);
 }
 // Mở thẳng một quạt: màn quạt gió theo chuyền, rồi tờ thông tin của quạt
 function moQuat(code) {
@@ -22078,7 +22118,8 @@ function qgXemMo(ma, i) {
   S.qgG = m.nhom || '';
   const sc = scCuaQuat(q), nt = ntCuaQuat(q), gop = (m.chiTiet || []).length, code = q.maDV || (gop ? '' : mh(m.ma));
   openSheet(`<div class="grab"></div><h3>${code ? `<span class="code" style="font-size:15px">${esc(code)}</span> ` : ''}${esc(q.ten || m.ten)}<span class="zi">${esc(m.chuyen ? tv('chuyenNgan') + ' ' + mh(m.chuyen) : tv(K('qgChuaGan')))} · <span class="mono">${esc(mh(m.ma))}</span></span></h3>
-    <div class="card pad"><dl class="kv kvwide">${q.ts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v === undefined ? '' : v)) || '—'}</dd>`).join('')}
+    <div class="card pad"><dl class="kv kvwide">${q.ts.map(([k, v]) => { const mg = RE_THUOC_MAY.test(String(k || '')) && S.V.byMa[maTuNhap(v)];
+      return `<dt>${esc(k)}</dt><dd>${mg ? `<button class="lnk" data-act="qgMoHS" data-ma="${esc(mg.ma)}">${esc(mh(mg.ma))}${mg.ten ? ' · ' + esc(mg.ten) : ''}</button>` : esc(String(v === undefined ? '' : v)) || '—'}</dd>`; }).join('')}
       ${m.viTri && !q.ts.some(([k]) => /^v[iị] tr[ií]/i.test(String(k || ''))) ? `<dt>${t('location')}</dt><dd>${esc(m.viTri)}</dd>` : ''}</dl></div>
     ${can('confirm') ? `<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="qgGhiSC" data-ma="${esc(m.ma)}" data-i="${q.i}">${IC.wrench} ${t(K('qgGhiSC'))}</button>
       <button class="btn ghost sm" data-act="qgNT" data-ma="${esc(m.ma)}" data-i="${q.i}">${IC.edit} ${t(K('qgNghiemThu'))}</button></div>` : ''}
@@ -22736,9 +22777,24 @@ VIEWS.qgSua = {
       p.ten = q ? q.ten : qgTenKe(p.ch, '', -1, p.g); p.tenTu = !q;
       p.v = {}; (q ? q.ts : []).forEach(([k, v]) => { p.v[String(k).trim()] = String(v === undefined ? '' : v); });
       p.maDV = q ? q.maDV : '';
+      // Thêm từ màn một máy đóng gói: gắn sẵn máy đó, gợi ý tên và chức năng (vẫn sửa được)
+      if (!q && p.thuocMay) {
+        p.v[KHOA_THUOC_MAY] = p.thuocMay; p.ten = qgTenDG(p.ch, '', -1);
+        const cn = qgCot(p.g).find((k) => RE_CN_ZH.test(k)) || 'Chức năng (中文)';
+        if (!p.v[cn]) p.v[cn] = '包装机风机';
+      }
     }
     S.qgG = p.g;
-    const cot = qgCot(p.g); Object.keys(p.v).forEach((k) => { if (cot.indexOf(k) < 0) cot.push(k); });
+    let cot = qgCot(p.g); Object.keys(p.v).forEach((k) => { if (cot.indexOf(k) < 0) cot.push(k); });
+    // Ô "Thuộc máy" là ô chọn riêng (v2.113), không nằm trong lưới thông số
+    const khoaTM = cot.find((k) => RE_THUOC_MAY.test(k)) || KHOA_THUOC_MAY, tm = String(p.v[khoaTM] || '').trim().toUpperCase();
+    cot = cot.filter((k) => !RE_THUOC_MAY.test(k));
+    const dsDG = laQuatGio({ nhom: p.g }) || !p.g ? mayGanQuat(p.ch) : [];
+    const oTM = dsDG.length || tm ? `<label class="fld" style="margin-top:8px"><span>${t('qgThuocMayO')}</span><select class="inp" id="qgsTM" data-k="${esc(khoaTM)}">
+        <option value="">${esc(tp('qgThuocMayKhong'))}</option>
+        ${dsDG.map((m) => `<option value="${esc(m.ma)}"${m.ma.toUpperCase() === tm ? ' selected' : ''}>${esc(mh(m.ma))}${m.ten ? ' · ' + esc(m.ten) : ''}</option>`).join('')}
+        ${tm && !dsDG.some((m) => m.ma.toUpperCase() === tm) ? `<option value="${esc(tm)}" selected>${esc(tm)}</option>` : ''}</select></label>
+      ${hoiDong('qgThuocMayHelp', null, 'margin:4px 0 0')}` : '';
     const ch = S.V.ch || [], tatCaQ = quatTheoChuyen(p.g);
     const coMa = activeMay().some((m) => tbLoc(p.g)(m) && quatCua(m).some((q) => q.maDV));
     return `${srvOld('donvi') ? srvWarn('donvi') : ''}<div class="card pad">
@@ -22747,6 +22803,7 @@ VIEWS.qgSua = {
         <option value=""${!p.ch ? ' selected' : ''}>${esc(tp(K('qgDuPhong')))}</option>
         ${ch.map((c) => `<option value="${esc(c.ma)}"${c.ma === p.ch ? ' selected' : ''}>${esc(mh(c.ma))}${c.ten ? ' · ' + esc(c.ten) : ''}</option>`).join('')}</select></label>
       <label class="fld"><span>${t(K('qgTenQuat'))}</span><input class="inp" id="qgsTen" maxlength="80" value="${esc(p.ten)}"></label></div>
+      ${oTM}
       ${hoiDong(K('qgSuaHelp'), null, 'margin:4px 0 0')}</div>
       <div class="sec"><h2>${tv(K('qgThongSo'))} <span class="zi">${tz(K('qgThongSo'))}</span></h2></div>
       <div class="card pad"><label class="fld"><span>${t(K('qgSaoChep'))}</span><select class="inp" id="qgsSao"><option value="">${esc(tp(K('qgKhongSao')))}</option>
@@ -22765,6 +22822,15 @@ VIEWS.qgSua = {
       p.ch = chs.value;
       // Tên tự đặt, hoặc chuyển sang chuyền khác: gợi ý số kế tiếp của chuyền mới (vẫn sửa được)
       if (p.tenTu || (p.ma && p.ch !== p.chGoc)) { p.ten = p.ch === p.chGoc && p.ma ? quatCua(S.V.byMa[p.ma])[+p.i].ten : qgTenKe(p.ch, p.ma, +p.i, p.g); ten.value = p.ten; p.tenTu = true; }
+      // Máy đóng gói đang gắn không thuộc chuyền mới thì bỏ gắn; vẽ lại để ô chọn máy theo chuyền mới
+      const tmEl = $('#qgsTM');
+      if (tmEl && tmEl.value && !mayGanQuat(p.ch).some((m) => m.ma === tmEl.value)) p.v[tmEl.dataset.k] = '';
+      render();
+    });
+    const tmS = $('#qgsTM');
+    if (tmS) tmS.addEventListener('change', () => {
+      p.v[tmS.dataset.k] = tmS.value;
+      if (tmS.value && p.tenTu) { p.ten = qgTenDG(p.ch, p.ma, +p.i); ten.value = p.ten; }
     });
     $$('[data-qgk]').forEach((el) => el.addEventListener('input', () => { p.v[el.dataset.k] = el.value; }));
     $('#qgsSao').addEventListener('change', (e) => {
@@ -22782,6 +22848,12 @@ Object.assign(ACT, {
   qgNhom: (el) => { const p = topV().p; p.g = el.dataset.g; p.q = ''; render(); },
   qgSuaMay: (el) => { closeSheet(); go('mayEdit', { ma: el.dataset.ma }); },
   qgMoHS: (el) => { closeSheet(); go('may', { ma: el.dataset.ma }); },
+  // Thêm quạt cho một máy đóng gói (v2.113): vào bản ghi quạt gió của chuyền, gắn sẵn máy
+  qgThemMay: (el) => {
+    closeSheet(); const m = S.V.byMa[el.dataset.ma]; if (!m) return;
+    const g = qgCacNhom().find((x) => laQuatGio({ nhom: x })) || 'Quạt gió';
+    go('qgSua', { ch: m.chuyen || '', g, thuocMay: m.ma, tuMay: 1 });
+  },
   qgSua: (el) => { closeSheet(); go('qgSua', { ma: el.dataset.ma, i: +el.dataset.i }); },
   qgsLuu: async (el) => {
     const p = topV().p, fe = $('#qgsErr'); fe.hidden = true;
@@ -22795,7 +22867,7 @@ Object.assign(ACT, {
       S.f.qgMo = S.f.qgMo || {}; S.f.qgMo[p.ch] = true;
       toast(t(K('qgDaLuu'), { q: (dv.maDV ? dv.maDV + ' · ' : '') + (dv.ten || '') }));
       back();
-      if (p.tuCh) { /* thêm từ màn chuyền: ở lại màn chuyền, module vẫn mở */ } else if (topV().v === 'quatGio') Object.assign(topV().p, { ch: p.ch, g: nhom }); else go('quatGio', { ch: p.ch, g: nhom });
+      if (p.tuCh || p.tuMay) { /* thêm từ màn chuyền / màn máy: ở lại màn đó */ } else if (topV().v === 'quatGio') Object.assign(topV().p, { ch: p.ch, g: nhom }); else go('quatGio', { ch: p.ch, g: nhom });
       render();
       if (dv.ma) setTimeout(() => qgXemMo(dv.ma, dv.i), 60);
     } catch (e) { el.disabled = false; fe.innerHTML = e.code === 'MANG' ? t('needNet') : errMsg(e); fe.hidden = false; }
