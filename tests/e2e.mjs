@@ -4793,6 +4793,27 @@ ok('Bản 2.90: nhập file ERP không cần đặt tên sheet — đọc file E
 }
 ok('Bản 2.90 / 2.92: giao diện máy tính — thanh bên trắng, tiêu đề lớn, Trực tuyến + vai trò, ảnh nền đổi được; khối Sản xuất, Thiết bị, Bảo dưỡng (đến hạn trong tuần), Kho, Công việc theo thứ tự, mỗi khối một màu; lối tắt; điện thoại giữ nguyên');
 
+// v2.111: nhắc ở trang chủ khi tuần này / tuần sau chưa có lịch trực hoặc chưa phân công ca trực
+{
+  const r = await page.evaluate(() => {
+    const bk = [S.V.truc, S.V.pc, S.V.nt];
+    S.V.nt = [['N1', 'SX'], ['N2', 'SX'], ['N3', 'KHO'], ['N4', 'KHO']].map(([id, nhom], i) => ({ id, nhom, ten: id, hoatDong: true, thuTu: i }));
+    // Tuần 21/12 – 27/12: trống 24/12 và 26/12; tuần 28/12 – 03/01: chưa có gì
+    S.V.truc = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-25', '2026-12-27'].map((ngay) => ({ ngay, uid: 'U1', noiDung: 'x' }));
+    S.V.pc = [['SX', 'NGAY', 'N1'], ['SX', 'DEM', 'N2'], ['KHO', 'NGAY', 'N3']].map(([nhom, ca, nguoiId]) => ({ tuNgay: '2026-12-21', nhom, ca, nguoiId }));
+    const f = (d) => trucNhacDS(d).map((x) => [x.k, x.v.n, x.sev, x.act]);
+    const o = { thu5: f('2026-12-24'), thu6: f('2026-12-25'), cn: f('2026-12-27'), t2: f('2026-12-28') };
+    [S.V.truc, S.V.pc, S.V.nt] = bk;
+    return o;
+  });
+  assert.deepEqual(r.thu5, [['aTrucNayThieu', 2, 1, 'data-act="trucNhac" data-tu="2026-12-21"'], ['aPcNayThieu', 1, 1, 'data-act="pcNhac" data-tu="2026-12-21"']], 'thứ Năm: chỉ nhắc tuần này');
+  assert.deepEqual(r.thu6.map((x) => x[0]), ['aTrucNayThieu', 'aPcNayThieu', 'aTrucSauChua', 'aPcSauChua'], 'từ thứ Sáu nhắc thêm tuần sau');
+  assert.equal(r.thu6[0][1], 1, 'tuần này chỉ đếm từ hôm nay');
+  assert.deepEqual(r.cn.map((x) => [x[0], x[2]]), [['aPcNayThieu', 1], ['aTrucSauChua', 2], ['aPcSauChua', 2]], 'Chủ nhật đã có người trực thì không nhắc lịch trực tuần này');
+  assert.deepEqual(r.t2.map((x) => [x[0], x[1], x[2]]), [['aTrucNayChua', 7, 0], ['aPcNayChua', 4, 0]], 'sang tuần mà chưa có lịch: nhắc đỏ');
+}
+ok('Bản 2.111: nhắc khi tuần này / tuần sau chưa có lịch trực hoặc chưa phân công ca trực');
+
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
 console.log(`\nĐạt ${step} bước, không lỗi JavaScript.`);
