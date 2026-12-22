@@ -1208,7 +1208,7 @@ table.ctbang td:first-child,table.ctbang th:first-child{white-space:normal;min-w
 /* Điểm danh (v2.75) */
 .ddthang td:first-child{white-space:nowrap}.ddrow{align-items:flex-start}.ddchon{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ddchon .chip{font-family:inherit}
 .ddchon .chip.on.dd-X{background:var(--green);border-color:var(--green);color:#fff}
-.ddchon .chip.on.dd-M{background:var(--orange);border-color:var(--orange);color:#fff}
+.ddchon .chip.on.dd-M,.ddchon .chip.on.dd-VS{background:var(--orange);border-color:var(--orange);color:#fff}
 .ddchon .chip.on.dd-P,.ddchon .chip.on.dd-O{background:var(--blue);border-color:var(--blue);color:#fff}
 .ddchon .chip.on.dd-KP{background:var(--red);border-color:var(--red);color:#fff}
 .ddchon .chip.on.dd-CN{background:var(--soft);border-color:var(--line);color:var(--ink2)}
@@ -19441,7 +19441,7 @@ VIEWS.truc = {
 SRV_PHAN.push(['diemdanh', '2.75.0', 'srvMissDD']);
 Object.assign(TX, {
   trucCheDD: ['Điểm danh', '考勤'],
-  dd_X: ['Đi làm', '出勤'], dd_M: ['Đi muộn', '迟到'], dd_P: ['Nghỉ phép', '事假/年假'], dd_KP: ['Nghỉ không phép', '旷工'], dd_O: ['Nghỉ ốm', '病假'],
+  dd_X: ['Đi làm', '出勤'], dd_M: ['Đi muộn', '迟到'], dd_VS: ['Về sớm', '早退'], dd_P: ['Nghỉ phép', '事假/年假'], dd_KP: ['Nghỉ không phép', '旷工'], dd_O: ['Nghỉ ốm', '病假'],
   dd_CN: ['Nghỉ Chủ nhật', '周日休息'], dd_TC: ['Tăng ca CN (TC)', '周日加班'], ddKyHieu_TC: ['TC'],
   dd_L: ['Nghỉ lễ', '节假日休息'], ddKyHieu_L: ['L'],
   ddLeCa: ['Cả bộ phận nghỉ lễ', '全部门节假日休息'], ddLeBo: ['Bỏ nghỉ lễ ngày này', '取消当天节假日'],
@@ -19457,11 +19457,11 @@ Object.assign(TX, {
     '仅可核对已关联应用账号的人员（加班按账号登记）。可在此处或加班中修改。'],
   tcLechDD: ['Điểm danh: {m}', '考勤：{m}'], tcLechLuu: ['Đã lưu. Lưu ý: điểm danh ngày này ghi {m} — kiểm tra lại', '已保存。注意：当天考勤为 {m}——请核对'],
   ddTheoTC: ['Theo phần Tăng ca: {g} · {h} giờ', '按加班登记：{g} · {h}小时'],
-  ddKyHieu_X: ['X'], ddKyHieu_M: ['M'], ddKyHieu_P: ['P'], ddKyHieu_KP: ['KP'], ddKyHieu_O: ['Ô'], ddKyHieu_CN: ['CN'],
+  ddKyHieu_X: ['X'], ddKyHieu_M: ['M'], ddKyHieu_VS: ['VS'], ddKyHieu_P: ['P'], ddKyHieu_KP: ['KP'], ddKyHieu_O: ['Ô'], ddKyHieu_CN: ['CN'],
   srvMissLe: ['Máy chủ chưa lưu được Nghỉ lễ trong điểm danh. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不能保存考勤中的节假日。请更新 Code.gs 并重新部署。'],
-  ddHomNay: ['Hôm nay', '今天'], ddTomTat: ['Đi làm {a} · Đi muộn {b} · Nghỉ {c}', '出勤 {a} · 迟到 {b} · 请假 {c}'],
-  ddHelp: ['Mặc định ngày thường mọi người đi làm, Chủ nhật nghỉ. Bấm vào người nghỉ để chọn Nghỉ phép / Không phép / Ốm / Nghỉ lễ, hoặc Đi muộn. Người nghỉ tự ra khỏi lịch trực ngày đó.',
-    '默认工作日全员出勤，周日休息。点击请假人员选择事假/旷工/病假/节假日，或迟到。请假人员自动移出当天值班表。'],
+  ddHomNay: ['Hôm nay', '今天'], ddTomTat: ['Đi làm {a} · Đi muộn {b} · Về sớm {d} · Nghỉ {c}', '出勤 {a} · 迟到 {b} · 早退 {d} · 请假 {c}'],
+  ddHelp: ['Mặc định ngày thường mọi người đi làm, Chủ nhật nghỉ. Bấm vào người nghỉ để chọn Nghỉ phép / Không phép / Ốm / Nghỉ lễ, hoặc Đi muộn / Về sớm. Người nghỉ tự ra khỏi lịch trực ngày đó.',
+    '默认工作日全员出勤，周日休息。点击请假人员选择事假/旷工/病假/节假日，或迟到/早退。请假人员自动移出当天值班表。'],
   ddCnHelp: ['Chủ nhật: mặc định nghỉ. Ai có ghi tăng ca Chủ nhật ở phần Tăng ca thì tự hiện TC; người không có tài khoản thì bấm Tăng ca CN (TC).',
     '周日：默认休息。在加班登记中有周日加班的人自动显示TC；无账号人员请点击“周日加班（TC）”。'],
   ddChiXem: ['Bảng điểm danh do Quản lý ghi; bạn chỉ xem.', '考勤由主管录入；您只能查看。'],
@@ -19471,10 +19471,14 @@ Object.assign(TX, {
   ddThang: ['Tổng hợp tháng {m}/{y}', '{y}年{m}月汇总'], ddXuat: ['Xuất Excel chấm công tháng', '导出月度考勤Excel'],
   ddCong: ['Công', '出勤天数'], ddMuon: ['Muộn', '迟到'], ddCnLam: ['TC Chủ nhật', '周日加班'],
   ddLuu: ['Đã ghi: {t} — {m}', '已记录：{t} — {m}'], ddTuongLai: ['Chưa tới ngày này', '尚未到这一天'],
-  srvMissDD: ['Máy chủ chưa có điểm danh. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚无考勤功能。请更新 Code.gs 并重新部署。']
+  srvMissDD: ['Máy chủ chưa có điểm danh. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚无考勤功能。请更新 Code.gs 并重新部署。'],
+  srvMissVeSom: ['Máy chủ chưa lưu được Về sớm trong điểm danh. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不能保存考勤中的早退。请更新 Code.gs 并重新部署。']
 });
 const DD_NGHI = ['P', 'KP', 'O', 'L'];
 SRV_PHAN.push(['nghile', '2.77.0', 'srvMissLe']);
+// Về sớm (v2.112): như Đi muộn — vẫn tính một công, đếm riêng; máy chủ cũ chưa nhận mã VS nên ẩn nút
+SRV_PHAN.push(['vesom', '2.112.0', 'srvMissVeSom']);
+const DD_LAM = ['X', 'M', 'VS', 'TC']; // các mã tính là có đi làm
 // Tăng ca của một tài khoản trong một ngày (gom sẵn theo uid|ngày, làm lại khi dữ liệu tăng ca đổi)
 const TC_NGAY = new WeakMap();
 function tcCuaNgay(uid, ngay) {
@@ -19496,7 +19500,7 @@ function ddLech(ngay, n) {
   if (!n || !n.uid || ngay > TODAY()) return null;
   const tc = tcCuaNgay(n.uid, ngay), m = ddMa(ngay, n.id);
   if (tc.length && (DD_NGHI.indexOf(m) >= 0 || m === 'CN')) return { k: 'nghi', m, tc };
-  if (!tc.length && wday(ngay) === 0 && ['TC', 'X', 'M'].indexOf(m) >= 0) return { k: 'lam', m, tc };
+  if (!tc.length && wday(ngay) === 0 && DD_LAM.indexOf(m) >= 0) return { k: 'lam', m, tc };
   return null;
 }
 function ddLechTxt(l, zh) {
@@ -19532,11 +19536,11 @@ function ddTT(n) {
 }
 const ddSua = () => trucSua() && !srvOld('diemdanh');
 const ddNgayHT = () => S.f.ddNgay || TODAY();
-const DD_PILL = { X: 'p-ok', M: 'p-nay', P: 'p-sap', KP: 'p-qua', O: 'p-sap', CN: 'p-off', TC: 'p-ok', L: 'p-off' };
+const DD_PILL = { X: 'p-ok', M: 'p-nay', VS: 'p-nay', P: 'p-sap', KP: 'p-qua', O: 'p-sap', CN: 'p-off', TC: 'p-ok', L: 'p-off' };
 function ddHtml() {
   const ngay = ddNgayHT(), cn = wday(ngay) === 0, sua = ddSua(), ds = ddNguoiNgay(ngay), today = TODAY();
   const tl = ngay > today, ma = (n) => ddMa(ngay, n.id);
-  const nLam = ds.filter((n) => ['X', 'M', 'TC'].indexOf(ma(n)) >= 0).length, nMuon = ds.filter((n) => ma(n) === 'M').length;
+  const nLam = ds.filter((n) => DD_LAM.indexOf(ma(n)) >= 0).length, nMuon = ds.filter((n) => ma(n) === 'M').length, nSom = ds.filter((n) => ma(n) === 'VS').length;
   const nNghi = ds.filter((n) => DD_NGHI.indexOf(ma(n)) >= 0).length;
   const truc = trucNgayGoc(ngay).filter((x) => x.uid), mat = truc.filter((x) => ddNghi(ngay, x.uid));
   let o = `<div class="caltools"><div class="stepper">
@@ -19547,8 +19551,8 @@ function ddHtml() {
     ${trucSua() ? `<button class="btn ghost sm" data-act="go" data-v="ddDS">${IC.users} ${esc(tv('ddDSBtn', { n: ds.length }))}</button>` : ''}</div>`;
   if (!ds.length) return o + `<div class="card empty" style="margin-top:12px">${t(trucSua() ? 'ddDSTrong' : 'ddDSTrongNV')}
     ${trucSua() ? `<div class="btns" style="margin-top:10px;justify-content:center"><button class="btn" data-act="go" data-v="ddDS">${IC.plus} ${t('ddDSLap')}</button></div>` : ''}</div>`;
-  o += `<div class="card pad" style="margin-top:10px"><b>${esc(tv('ddTomTat', { a: nLam, b: nMuon, c: nNghi }))}</b>
-    <span class="zi">${esc(tz('ddTomTat', { a: nLam, b: nMuon, c: nNghi }))}</span>
+  o += `<div class="card pad" style="margin-top:10px"><b>${esc(tv('ddTomTat', { a: nLam, b: nMuon, c: nNghi, d: nSom }))}</b>
+    <span class="zi">${esc(tz('ddTomTat', { a: nLam, b: nMuon, c: nNghi, d: nSom }))}</span>
     ${sua ? hoiDong(cn ? 'ddCnHelp' : 'ddHelp', null, 'margin-top:6px') : `<div class="help" style="margin-top:6px">${t('ddChiXem')}</div>`}
     ${tl ? `<div class="note" style="margin-top:8px">${t('ddTuongLai')}</div>` : ''}</div>`;
   const lech = sua ? ds.map((n) => ddLech(ngay, n)) : [];
@@ -19562,7 +19566,7 @@ function ddHtml() {
   if (mat.length) o += `<div class="note warn" style="margin-top:10px"><b>${esc(tv('ddMatTruc', { n: mat.length }))}</b> <span class="zi">${esc(tz('ddMatTruc', { n: mat.length }))}</span>
     <div class="sub">${esc(mat.map((x) => ((ddCuaTK(x.uid) || {}).ten || x.ten) + ' · ' + tv('dd_' + ddMaUid(ngay, x.uid))).join(', '))}</div>
     ${trucSua() ? `<div class="btns" style="margin-top:8px"><button class="btn sm" data-act="trucXep" data-d="${esc(ngay)}">${IC.users} ${t('ddXepLai')}</button></div>` : ''}</div>`;
-  const chon = cn ? ['CN', 'TC'] : ['X', 'M', 'P', 'KP', 'O'].concat(srvOld('nghile') ? [] : ['L']);
+  const chon = cn ? ['CN', 'TC'] : ['X', 'M'].concat(srvOld('vesom') ? [] : ['VS'], ['P', 'KP', 'O'], srvOld('nghile') ? [] : ['L']);
   const tuTC = (n) => cn && !((S.V.dd || {})[ngay] || {})[n.id] && ddTcCN(ngay, n.id).length > 0;
   o += `<div class="list ddlist" style="margin-top:10px">${ds.map((n, i) => {
     const m = ma(n), coTruc = !!n.uid && truc.some((x) => x.uid === n.uid), tt = ddTT(n), l = lech[i];
@@ -19577,8 +19581,8 @@ function ddHtml() {
   // Tổng hợp tháng của ngày đang xem
   const ym = ngay.slice(0, 7), [y, mo] = ym.split('-').map(Number), th = ddThangDS(ym);
   o += sec('ddThang', '', { m: mo, y }) + `<div class="dtwrap ddthang"><table class="dt"><thead><tr><th>${esc(tv('tcHoTen'))}<small>${esc(tz('tcHoTen'))}</small></th>
-    ${['ddCong', 'ddMuon', 'dd_P', 'dd_KP', 'dd_O', 'dd_L', 'ddCnLam'].map((k) => `<th class="num">${esc(tv(k))}<small>${esc(tz(k))}</small></th>`).join('')}</tr></thead>
-    <tbody>${th.map((r) => `<tr><td><b>${esc(r.n.ten)}</b></td>${['cong', 'M', 'P', 'KP', 'O', 'L', 'TC'].map((k) => `<td class="num mono">${r[k] || (k === 'cong' ? 0 : '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${['ddCong', 'ddMuon', 'dd_VS', 'dd_P', 'dd_KP', 'dd_O', 'dd_L', 'ddCnLam'].map((k) => `<th class="num">${esc(tv(k))}<small>${esc(tz(k))}</small></th>`).join('')}</tr></thead>
+    <tbody>${th.map((r) => `<tr><td><b>${esc(r.n.ten)}</b></td>${['cong', 'M', 'VS', 'P', 'KP', 'O', 'L', 'TC'].map((k) => `<td class="num mono">${r[k] || (k === 'cong' ? 0 : '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="ddXuat" data-m="${ym}">${IC.dl} ${t('ddXuat')}</button></div>`;
   const lt = sua ? ddLechThangDS(ym) : [];
   if (lt.length) o += sec('ddLechThang', lt.length) + `<div class="list ddlechthang">${lt.map((x) => `<button class="row" data-act="ddDenNgay" data-d="${esc(x.d)}">
@@ -19586,36 +19590,36 @@ function ddHtml() {
       <div class="sub ddlech">⚠ ${esc(ddLechTxt(x))}<span class="zi" lang="zh-CN">${esc(ddLechTxt(x, 1))}</span></div></div>${IC.chev}</button>`).join('')}</div>`;
   return o;
 }
-// Tổng hợp tháng mỗi người: số công (đi làm + đi muộn, kể cả Chủ nhật đi làm), đi muộn, phép, không phép, ốm. Ngày chưa tới không tính.
+// Tổng hợp tháng mỗi người: số công (đi làm + đi muộn + về sớm, Chủ nhật đi làm tính riêng TC), đi muộn, về sớm, phép, không phép, ốm. Ngày chưa tới không tính.
 function ddThangDS(ym) {
   const [y, mo] = ym.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), today = TODAY();
   return ddNguoi().map((n) => {
-    const r = { n, cong: 0, M: 0, P: 0, KP: 0, O: 0, L: 0, TC: 0, ngay: [], co: 0 };
+    const r = { n, cong: 0, M: 0, VS: 0, P: 0, KP: 0, O: 0, L: 0, TC: 0, ngay: [], co: 0 };
     for (let i = 1; i <= nd; i++) {
       const d = ym + '-' + pad2(i);
       if (!ddCoNgay(n, d)) { r.ngay.push(''); continue; }
       r.co = 1;
       if (d > today) { r.ngay.push(''); continue; }
       const m = ddMa(d, n.id); r.ngay.push(m);
-      if (wday(d) === 0) { if (m === 'TC' || m === 'X' || m === 'M') r.TC++; continue; }
-      if (m === 'X' || m === 'M') r.cong++;
+      if (wday(d) === 0) { if (DD_LAM.indexOf(m) >= 0) r.TC++; continue; }
+      if (m === 'X' || m === 'M' || m === 'VS') r.cong++;
       if (r[m] !== undefined && m !== 'X' && m !== 'TC') r[m]++;
     }
     return r;
   }).filter((r) => r.co); // người nghỉ từ trước tháng này thì không còn dòng
 }
-// Excel chấm công tháng của bộ phận: mỗi người một dòng, mỗi ngày một cột (X, M, P, KP, Ô, CN), cột tổng cuối
+// Excel chấm công tháng của bộ phận: mỗi người một dòng, mỗi ngày một cột (X, M, VS, P, KP, Ô, CN), cột tổng cuối
 function ddXlsx(ym) {
   const [y, mo] = ym.split('-').map(Number), nd = new Date(y, mo, 0).getDate(), ds = ddThangDS(ym);
   const H = { b: 1, fill: '#1E3A6E', color: '#FFFFFF', align: 'center', valign: 'center', wrap: 1, border: '#5B6B8A' };
-  const CNF = { fill: '#FDECEA' }, MAU = { M: { color: '#B45309', b: 1 }, P: { color: '#1D4ED8', b: 1 }, KP: { color: '#B42318', b: 1 }, O: { color: '#7C3AED', b: 1 }, TC: { color: '#15803D', b: 1 }, L: { color: '#0F766E', b: 1, fill: '#E6F4F1' } };
+  const CNF = { fill: '#FDECEA' }, MAU = { M: { color: '#B45309', b: 1 }, VS: { color: '#C2410C', b: 1 }, P: { color: '#1D4ED8', b: 1 }, KP: { color: '#B42318', b: 1 }, O: { color: '#7C3AED', b: 1 }, TC: { color: '#15803D', b: 1 }, L: { color: '#0F766E', b: 1, fill: '#E6F4F1' } };
   const c = (v, x) => ({ v: v === undefined || v === null ? '' : v, s: Object.assign({ valign: 'center', align: 'center', border: true }, x || {}) });
   const cd = (S.base && S.base.caiDat) || {}, dem = {};
   ds.forEach((r) => { const b0 = ddTT(r.n).boPhan; if (b0) dem[b0] = (dem[b0] || 0) + 1; });
   const bp0 = Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0] || '';
   const bp = cd.ddBoPhan || bp0, bpZh = cd.ddBoPhan ? cd.ddBoPhanZh || '' : ((ds.find((r) => ddTT(r.n).boPhan === bp0) || {}).n ? ddTT(ds.find((r) => ddTT(r.n).boPhan === bp0).n).boPhanZh : '');
   const ngay = []; for (let i = 1; i <= nd; i++) ngay.push(ym + '-' + pad2(i));
-  const TONG = [['ddCong', 'cong'], ['ddMuon', 'M'], ['dd_P', 'P'], ['dd_KP', 'KP'], ['dd_O', 'O'], ['dd_L', 'L'], ['ddCnLam', 'TC']];
+  const TONG = [['ddCong', 'cong'], ['ddMuon', 'M'], ['dd_VS', 'VS'], ['dd_P', 'P'], ['dd_KP', 'KP'], ['dd_O', 'O'], ['dd_L', 'L'], ['ddCnLam', 'TC']];
   const rows = [[{ v: 'BẢNG CHẤM CÔNG THÁNG ' + mo + '/' + y + ' · ' + y + '年' + mo + '月考勤表', s: { b: 1, sz: 14 } }],
     [{ v: 'Bộ phận · 部门: ' + (bp || '—') + (bpZh ? ' · ' + bpZh : ''), s: { b: 1 } }], [],
     [c('STT\n序号', H), c('Mã thẻ\n工号', H), c('Họ và tên\n姓名', H), c('Chức vụ\n职位', H)].concat(ngay.map((d) => c(+d.slice(8), H)), TONG.map(([k]) => c(tv(k) + '\n' + tz(k), H))),
@@ -19626,7 +19630,7 @@ function ddXlsx(ym) {
       .concat(r.ngay.map((m, j) => c(m ? tv('ddKyHieu_' + m) : '', Object.assign({}, wday(ngay[j]) === 0 ? CNF : {}, MAU[m] || {}))), TONG.map(([, k]) => c(r[k] || 0, { b: 1 }))));
   });
   rows.push([]);
-  rows.push([{ v: 'Ký hiệu · 符号:  X = đi làm 出勤 · M = đi muộn 迟到 · P = nghỉ phép 事假/年假 · KP = nghỉ không phép 旷工 · Ô = nghỉ ốm 病假 · CN = nghỉ Chủ nhật 周日休息 · TC = tăng ca Chủ nhật 周日加班 · L = nghỉ lễ 节假日休息', s: { i: 1 } }]);
+  rows.push([{ v: 'Ký hiệu · 符号:  X = đi làm 出勤 · M = đi muộn 迟到 · VS = về sớm 早退 · P = nghỉ phép 事假/年假 · KP = nghỉ không phép 旷工 · Ô = nghỉ ốm 病假 · CN = nghỉ Chủ nhật 周日休息 · TC = tăng ca Chủ nhật 周日加班 · L = nghỉ lễ 节假日休息', s: { i: 1 } }]);
   rows.push([]);
   rows.push([{ v: 'Người lập · 制表', s: { b: 1 } }, '', '', { v: 'Trưởng bộ phận · 部门经理', s: { b: 1 } }]);
   const nCot = 4 + nd + TONG.length, L = (i) => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + (i % 26)));

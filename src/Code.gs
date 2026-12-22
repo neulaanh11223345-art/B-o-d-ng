@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.111.0';
+var PHIEN_BAN = '2.112.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -1498,7 +1498,7 @@ function gioHM(v) {
 }
 function docLichTruc() { return docTho('LichTruc').map(ltTuDong).filter(function (x) { return x.ngay; }); }
 // ----- Điểm danh (v2.75) -----
-var DD_MA = ['X', 'M', 'P', 'KP', 'O', 'TC', 'L'];   // TC: tăng ca Chủ nhật (chỉ ghi ngày Chủ nhật, v2.75.2); L: nghỉ lễ (ngày thường, v2.77)
+var DD_MA = ['X', 'M', 'VS', 'P', 'KP', 'O', 'TC', 'L'];   // TC: tăng ca Chủ nhật (chỉ ghi ngày Chủ nhật, v2.75.2); L: nghỉ lễ (ngày thường, v2.77); VS: về sớm (v2.112)
 function docDiemDanh() {
   return docTho('DiemDanh').map(function (r, i) {
     return { _r: i + 2, ngay: ngayStr(r[0]), tt: docJson(r[1], {}), ghiChu: s(r[2]), nguoi: s(r[3]), capNhat: tgStr(r[4]) };
