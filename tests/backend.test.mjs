@@ -853,7 +853,7 @@ test('điểm danh: Quản lý ghi nghỉ phép / không phép / ốm / đi mu�
   // Ngày thường: X là mặc định nên không lưu; mã lạ / người lạ bị bỏ
   let r = ok(b.call('attendanceSet', { ngay: '2026-11-25', tt: { [uid]: 'p', [uid2]: 'M', U999: 'P', [ql.id || 'x']: 'ZZ', NV003: 'X' } }, ql)).diemDanh;
   assert.deepEqual(r.tt, { [uid]: 'P', [uid2]: 'M' });
-  // Về sớm (VS, v2.111): ngày thường nhận như Đi muộn, chữ thường cũng nhận
+  // Về sớm (VS, v2.112): ngày thường nhận như Đi muộn, chữ thường cũng nhận
   assert.deepEqual(ok(b.call('attendanceSet', { ngay: '2026-11-23', tt: { [uid]: 'vs', [uid2]: 'VS' } }, ql)).diemDanh.tt, { [uid]: 'VS', [uid2]: 'VS' }, 'ngày thường nhận về sớm');
   assert.equal(r.ngay, '2026-11-25');
   // Chủ nhật: mặc định nghỉ tuần, đi làm thì ghi X; TC (tăng ca Chủ nhật) chỉ nhận ngày Chủ nhật

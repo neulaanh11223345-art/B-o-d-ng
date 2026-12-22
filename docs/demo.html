@@ -2139,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.111.0";
+const APP_VER = "2.112.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2543,7 +2543,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.111.0';
+var PHIEN_BAN = '2.112.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -4024,7 +4024,7 @@ function gioHM(v) {
 }
 function docLichTruc() { return docTho('LichTruc').map(ltTuDong).filter(function (x) { return x.ngay; }); }
 // ----- Điểm danh (v2.75) -----
-var DD_MA = ['X', 'M', 'VS', 'P', 'KP', 'O', 'TC', 'L'];   // TC: tăng ca Chủ nhật (chỉ ghi ngày Chủ nhật, v2.75.2); L: nghỉ lễ (ngày thường, v2.77); VS: về sớm (v2.111)
+var DD_MA = ['X', 'M', 'VS', 'P', 'KP', 'O', 'TC', 'L'];   // TC: tăng ca Chủ nhật (chỉ ghi ngày Chủ nhật, v2.75.2); L: nghỉ lễ (ngày thường, v2.77); VS: về sớm (v2.112)
 function docDiemDanh() {
   return docTho('DiemDanh').map(function (r, i) {
     return { _r: i + 2, ngay: ngayStr(r[0]), tt: docJson(r[1], {}), ghiChu: s(r[2]), nguoi: s(r[3]), capNhat: tgStr(r[4]) };
@@ -11428,6 +11428,15 @@ Object.assign(TX, {
   chuongNutKhop: ['Khớp', '匹配'], chuongNutXem: ['Xem', '查看'], chuongNutNhap: ['Nhập', '导入'],
   aSxChuaKHNgay: ['Ca ngày {d} chưa có kế hoạch', '{d} 白班暂无计划'], aSxChuaKHDem: ['Ca đêm {d} chưa có kế hoạch', '{d} 夜班暂无计划'],
   aMnkQua: ['Máy nén khí quá giờ bảo dưỡng', '空压机保养超时'], aMnkSap: ['Máy nén khí sắp đến giờ bảo dưỡng', '空压机即将到保养时间'],
+  // Nhắc lịch trực (v2.111): tuần này / tuần sau chưa xếp người trực hoặc chưa phân công ca trực
+  aTrucNayChua: ['Tuần này chưa có lịch trực', '本周尚未安排值班表'],
+  aTrucNayThieu: ['Lịch trực tuần này: {n} ngày chưa xếp', '本周值班表：{n}天未安排'],
+  aTrucSauChua: ['Tuần sau chưa có lịch trực', '下周尚未安排值班表'],
+  aTrucSauThieu: ['Lịch trực tuần sau: {n} ngày chưa xếp', '下周值班表：{n}天未安排'],
+  aPcNayChua: ['Tuần này chưa có phân công ca trực', '本周尚未安排值班排班表'],
+  aPcNayThieu: ['Phân công ca trực tuần này: {n} ô chưa xếp', '本周值班排班表：{n}格未安排'],
+  aPcSauChua: ['Tuần sau chưa có phân công ca trực', '下周尚未安排值班排班表'],
+  aPcSauThieu: ['Phân công ca trực tuần sau: {n} ô chưa xếp', '下周值班排班表：{n}格未安排'],
   doneSX: ['Tin nhắc hằng ngày có phần Sản xuất: số chuyền chạy, đổi mã, máy nén khí cần mở (không có tên sản phẩm)', '每日提醒包含生产：开线数、换料、需开空压机（不含产品名称）'],
   mnkKhiTheoKH: ['Theo kế hoạch ca', '按班次计划'], mnkKhiTheoKHv: ['{n} ca có kế hoạch · ca cần nhiều khí nhất:', '{n}个班有计划 · 用气最多：'],
   mnkKhiChay: ['Chuyền chạy ca đó', '该班运行产线'],
@@ -11509,6 +11518,9 @@ function homeAlerts(g) {
     add(0, 'drop', 'aMnkQua', null, mnkHD().filter((m) => mnkSt(m).k === 'qua').length, 'data-act="tab" data-v="mnk"');
     add(2, 'drop', 'aMnkSap', null, mnkHD().filter((m) => mnkSt(m).k === 'nay').length, 'data-act="tab" data-v="mnk"');
   }
+  // Lịch trực (v2.111): đến tuần mà chưa xếp người trực / chưa phân công ca trực thì nhắc người xếp lịch.
+  // Tuần sau nhắc sớm từ thứ Sáu để kịp xếp trước.
+  if (trucSua() && xemDuoc('truc') && !srvOld('truc')) trucNhacDS().forEach((x) => add(x.sev, 'users', x.k, x.v, x.v.n, x.act, ' '));
   if (st.k !== 'loi') add(1, 'cloud', 'aCho', null, st.cho, 'data-act="go" data-v="sync"');
   add(2, 'cal', 'aSap', { n: nhacTruoc() }, g.sap.length, 'data-act="listSt" data-st="sap"');
   if (can('may') && !srvOld('kd')) {
@@ -27471,6 +27483,37 @@ function trucDoiChieu(ym) {
   return Object.values(by).sort((a, b) => b.lech - a.lech || b.truc - a.truc || a.ten.localeCompare(b.ten));
 }
 
+// Nhắc lịch trực (v2.111) cho trang chủ: tuần này (từ hôm nay đến Chủ nhật) và tuần sau (từ thứ Sáu)
+// còn ngày chưa có người trực, hoặc phân công ca trực còn ô trống. Nhóm chưa có ai trong danh sách trực ca thì không tính.
+const TRUC_NHAC_SAU_TU = [5, 6, 0];   // thứ Sáu, thứ Bảy, Chủ nhật thì nhắc cả tuần sau
+function trucNhacDS(homNay) {
+  const today = homNay || TODAY(), nay = tcThuHai(today), sau = addD(nay, 7), out = [];
+  const tuans = [{ tu: nay, tuNgay: today, sau: false }];
+  if (TRUC_NHAC_SAU_TU.indexOf(wday(today)) >= 0) tuans.push({ tu: sau, tuNgay: sau, sau: true });
+  const nhoms = TR_NHOM.map(([nhom]) => nhom).filter((nhom) => ntDS(nhom).length);
+  tuans.forEach((w) => {
+    // Lịch trực tuần: ngày chưa có người (người nghỉ đã tự ra khỏi lịch nên ngày đó cũng tính là trống)
+    const ca7 = trucTuanDS(w.tu), trong = ca7.filter((o) => o.ngay >= w.tuNgay && !trucCoNguoi(o)).length;
+    if (trong) {
+      // "chưa có lịch trực" chỉ khi cả tuần không có ai; còn lại là "còn n ngày chưa xếp" (tính từ hôm nay)
+      const chua = !ca7.some(trucCoNguoi);
+      out.push({ sev: w.sau ? 2 : chua ? 0 : 1, v: { n: trong },
+        k: (w.sau ? 'aTrucSau' : 'aTrucNay') + (chua ? 'Chua' : 'Thieu'),
+        act: `data-act="trucNhac" data-tu="${w.tu}"` });
+    }
+    // Phân công ca trực: ô (nhóm × ca) chưa có người
+    let o = 0, tong = 0;
+    nhoms.forEach((nhom) => TR_CA.forEach(([ca]) => { tong++; const x = pcO(w.tu, nhom, ca); if (!x || !x.nguoiId) o++; }));
+    if (o) {
+      const chua = o === tong;
+      out.push({ sev: w.sau ? 2 : chua ? 0 : 1, v: { n: o },
+        k: (w.sau ? 'aPcSau' : 'aPcNay') + (chua ? 'Chua' : 'Thieu'),
+        act: `data-act="pcNhac" data-tu="${w.tu}"` });
+    }
+  });
+  return out;
+}
+
 // Dữ liệu hiển thị = máy chủ + việc đang chờ gửi
 function rebuildTruc() {
   const b = S.base;
@@ -27699,8 +27742,8 @@ Object.assign(TX, {
 });
 const DD_NGHI = ['P', 'KP', 'O', 'L'];
 SRV_PHAN.push(['nghile', '2.77.0', 'srvMissLe']);
-// Về sớm (v2.111): như Đi muộn — vẫn tính một công, đếm riêng; máy chủ cũ chưa nhận mã VS nên ẩn nút
-SRV_PHAN.push(['vesom', '2.111.0', 'srvMissVeSom']);
+// Về sớm (v2.112): như Đi muộn — vẫn tính một công, đếm riêng; máy chủ cũ chưa nhận mã VS nên ẩn nút
+SRV_PHAN.push(['vesom', '2.112.0', 'srvMissVeSom']);
 const DD_LAM = ['X', 'M', 'VS', 'TC']; // các mã tính là có đi làm
 // Tăng ca của một tài khoản trong một ngày (gom sẵn theo uid|ngày, làm lại khi dữ liệu tăng ca đổi)
 const TC_NGAY = new WeakMap();
@@ -28619,6 +28662,9 @@ Object.assign(ACT, {
     if (topV().v === 'trucGhi') back(); else render();
   },
   pcMoTuan: (el) => { S.f.trucTuan = el.dataset.tu; go('phanCaTuan'); },
+  // Bấm nhắc lịch trực ở trang chủ: mở đúng tuần còn trống
+  trucNhac: (el) => { S.f.trucChe = 'tuan'; S.f.trucTuan = el.dataset.tu; tab('truc'); },
+  pcNhac: (el) => { S.f.trucTuan = el.dataset.tu; tab('truc'); go('phanCaTuan'); },
   pcChon: (el) => {
     const { nhom, ca } = el.dataset;
     if (el.dataset.tu) S.f.trucTuan = el.dataset.tu;
