@@ -18193,19 +18193,19 @@ function ttSutAp(p) {
 Object.assign(TX, {
   tt_loi: ['Tra lỗi', '故障查询'],
   ttLoiTim: ['Nhập mã lỗi hoặc từ khoá', '输入故障代码或关键词'],
-  ttLoiPh: ['Vd: E.OC1, AL.32, quá dòng, quá nhiệt', '如：E.OC1、AL.32、过流、过热'],
+  ttLoiPh: ['Vd: E.OC1, AL.32, 4101, quá dòng, quá nhiệt', '如：E.OC1、AL.32、4101、过流、过热'],
   ttLoiHang: ['Thiết bị', '设备'],
   ttLoi_all: ['Tất cả', '全部'], ttLoi_mit: ['Mitsubishi', '三菱'], ttLoi_inv: ['Inovance', '汇川'],
   ttLoi_del: ['Delta', '台达'], ttLoi_pan: ['Panasonic', '松下'], ttLoi_yas: ['Yaskawa', '安川'], ttLoi_loaiAll: ['Mọi loại', '全部类型'],
   ttLoiDem: ['{n} mã lỗi', '{n}个故障代码'], ttLoiChonHang: ['Gõ mã lỗi hiện trên màn hình (vd OC1, AL32, Err2, ov) hoặc chọn hãng ở trên để xem cả bảng.', '输入设备显示的故障代码（如 OC1、AL32、Err2、ov），或在上方选择品牌查看全表。'],
-  ttLoi_bt: ['Biến tần', '变频器'], ttLoi_sv: ['Servo', '伺服'], ttLoi_nm: ['Nhà máy ghi', '工厂补充'],
+  ttLoi_bt: ['Biến tần', '变频器'], ttLoi_sv: ['Servo', '伺服'], ttLoi_plc: ['PLC', 'PLC'], ttLoi_nm: ['Nhà máy ghi', '工厂补充'],
   ttLoiNguyenNhan: ['Nguyên nhân thường gặp', '常见原因'], ttLoiXuLy: ['Cách xử lý', '处理方法'],
   ttLoiNhaMay: ['Ghi chú của nhà máy', '工厂备注'], ttLoiThem: ['Thêm ghi chú', '添加备注'],
   ttLoiDaGap: ['Đã gặp ở nhà máy', '本厂已遇到'], ttLoiDaGapN: ['{n} lần trong sổ sửa chữa', '维修记录中{n}次'],
   ttLoiKhong: ['Không tìm thấy mã lỗi nào. Thử gõ ngắn hơn, hoặc thêm ghi chú cho mã này.', '未找到故障代码。请尝试更短的关键词，或为该代码添加备注。'],
   ttLoiGoiY: ['Gõ mã lỗi hiện trên màn hình thiết bị, hoặc từ khoá tiếng Việt.', '输入设备显示的故障代码，或越南语关键词。'],
-  ttLoiNguon: ['Bảng tra soạn theo tài liệu của hãng: Mitsubishi FR-E700/D700/A700/F700 và MR-J4/MR-JE; Inovance MD200/MD380/MD500 và SV660/IS620; Delta VFD (M/E/EL/C2000/MS300) và ASDA-A2/B2/B3; Panasonic MINAS A5/A6; Yaskawa Σ-V/Σ-7 và V1000/A1000. Mỗi đời máy có thể khác tên hoặc số thông số — đối chiếu manual đúng đời trước khi thao tác. Mã nào nhà máy gặp mà bảng chưa có thì bấm Thêm ghi chú.',
-    '参考表依据厂家资料编写：三菱 FR-E700/D700/A700/F700 与 MR-J4/MR-JE；汇川 MD200/MD380/MD500 与 SV660/IS620；台达 VFD（M/E/EL/C2000/MS300）与 ASDA-A2/B2/B3；松下 MINAS A5/A6；安川 Σ-V/Σ-7 与 V1000/A1000。不同型号的名称或参数号可能不同 — 操作前请核对对应型号手册。表中没有的代码请点“添加备注”。'],
+  ttLoiNguon: ['Bảng tra soạn theo tài liệu của hãng: Mitsubishi FR-E700/D700/A700/F700, MR-J4/MR-JE và PLC MELSEC-Q QnU (Q06UDV, Q06UDEH; manual Hardware Design, Maintenance and Inspection, Appendix 1); Inovance MD200/MD380/MD500 và SV660/IS620; Delta VFD (M/E/EL/C2000/MS300) và ASDA-A2/B2/B3; Panasonic MINAS A5/A6; Yaskawa Σ-V/Σ-7 và V1000/A1000. Mỗi đời máy có thể khác tên hoặc số thông số — đối chiếu manual đúng đời trước khi thao tác. Mã nào nhà máy gặp mà bảng chưa có thì bấm Thêm ghi chú.',
+    '参考表依据厂家资料编写：三菱 FR-E700/D700/A700/F700、MR-J4/MR-JE 与 MELSEC-Q QnU PLC（Q06UDV、Q06UDEH；硬件设计·维护点检手册附录1）；汇川 MD200/MD380/MD500 与 SV660/IS620；台达 VFD（M/E/EL/C2000/MS300）与 ASDA-A2/B2/B3；松下 MINAS A5/A6；安川 Σ-V/Σ-7 与 V1000/A1000。不同型号的名称或参数号可能不同 — 操作前请核对对应型号手册。表中没有的代码请点“添加备注”。'],
   ttLoiCanh: ['Cắt nguồn và chờ đèn CHARGE tắt hẳn mới được mở tủ hay chạm vào đầu cốt.', '必须断电并等 CHARGE 指示灯完全熄灭后才能开柜或触碰端子。'],
   // Màn thêm / sửa ghi chú
   t_ttLoiEdit: ['Ghi chú mã lỗi', '故障代码备注'],
@@ -18219,11 +18219,104 @@ Object.assign(TX, {
 });
 Object.assign(ERR, { ML_THIEU_MA: ['Chưa nhập mã lỗi.', '未填写故障代码。'] });
 // Hãng sản xuất suy ra từ dòng máy
-const TT_HSX = { FR: 'MIT', 'MR-J4': 'MIT', MD: 'INV', SV660: 'INV', VFD: 'DEL', ASDA: 'DEL', MINAS: 'PAN', SGD7: 'YAS', V1000: 'YAS' };
+const TT_HSX = { FR: 'MIT', 'MR-J4': 'MIT', Q: 'MIT', MD: 'INV', SV660: 'INV', VFD: 'DEL', ASDA: 'DEL', MINAS: 'PAN', SGD7: 'YAS', V1000: 'YAS' };
 const TT_HANG_TEN = { MIT: 'Mitsubishi', INV: 'Inovance', DEL: 'Delta', PAN: 'Panasonic', YAS: 'Yaskawa' };
 // Tên đầy đủ của dòng máy hiện trên thẻ lỗi
-const TT_DONG_TEN = { FR: 'FR', 'MR-J4': 'MR-J4 · MR-JE', MD: 'MD', SV660: 'SV660 · IS620', VFD: 'VFD', ASDA: 'ASDA', MINAS: 'MINAS A5 · A6', SGD7: 'Σ-V · Σ-7', V1000: 'V1000 · A1000' };
-// [loại thiết bị, dòng, mã, tên VI, tên ZH, nguyên nhân, cách xử lý]
+const TT_DONG_TEN = { FR: 'FR', 'MR-J4': 'MR-J4 · MR-JE', Q: 'PLC MELSEC-Q', MD: 'MD', SV660: 'SV660 · IS620', VFD: 'VFD', ASDA: 'ASDA', MINAS: 'MINAS A5 · A6', SGD7: 'Σ-V · Σ-7', V1000: 'V1000 · A1000' };
+// Nguyên nhân và cách xử lý tiếng Trung cho các mã Mitsubishi (biến tần FR, servo MR-J4 · MR-JE)
+const TT_LOI_ZH = {
+  'FR|E.OC1': ['加速时间过短；负载卡死或突然加重；输出短路；启动转矩设定过高。', '延长加速时间（Pr.7）。手动盘车检查是否卡死。测量输出三相绝缘和通断，检查电机电缆。'],
+  'FR|E.OC2': ['负载突然增大、机械卡死；输出缺相；输出电缆短路。', '检查机械负载和轴承。测量三相电流是否不平衡。检查电机电缆和端子。'],
+  'FR|E.OC3': ['减速时间过短；机械抱闸未松开；惯量负载大。', '延长减速时间（Pr.8）。检查机械抱闸是否完全松开。考虑加装制动电阻。'],
+  'FR|E.OV1': ['电网电压高；加速过程中负载反拖。', '测量电网电压。启用防过压功能（Pr.882–885）或延长加速时间。'],
+  'FR|E.OV2': ['负载反拖（下放、输送带下坡）；电网电压波动偏高。', '加装制动电阻或再生制动单元。检查电网电压和变压器。'],
+  'FR|E.OV3': ['大惯量负载减速过快，回馈能量使直流母线电压升高。', '延长减速时间（Pr.8）。安装功率合适的制动电阻；检查制动电阻是否断路。'],
+  'FR|E.THT': ['长时间超过变频器额定电流运行；变频器选型小于负载。', '减轻负载或更换更大功率的变频器。检查Pr.9是否按电机电流设定。'],
+  'FR|E.THM': ['电机长时间过载；Pr.9设定错误；电机冷却风扇损坏；长时间低频运行。', '测量电机实际电流。按电机铭牌额定电流重新设定Pr.9。检查风扇和机械负载。'],
+  'FR|E.FIN': ['冷却风扇损坏或积尘；柜内温度高；安装贴墙散热空间不足。', '清洁散热片和风口，更换风扇。检查柜体排风扇和柜内温度。'],
+  'FR|E.IPF': ['电网瞬时停电；输入接触器触点烧蚀；附近大负载启动造成电压跌落。', '检查输入电源和R/S/T端子。如工艺允许，启用瞬停再启动功能（Pr.57）。'],
+  'FR|E.UVT': ['电网电压下降；输入缺相；输入接触器或熔断器接触不良。', '带载时测量三相输入电压。紧固端子，检查熔断器和接触器。'],
+  'FR|E.ILF': ['电源断一相；一相熔断器熔断；端子松动。', '测量R/S/T各相电压。检查熔断器、断路器和端子。'],
+  'FR|E.LF': ['电机电缆断一相；电机端子松动；电机绕组断线。', '测量输出三相通断和三个绕组电阻是否平衡。'],
+  'FR|E.GF': ['电机电缆碰壳；电机受潮或绝缘烧坏。', '拆下电缆，分别测量电缆和电机的绝缘电阻以判断位置。绝缘低则烘干或更换电机。'],
+  'FR|E.OLT': ['负载长时间过重，变频器在失速防止电流下维持后跳闸。', '减轻负载，检查机械。检查失速防止水平Pr.22和加减速时间。'],
+  'FR|E.OHT': ['电机热继电器动作；OH端子接线断开。', '检查热继电器和电机电流。如不使用OH端子，须按说明短接。'],
+  'FR|E.PTC': ['电机过热；PTC传感器断线或接错。', '测量电机温度和PTC通断。检查电机冷却风扇。'],
+  'FR|E.BE': ['连续制动导致制动晶体管损坏；制动电阻阻值不对或短路。', '断电后测量制动电阻。制动晶体管损坏须维修或更换变频器。'],
+  'FR|E.PE': ['参数写入次数过多或写入时停电导致EEPROM损坏。', '尝试恢复出厂设定后重新写入参数。仍报警则更换控制板。'],
+  'FR|E.PUE': ['Pr.75设为禁止时拔下了操作面板；PU电缆松动。', '重新插好操作面板，检查电缆。如需运行中拔面板，检查Pr.75。'],
+  'FR|E.RET': ['原始故障反复出现，变频器再试次数已用完。', '查看变频器故障履历找到原始故障并处理，不要只增加再试次数。'],
+  'FR|E.CPU': ['其他设备的干扰；控制板损坏。', '检查接地和抗干扰措施，动力线与信号线分开走线。仍报警则更换控制板。'],
+  'FR|E.OPT': ['通讯卡或扩展卡松动、损坏或参数设置错误。', '断电后重新插好卡。检查通讯参数和网络电缆。'],
+  'FR|E.AIE': ['电流/电压输入设定与拨码开关不一致；信号超出范围。', '检查V/I选择开关及对应参数；测量输入信号。'],
+  'FR|E.SAF': ['安全端子S1/S2断开；安全短接线被拆除。', '按图纸检查急停回路和安全端子接线。'],
+  'FR|OL': ['变频器正在限流防止失速——尚未跳闸但即将跳闸。', '在变成E.OLT前减轻负载或延长加速时间。'],
+  'FR|oL': ['减速中直流母线电压升高，变频器自动延长减速。', '延长减速时间或加装制动电阻。'],
+  'FR|TH': ['已达到电子热继电器预警值，即将变成E.THM / E.THT。', '立即减轻负载，检查电机风扇和实际电流。'],
+  'FR|RB': ['制动使用率超过电阻允许值。', '减少急停次数，或加装更大的制动电阻。'],
+  'FR|FN': ['风扇积尘卡住、损坏或转速下降。', '清洁或更换风扇。检查电柜进风过滤网。'],
+  'FR|PS': ['外部运行模式下操作者按了面板上的STOP键。', '复位后从正确的指令源重新运行；查看Pr.75。'],
+  'FR|E.P24': ['24V输出端子短路；接入的传感器短路。', '逐根拆开24V接线，找出短路点。'],
+  'FR|E.CTE': ['PU通讯电缆短路或针脚接错。', '拔下PU电缆，检查电缆和接口；使用原厂电缆。'],
+  'FR|Err': ['运行中写参数；参数被锁定；输入值超出范围。', '停止变频器后再写入。检查Pr.77（参数写入禁止）和允许范围。'],
+  'FR|HOLD': ['按键锁定功能已启用。', '按住MODE键约2秒解锁。'],
+  'FR|LOCd': ['已在Pr.297设定密码。', '在Pr.296输入正确密码。忘记密码则须全部参数清除。'],
+  'MR-J4|AL.10': ['电源电压下降；缺相；输入接触器接触不良。', '带载测量电源电压，紧固L1/L2/L3端子，检查熔断器。'],
+  'MR-J4|AL.11': ['驱动器内控制板或电源板损坏；强干扰。', '断电后重新上电。反复出现则更换伺服放大器。'],
+  'MR-J4|AL.12': ['控制板损坏；强干扰。', '断电后重新上电。反复出现则更换伺服放大器。'],
+  'MR-J4|AL.13': ['控制板上的时钟电路异常。', '尝试断电重启；反复出现则更换伺服放大器。'],
+  'MR-J4|AL.14': ['干扰导致CPU处理超时；控制板损坏。', '检查接地，动力线与信号线分开走线。反复出现则更换驱动器。'],
+  'MR-J4|AL.15': ['参数写入次数过多或写入时停电导致EEPROM损坏。', '重新写入参数；仍报警则更换放大器。'],
+  'MR-J4|AL.16': ['编码器电缆断线、松动、插错；编码器损坏；干扰。', '重新插好并测量编码器电缆通断。换一根电缆试。编码器电缆与动力线分开。'],
+  'MR-J4|AL.17': ['放大器硬件损坏。', '更换伺服放大器。'],
+  'MR-J4|AL.19': ['驱动器内部Flash存储器损坏。', '更换伺服放大器。'],
+  'MR-J4|AL.1A': ['电机型号与放大器不匹配；电机参数错误。', '按样本核对电机和放大器型号；按正确组合重设参数。'],
+  'MR-J4|AL.1E': ['编码器损坏；编码器电缆受干扰或时通时断。', '检查CN2电缆和电缆屏蔽接地。编码器损坏则更换电机。'],
+  'MR-J4|AL.1F': ['所配电机的编码器与驱动器不兼容。', '按样本检查电机与驱动器是否为正确组合。'],
+  'MR-J4|AL.20': ['编码器电缆接触不良、插头受潮；干扰；编码器损坏。', '检查插头和防潮密封圈，电缆远离动力线重新走线，测量通断。'],
+  'MR-J4|AL.21': ['干扰、强振动或编码器损坏导致编码器数据错误。', '检查编码器电缆、抗干扰和接地。检查机械振动。必要时更换电机。'],
+  'MR-J4|AL.24': ['电机动力电缆碰壳；电机绝缘烧坏。', '断电并等CHARGE灯熄灭。拆下U/V/W，分别测量电缆和电机绝缘。'],
+  'MR-J4|AL.25': ['编码器电池耗尽或断电时拔掉了电池线。', '更换电池，然后必须重新回原点并重设绝对位置。'],
+  'MR-J4|AL.30': ['制动过多；制动电阻阻值不对、断路或未接；制动电阻参数错误。', '测量制动电阻，检查P/C接线。正确设定制动电阻类型参数。减少急停次数。'],
+  'MR-J4|AL.31': ['速度指令过高；增益过高导致超调；编码器信号错误。', '降低速度指令，重新调整增益（自动调谐），检查编码器和电子齿轮比。'],
+  'MR-J4|AL.32': ['U/V/W输出短路；电机机械卡死；增益过高；IGBT损坏。', '断电后测量输出电缆通断和绝缘。手动盘车检查是否卡死。降低增益后空载试运行。'],
+  'MR-J4|AL.33': ['电网电压高；大惯量负载未装制动电阻；制动电阻断路。', '测量电网电压。安装或更换阻值正确的制动电阻，检查P/C接线。'],
+  'MR-J4|AL.34': ['SSCNET光纤电缆脏污、折断、插接不牢；干扰。', '用专用擦拭布清洁光纤端头，插牢，折断则更换电缆。'],
+  'MR-J4|AL.35': ['PLC发出的脉冲频率超过允许值；脉冲线上有干扰。', '降低脉冲频率或修改电子齿轮比。使用带屏蔽的双绞线，屏蔽层接地。'],
+  'MR-J4|AL.37': ['参数超出范围或相互矛盾；EEPROM异常。', '查看报警附带的参数号，按范围重新设定。必要时恢复出厂设定后重新写入。'],
+  'MR-J4|AL.3A': ['驱动器内浪涌抑制电路（继电器、电阻）损坏；电源通断过于频繁。', '不要频繁通断电源。反复出现则更换驱动器。'],
+  'MR-J4|AL.3E': ['控制模式（PA01）与接线/控制器不符；运行中更改了模式。', '将PA01重新设为正确的控制模式，断电后重新上电。'],
+  'MR-J4|AL.42': ['指令与反馈偏差过大；U/V/W相序接错；编码器偏移。', '检查U/V/W相序、编码器电缆以及机械负载是否卡死。'],
+  'MR-J4|AL.45': ['风扇损坏、散热片积尘、柜内温度高、负荷率高。', '清洁散热片，更换风扇，检查柜体排风扇和安装间距。'],
+  'MR-J4|AL.46': ['电机长时间过载；环境温度高；电机内温度传感器异常。', '测量电机外壳温度，减轻负载或延长周期时间。检查编码器电缆（传输温度信号）。'],
+  'MR-J4|AL.47': ['风扇卡住、积尘或损坏。', '清洁或更换放大器风扇。'],
+  'MR-J4|AL.50': ['长时间超过额定转矩运行；机械卡死；抱闸未松开；增益低。', '手动盘车检查是否卡死，检查电磁抱闸是否松开，减轻负载或调整增益。'],
+  'MR-J4|AL.51': ['电机被卡死；U/V/W相序接错；编码器错误。', '检查机械是否有障碍物，核对相序和编码器电缆。'],
+  'MR-J4|AL.52': ['负载重或卡死；增益过低；加速时间过短；抱闸未松开。', '检查机械和抱闸，提高增益，延长加速时间，检查转矩限制。'],
+  'MR-J4|AL.56': ['运行中急停回路断开；EM2/EM1端子接线错误。', '检查急停按钮、安全继电器和急停端子接线。'],
+  'MR-J4|AL.63': ['STO两路信号长时间不一致；一路接线断开。', '检查STO两路回路和安全继电器，测量通断时间。'],
+  'MR-J4|AL.8A': ['上位机（PLC/PC）停止发送指令；通讯电缆松动。', '检查电缆和上位机程序，核对两端通讯参数。'],
+  'MR-J4|AL.8E': ['波特率不符、干扰、电缆损坏。', '重新设定通讯参数，使用屏蔽电缆，屏蔽层接地。'],
+  'MR-J4|AL.888': ['放大器CPU死机；强干扰。', '断电重启。反复出现则检查接地和抗干扰，然后更换放大器。'],
+  'MR-J4|AL.90': ['上电后或绝对位置丢失后尚未回原点。', '自动运行前先执行回原点。'],
+  'MR-J4|AL.91': ['即将达到AL.45阈值——散热不良或柜内温度高。', '在变成停机报警前清洁散热片，检查柜体风扇。'],
+  'MR-J4|AL.92': ['编码器电池被拔下、电池线松动或电池电压低。', '在放大器通电状态下检查电池线并更换电池，以免丢失绝对位置。'],
+  'MR-J4|AL.95': ['STO安全回路断开；CN8插头被拔出。', '检查安全停止回路和CN8插头。'],
+  'MR-J4|AL.96': ['回原点未完成：没有Z相脉冲、中途停止。', '重新回原点；检查原点传感器和回原点速度。'],
+  'MR-J4|AL.99': ['碰到LSP / LSN限位开关。', '反向退出限位；检查限位开关及接线。'],
+  'MR-J4|AL.9F': ['保持绝对位置的电池即将耗尽。', '在放大器通电时立即更换电池；断电时更换会丢失位置（AL.25）。'],
+  'MR-J4|AL.E0': ['制动电阻使用率接近允许值。', '在变成AL.30前减少急停次数或加装更大的制动电阻。'],
+  'MR-J4|AL.E1': ['转矩接近过载阈值。', '在变成AL.50前减轻负载或检查机械。'],
+  'MR-J4|AL.E2': ['电机温度接近阈值：负载重、环境热、风扇损坏。', '在变成AL.46前减轻负载，检查电机周围通风。'],
+  'MR-J4|AL.E3': ['干扰导致绝对值编码器多圈计数错误。', '检查编码器电缆，重新回原点。'],
+  'MR-J4|AL.E4': ['控制器写入的参数超出允许范围。', '检查刚写入的参数值。'],
+  'MR-J4|AL.E6': ['急停端子EM2/EM1断开。', '松开急停按钮并检查安全回路。'],
+  'MR-J4|AL.E8': ['驱动器风扇积尘，即将损坏。', '在变成AL.47前清洁或更换风扇。'],
+  'MR-J4|AL.E9': ['控制电源已接通，但主电源L1/L2/L3未接通。', '检查主电源接触器及其控制回路。'],
+  'MR-J4|AL.EC': ['短时间内多次出现峰值电流。', '降低加减速频率，检查负载惯量。'],
+  'MR-J4|AL.F0': ['驱动器刚自动处理了瞬时欠压或过载以免停机。', '检查电源和负载；这是AL.10 / AL.50的早期征兆。']
+};
+// [loại thiết bị, dòng, mã, tên VI, tên ZH, nguyên nhân, cách xử lý, (nguyên nhân ZH, cách xử lý ZH, tên tiếng Anh)]
 const TT_LOI = [
   // ----- Biến tần Mitsubishi FR (E700 · D700 · A700 · F700) -----
   ['BT', 'FR', 'E.OC1', 'Quá dòng khi tăng tốc', '加速中过电流', 'Thời gian tăng tốc quá ngắn; tải kẹt hoặc nặng đột ngột; ngắn mạch đầu ra; đặt mô-men khởi động quá cao.', 'Kéo dài thời gian tăng tốc (Pr.7). Quay tay thử trục xem có kẹt không. Đo cách điện và thông mạch ba pha đầu ra, kiểm tra cáp ra motor.'],
@@ -18530,8 +18623,95 @@ const TT_LOI = [
   ['BT', 'V1000', 'CE', 'Lỗi truyền thông Modbus', 'MEMOBUS通信错误', 'Đứt cáp 485; sai địa chỉ / baud; PLC ngừng gửi.', 'Kiểm tra cáp, điện trở đầu cuối, H5-xx.'],
   ['BT', 'V1000', 'bb', 'Khoá xung (baseblock)', '基极封锁', 'Chân baseblock ngoài tác động.', 'Kiểm tra tín hiệu ngoài; không phải hỏng máy.'],
   ['BT', 'V1000', 'oS', 'Quá tốc', '过速', 'Tốc độ vượt F1-08 (khi có PG); tải kéo ngược.', 'Kiểm tra tải, thông số PG.'],
-  ['BT', 'V1000', 'CPF', 'Lỗi mạch điều khiển (CPF02…CPF26)', '控制回路故障', 'Bo điều khiển hỏng; nhiễu; bàn phím lỗi.', 'Tắt bật nguồn, chống nhiễu; lặp lại thì đem sửa.']
-].map(([hang, dong, ma, vi, zh, nn, xl]) => ({ hang, dong, ma, vi, zh, nn, xl, hsx: TT_HSX[dong] || 'KHAC' }));
+  ['BT', 'V1000', 'CPF', 'Lỗi mạch điều khiển (CPF02…CPF26)', '控制回路故障', 'Bo điều khiển hỏng; nhiễu; bàn phím lỗi.', 'Tắt bật nguồn, chống nhiễu; lặp lại thì đem sửa.'],
+  // ----- PLC Mitsubishi MELSEC-Q (QnU: Q06UDV, Q06UDEH…), mã lỗi tự chẩn đoán (SD0) -----
+  // Theo QnUCPU User's Manual (Hardware Design, Maintenance and Inspection), Appendix 1 · tên tiếng Anh như trên GX Works2
+  ['PLC', 'Q', '1000', 'CPU chính bị dừng', '主CPU宕机', 'CPU chạy loạn hoặc hỏng do nhiễu hay lỗi phần cứng.', 'Thực hiện biện pháp chống nhiễu. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', 'CPU模块因干扰或硬件故障而失控或损坏。', '采取抗干扰措施。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MAIN CPU DOWN'],
+  ['PLC', 'Q', '1001', 'CPU chính bị dừng', '主CPU宕机', 'CPU chạy loạn do nhiễu hoặc hỏng; hoặc khi tắt kiểm tra dải thiết bị (SM237 ON), lệnh BMOV/FMOV/DFMOV truy cập ra ngoài dải.', 'Thực hiện biện pháp chống nhiễu. Kiểm tra lại thiết bị dùng trong BMOV/FMOV/DFMOV. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', 'CPU因干扰失控或损坏；或在关闭软元件范围检查（SM237 ON）时，BMOV/FMOV/DFMOV访问超出范围。', '采取抗干扰措施。检查BMOV/FMOV/DFMOV使用的软元件。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MAIN CPU DOWN'],
+  ['PLC', 'Q', '1009', 'CPU dừng do nguồn', '电源导致CPU停止', 'Điện áp nguồn cấp ngoài thông số, hoặc hỏng bộ nguồn, CPU, đế chính/đế mở rộng hay cáp mở rộng.', 'Đo và chỉnh điện áp nguồn cấp cho đúng. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '电源电压超出规格，或电源模块、CPU、主/扩展基板或扩展电缆故障。', '测量并修正供电电压。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MAIN CPU DOWN'],
+  ['PLC', 'Q', '1010', 'Không thực hiện được lệnh END', 'END指令未执行', 'Chương trình chạy hết mà không gặp lệnh END, thường do nhiễu làm sai lệnh END.', 'Thực hiện biện pháp chống nhiễu. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '程序执行完毕仍未遇到END指令，多为干扰使END指令出错。', '采取抗干扰措施。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'END NOT EXECUTE'],
+  ['PLC', 'Q', '1101', 'Lỗi bộ nhớ chương trình', 'RAM错误（程序存储器）', 'Bộ nhớ chương trình bên trong CPU bị lỗi.', 'Thực hiện biện pháp chống nhiễu. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', 'CPU内部的顺控程序存储器异常。', '采取抗干扰措施。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'RAM ERROR'],
+  ['PLC', 'Q', '1103', 'Lỗi bộ nhớ thiết bị', 'RAM错误（软元件存储器）', 'Bộ nhớ thiết bị (device) bị lỗi, hoặc dùng thanh ghi chỉ số (index) truy cập ra ngoài dải và ghi đè vùng hệ thống.', 'Thực hiện biện pháp chống nhiễu. Kiểm tra giá trị thanh ghi chỉ số nằm trong dải thiết bị. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '软元件存储器异常，或变址修饰访问超出范围而改写了系统区。', '采取抗干扰措施。确认变址寄存器的值在软元件范围内。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'RAM ERROR'],
+  ['PLC', 'Q', '1106', 'Bộ nhớ chương trình bị hỏng (pin)', 'RAM错误（电池耗尽）', 'Bộ nhớ chương trình bị hỏng dữ liệu, thường do pin CPU đã cạn.', 'Kiểm tra và thay pin nếu hết. Thực hiện biện pháp chống nhiễu. Format bộ nhớ chương trình, ghi lại toàn bộ file vào CPU rồi reset; lặp lại thì liên hệ Mitsubishi.', '程序存储器数据损坏，多因CPU电池耗尽。', '检查电池，耗尽则更换。采取抗干扰措施。格式化程序存储器，重新写入全部文件后复位；仍出现则联系三菱。', 'RAM ERROR'],
+  ['PLC', 'Q', '1300', 'Đứt cầu chì module ra', '保险丝熔断', 'Một module đầu ra (output) bị đứt cầu chì.', 'Xem đèn FUSE trên các module ra; dùng thông tin chung hoặc SD1300–SD1331 để tìm slot bị lỗi rồi thay cầu chì/module. Nếu có GOT nối bus thì kiểm tra cáp mở rộng và tiếp đất của GOT.', '某输出模块的保险丝熔断。', '查看各输出模块的FUSE灯；通过公共信息或SD1300～SD1331找到出错槽位，更换保险丝或模块。如有总线连接的GOT，检查其扩展电缆和接地。', 'FUSE BREAK OFF'],
+  ['PLC', 'Q', '1310', 'Lỗi ngắt I/O', 'I/O中断错误', 'Có yêu cầu ngắt nhưng không tìm thấy nguồn ngắt nào.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi. Có thể hỏng CPU, module I/O hoặc module chức năng; kiểm tra và thay module hỏng.', '检测到中断请求，但不存在中断源。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。可能是CPU、I/O模块或智能模块故障，检查并更换故障模块。', 'I/O INT. ERROR'],
+  ['PLC', 'Q', '1401', 'Module chức năng không phản hồi (khởi động)', '智能模块无响应（初始化）', 'Module chức năng (intelligent) không phản hồi lúc khởi tạo; hoặc lắp module không hỗ trợ, hoặc mất điện thoáng qua khi bật nguồn/reset.', 'Kiểm tra nguồn điện, tháo module không hỗ trợ. Nếu toàn module hợp lệ thì có thể hỏng module, CPU hoặc đế; liên hệ Mitsubishi.', '初始化时智能功能模块无响应；或装有不支持的模块，或上电/复位时瞬时停电。', '检查电源，拆除不支持的模块。若模块均合规，则可能是模块、CPU或基板故障，联系三菱。', 'SP. UNIT DOWN'],
+  ['PLC', 'Q', '1402', 'Module chức năng không phản hồi khi truy cập', '智能模块无响应（访问时）', 'Chương trình truy cập module chức năng (FROM/TO…) nhưng module không phản hồi.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi. Có thể hỏng CPU, module I/O hoặc module chức năng.', '程序访问智能功能模块时模块无响应。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。可能为CPU、I/O模块或智能模块故障。', 'SP. UNIT DOWN'],
+  ['PLC', 'Q', '1403', 'Module chức năng không phản hồi ở END', '智能模块无响应（END时）', 'Module chức năng không phản hồi khi xử lý END, module bị lỗi, hoặc module bị lỏng/tháo/lắp khi đang chạy.', 'Kiểm tra module có lắp chắc không, không tháo lắp khi đang chạy. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', 'END处理时智能模块无响应、模块异常，或运行中模块松动、被拔出或插入。', '确认模块安装牢固，运行中不要插拔模块。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'SP. UNIT DOWN'],
+  ['PLC', 'Q', '1411', 'Lỗi bus điều khiển (khởi động)', '控制总线错误（初始化）', 'Lúc khởi tạo sau khi gán I/O, CPU không truy cập được module chức năng; địa chỉ I/O đầu nằm trong thông tin chung.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi. Nghi hỏng module, CPU hoặc đế.', 'I/O分配后的初始通信中CPU无法访问智能模块；起始I/O号存于公共信息。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。可能为模块、CPU或基板故障。', 'CONTROL-BUS ERR.'],
+  ['PLC', 'Q', '1412', 'Lỗi bus điều khiển khi FROM/TO', '控制总线错误（FROM/TO）', 'Lệnh FROM/TO không thực hiện được do lỗi bus với module chức năng.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi. Nghi hỏng module, CPU hoặc đế.', '因与智能模块间的控制总线错误，FROM/TO指令无法执行。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。可能为模块、CPU或基板故障。', 'CONTROL-BUS ERR.'],
+  ['PLC', 'Q', '1413', 'Lỗi bus hệ thống', '系统总线错误', 'Phát hiện lỗi bus hệ thống/tự chẩn đoán CPU; hoặc trong hệ nhiều CPU, cài đặt CPU điều khiển ở CPU khác không khớp CPU số 1.', 'Tháo/thay CPU không hỗ trợ hệ nhiều CPU; chỉnh cài đặt CPU điều khiển giống CPU số 1. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '系统总线或CPU自诊断异常；或多CPU系统中其他CPU的控制CPU设置与1号机不一致。', '拆除或更换不支持多CPU的CPU模块；使控制CPU设置与1号机一致。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'CONTROL-BUS ERR.'],
+  ['PLC', 'Q', '1430', 'Lỗi truyền tốc độ cao nhiều CPU (CPU này)', '多CPU高速通信错误（本机）', 'CPU này bị lỗi trong truyền tốc độ cao giữa các CPU (hệ nhiều CPU).', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '本机CPU在多CPU高速传送中出错。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MULTI-C.BUS ERR.'],
+  ['PLC', 'Q', '1432', 'Quá thời gian giao tiếp với CPU khác', '多CPU通信超时', 'Quá thời gian chờ khi giao tiếp với CPU khác trong truyền tốc độ cao nhiều CPU.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '多CPU高速传送中与其他CPU通信超时。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MULTI-C.BUS ERR.'],
+  ['PLC', 'Q', '1433', 'Lỗi giao tiếp CPU khác khi đang chạy', '多CPU总线错误（运行中）', 'Lỗi giao tiếp với CPU khác trong truyền tốc độ cao nhiều CPU, phát hiện khi đang chạy (1434, 1435 cùng nội dung).', 'Thực hiện biện pháp chống nhiễu. Kiểm tra CPU lắp chắc trên đế chính. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '运行中检测到多CPU高速传送与其他CPU通信错误（1434、1435内容相同）。', '采取抗干扰措施。确认CPU在主基板上安装牢固。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MULTI-C.BUS ERR.'],
+  ['PLC', 'Q', '1500', 'Mất điện thoáng qua', '瞬时停电', 'Mất điện thoáng qua hoặc nguồn bị tắt. CPU vẫn chạy tiếp.', 'Kiểm tra nguồn cấp.', '发生瞬时停电或电源被切断。CPU继续运行。', '检查电源。', 'AC/DC DOWN'],
+  ['PLC', 'Q', '1600', 'Pin CPU yếu', '电池电压低', 'Điện áp pin CPU thấp hơn mức cho phép, hoặc giắc pin chưa cắm/bị lỏng.', 'Thay pin, cắm chắc giắc pin. Nếu vẫn báo thì có thể phải thay CPU.', 'CPU电池电压低于规定值，或电池插头未接/松动。', '更换电池并插牢插头；仍报警则可能需更换CPU。', 'BATTERY ERROR'],
+  ['PLC', 'Q', '1601', 'Pin thẻ nhớ yếu', '存储卡电池电压低', 'Pin của thẻ nhớ thấp hơn mức cho phép.', 'Thay pin thẻ nhớ.', '存储卡电池电压低于规定值。', '更换存储卡电池。', 'BATTERY ERROR'],
+  ['PLC', 'Q', '1700', 'Quá thời gian bus', '总线超时错误', 'Lỗi tự chẩn đoán bus hệ thống hoặc CPU.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '系统总线或CPU自诊断异常。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'BUS TIMEOUT ERR.'],
+  ['PLC', 'Q', '2000', 'Cấu hình module khác lúc bật nguồn', '模块校验错误', 'Cấu hình module I/O khác với lúc bật nguồn, thường do module bị lỏng hoặc bị tháo khi đang chạy.', 'Xem số slot ở thông tin chung (hoặc SD1400–SD1431) và kiểm tra module đó; nếu có GOT nối bus thì kiểm tra cáp mở rộng và tiếp đất.', 'I/O模块构成与上电时不同，多因运行中模块松动或被拔出。', '根据公共信息（或SD1400～SD1431）找到槽位并检查该模块；有总线连接GOT时检查扩展电缆和接地。', 'UNIT VERIFY ERR.'],
+  ['PLC', 'Q', '2001', 'Lắp module vào slot trống khi đang chạy', '模块校验错误（空槽插入）', 'Khi đang chạy, có module được lắp vào slot đã cài là trống.', 'Không lắp module vào slot cài trống khi hệ thống đang chạy.', '运行中在设置为空槽的位置装入了模块。', '系统运行时不要在空槽中安装模块。', 'UNIT VERIFY ERR.'],
+  ['PLC', 'Q', '2010', 'Lỗi bố trí đế', '基板配置错误', 'Dùng nhiều đế mở rộng hơn mức cho phép; hoặc GOT nối bus bị tắt nguồn khi CPU reset.', 'Giảm số đế mở rộng trong giới hạn; bật lại nguồn PLC và GOT.', '扩展基板数量超出允许值；或总线连接的GOT断电时CPU复位。', '将扩展基板数量控制在允许范围内；重新给PLC和GOT上电。', 'BASE LAY ERROR'],
+  ['PLC', 'Q', '2100', 'Gán I/O không khớp module thực', '模块配置错误（I/O分配）', 'Gán I/O trong PLC Parameter không khớp module lắp thực tế (I/O ↔ intelligent, slot CPU, số điểm thiếu, cài switch cho module không hỗ trợ).', 'Sửa I/O Assignment cho khớp module thực tế, xóa cài switch không hỗ trợ. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', 'PLC参数中的I/O分配与实际模块不符（I/O与智能模块类型、CPU槽、点数不足、对不支持的模块设置开关）。', '修改I/O分配使之与实际模块一致，删除不支持的开关设置。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'SP.UNIT LAY ERR.'],
+  ['PLC', 'Q', '2106', 'Quá nhiều module mạng / trùng số trạm', '网络模块配置错误', 'Lắp quá số lượng module mạng cho phép (MELSECNET/H, CC-Link IE, Ethernet, CC-Link), hoặc trùng số mạng/số trạm trong MELSECNET/H.', 'Giảm số module mạng trong giới hạn của CPU; kiểm tra và sửa số mạng, số trạm.', '网络模块（MELSECNET/H、CC-Link IE、以太网、CC-Link）数量超限，或MELSECNET/H网络号/站号重复。', '将网络模块数量减到允许值以内；检查并修正网络号和站号。', 'SP.UNIT LAY ERR.'],
+  ['PLC', 'Q', '2112', 'Lệnh chuyên dụng chỉ định sai module', '智能模块指定错误', 'Lệnh chuyên dụng cho module chức năng/mạng chỉ định vị trí không phải module đó, hoặc số mạng không tồn tại.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '智能模块或网络专用指令指定的位置不是对应模块，或网络号不存在。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'SP. UNIT ERROR'],
+  ['PLC', 'Q', '2125', 'Module không nhận dạng được', '无法识别的模块', 'Lắp module mà CPU không nhận dạng được, hoặc module chức năng không phản hồi.', 'Lắp module dùng được với CPU; nếu module hỏng hoặc lỗi lặp lại sau reset thì liên hệ Mitsubishi.', '安装了CPU无法识别的模块，或智能模块无响应。', '安装可用的模块；模块故障或复位后仍出现则联系三菱。', 'SP.UNIT LAY ERR.'],
+  ['PLC', 'Q', '2126', 'Bố trí CPU sai trong hệ nhiều CPU', '多CPU配置错误', 'Hệ nhiều CPU có slot trống chen giữa các CPU (PLC CPU, Motion CPU), hoặc module khác nằm bên trái CPU.', 'Dồn các CPU sát nhau từ trái, để slot trống ở bên phải; Motion CPU đặt bên phải PLC CPU.', '多CPU系统中CPU之间（PLC CPU、运动CPU）有空槽，或CPU左侧装有其他模块。', 'CPU从左侧连续排列，空槽放在右侧；运动CPU装在PLC CPU右侧。', 'SP.UNIT LAY ERR.'],
+  ['PLC', 'Q', '2150', 'Module không hỗ trợ nhiều CPU', '模块版本不支持多CPU', 'Module chức năng không hỗ trợ hệ nhiều CPU nhưng lại được cài CPU điều khiển khác CPU số 1.', 'Thay module hỗ trợ nhiều CPU (bản chức năng B), hoặc đặt CPU điều khiển là CPU số 1.', '不支持多CPU的智能模块被设置由1号机以外的CPU控制。', '更换支持多CPU的模块（功能版本B），或将其控制CPU设为1号机。', 'SP. UNIT VER. ERR.'],
+  ['PLC', 'Q', '2200', 'Không có file tham số', '缺少参数文件', 'Không có file tham số ở ổ được chọn làm ổ tham số hợp lệ (bộ nhớ chương trình, thẻ SD…), hoặc thẻ SD bị khóa bởi SM606.', 'Ghi file tham số vào đúng ổ, kiểm tra cài đặt ổ tham số; bỏ khóa SM606 nếu dùng thẻ SD.', '作为有效参数驱动器的存储器中没有参数文件，或SD卡被SM606强制禁用。', '将参数文件写入正确的驱动器并检查设置；使用SD卡时解除SM606禁用。', 'MISSING PARA.'],
+  ['PLC', 'Q', '2290', 'Quá thời gian khởi tạo', '初始化超时', 'Xử lý khởi tạo quá lâu nên trong hệ nhiều CPU, CPU này không trả lời được CPU khác và các CPU khác không khởi động được.', 'Rút ngắn thời gian xử lý khởi tạo (chương trình khởi tạo, tham số).', '初始处理时间过长，多CPU系统中本机无法响应其他CPU，导致其他CPU无法启动。', '缩短初始处理时间。', 'INIT.TIME OVER'],
+  ['PLC', 'Q', '2400', 'File trong tham số không tồn tại', '文件设置错误', 'File được chỉ định trong tham số không có trong CPU, hoặc file nằm trên thẻ SD đang bị khóa bởi SM606.', 'Đọc thông tin riêng để biết số tham số, kiểm tra tên ổ/tên file, sửa và tạo/ghi file vào CPU; bỏ khóa SM606 nếu cần.', '参数中指定的文件不存在，或文件位于被SM606禁用的SD卡上。', '读取个别信息确认参数号，检查驱动器名和文件名，修正后将文件写入CPU；必要时解除SM606。', 'FILE SET ERROR'],
+  ['PLC', 'Q', '2410', 'Lệnh gọi file không tồn tại', '文件操作错误', 'Chương trình/file được lệnh chỉ định (ECALL, PSCAN, POFF…) không có trong bộ nhớ hoặc chưa cài trong tham số.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó. Tạo/ghi file còn thiếu hoặc cài file trong tab PLC File.', '指令（ECALL、PSCAN、POFF等）指定的程序或文件不存在或未在参数中设置。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。写入缺少的文件或在PLC文件标签中设置。', 'FILE OPE. ERROR'],
+  ['PLC', 'Q', '2500', 'Chương trình dùng thiết bị ngoài dải', '程序无法执行', 'Chương trình dùng thiết bị ngoài dải cài trong tab Device; hoặc đổi cài đặt thiết bị mà chỉ ghi tham số không ghi chương trình.', 'Đối chiếu thiết bị với tham số và sửa; sau khi đổi cài đặt thiết bị phải ghi cả tham số và chương trình.', '程序使用了超出软元件设置范围的软元件；或更改软元件设置后只写了参数没写程序。', '对照参数检查并修正软元件；更改软元件设置后同时写入参数和程序。', 'CAN\'T EXE. PRG.'],
+  ['PLC', 'Q', '2501', 'Nhiều file chương trình chưa khai báo', '程序文件未设置', 'Có nhiều file chương trình nhưng chưa khai báo tên trong tab Program của PLC Parameter, hoặc tên không khớp.', 'Khai báo tên chương trình trong tab Program, hoặc xóa file chương trình thừa.', '存在多个程序文件但PLC参数程序标签中未设置程序名，或名称不符。', '在程序标签中设置程序名，或删除多余的程序文件。', 'CAN\'T EXE. PRG.'],
+  ['PLC', 'Q', '2502', 'File chương trình không hợp lệ', '程序文件不正确', 'File chương trình sai hoặc nội dung không phải chương trình.', 'Kiểm tra đúng loại CPU/phiên bản khi tạo chương trình rồi ghi lại vào CPU.', '程序文件不正确，或内容不是程序。', '确认CPU型号和程序版本正确后重新写入CPU。', 'CAN\'T EXE. PRG.'],
+  ['PLC', 'Q', '3000', 'Tham số PLC ngoài dải', '参数错误', 'Giá trị trong PLC Parameter vượt dải CPU cho phép (thời gian timer, tiếp điểm RUN-PAUSE, con trỏ chung, slot trống, ngắt hệ thống…).', 'Đọc thông tin riêng để biết số tham số, sửa tham số, ghi vào CPU rồi tắt/bật nguồn hoặc reset; lặp lại thì có thể hỏng bộ nhớ, liên hệ Mitsubishi.', 'PLC参数中的设定值超出CPU允许范围（定时器时限、RUN-PAUSE触点、公共指针、空槽点数、系统中断等）。', '读取个别信息确认参数号，修正后写入CPU并重新上电或复位；仍出现则可能存储器故障，联系三菱。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3001', 'Tham số bị hỏng', '参数损坏', 'Dữ liệu tham số bị hỏng.', 'Ghi lại tham số vào CPU rồi tắt/bật nguồn hoặc reset; lặp lại thì là lỗi phần cứng, liên hệ Mitsubishi.', '参数数据已损坏。', '重新写入参数后重新上电或复位；仍出现则为硬件故障，联系三菱。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3009', 'Module A/QnA gán cho nhiều CPU', '参数错误（多CPU控制分配）', 'Trong hệ nhiều CPU, module dòng AnS/A/QnA được gán cho nhiều CPU điều khiển.', 'Sửa gán I/O để các module đó do một CPU điều khiển; sửa tham số ở tất cả CPU.', '多CPU系统中AnS/A/QnA系列模块被分配给多个控制CPU。', '修改I/O分配使其由一个CPU控制，并修改所有CPU的参数。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3010', 'Số CPU không khớp tham số', '参数错误（CPU数量）', 'Trong hệ nhiều CPU, số CPU cài trong tham số khác số CPU thực tế.', 'Cho số CPU thực = số CPU cài trong Multiple CPU Setting trừ số slot PLC trống trong I/O Assignment.', '多CPU系统中参数设置的CPU数与实际不符。', '使实际CPU数=多CPU设置中的数量减去I/O分配中的PLC空槽数。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3012', 'Cài đặt nhiều CPU khác CPU số 1', '参数错误（与1号机不一致）', 'Cài đặt Multiple CPU hoặc CPU điều khiển khác với CPU chuẩn (CPU số 1).', 'Sửa cài đặt Multiple CPU/CPU điều khiển trong tham số cho giống CPU số 1.', '多CPU设置或控制CPU设置与基准CPU（1号机）不一致。', '将多CPU设置和控制CPU设置改为与1号机一致。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3013', 'Lỗi cài làm tươi tự động nhiều CPU', '参数错误（多CPU自动刷新）', 'Cài làm tươi tự động (auto refresh) giữa các CPU sai: tổng điểm gửi vượt mức tối đa, thiết bị không cho phép, số điểm lẻ hoặc số bắt đầu không là bội 16.', 'Sửa cửa sổ refresh trong Multiple CPU Setting: điểm gửi chẵn, bit bắt đầu bội 16, dùng thiết bị cho phép, tổng không vượt mức tối đa.', '多CPU间自动刷新设置错误：发送点数总和超过最大值、软元件不可用、点数为奇数或起始号不是16的倍数。', '在多CPU设置刷新窗口中修正：发送点数为偶数、位软元件起始号为16的倍数、使用允许的软元件、总数不超上限。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3015', 'CPU kiểm tra khác tham số', '参数错误（CPU校验不符）', 'Trong hệ nhiều CPU, CPU được kiểm tra khác với CPU khai báo trong tham số.', 'Đọc thông tin riêng (số tham số/số CPU), kiểm tra và sửa tham số, cấu hình cho khớp.', '多CPU系统中实际校验的CPU与参数设置不一致。', '读取个别信息（参数号/CPU号），检查并修正参数和配置。', 'PARAMETER ERROR'],
+  ['PLC', 'Q', '3100', 'Tham số mạng không khớp module', '网络参数错误', 'Số module mạng hoặc địa chỉ I/O đầu thực tế khác tham số mạng (CC-Link IE, MELSECNET/H), hoặc có module mạng mà chưa cài tham số.', 'So tham số mạng với module lắp thực tế, sửa và ghi vào CPU; kiểm tra đế/cáp mở rộng, GOT nối bus; reset CPU, lặp lại thì liên hệ Mitsubishi.', '网络模块数量或起始I/O号与网络参数不符（CC-Link IE、MELSECNET/H），或装有网络模块但未设参数。', '对照实际模块修正网络参数并写入CPU；检查扩展基板/电缆和GOT连接；复位CPU，仍出现则联系三菱。', 'LINK PARA. ERROR'],
+  ['PLC', 'Q', '3101', 'Tham số mạng sai loại trạm', '网络参数错误（站类型）', 'Trạm số 0 lại cài tham số mạng PLC-PLC, hoặc trạm khác 0 lại cài tham số trạm chủ remote (MELSECNET/H).', 'Sửa loại module mạng hoặc số trạm trong tham số mạng cho đúng hệ thống.', '0号站设置了PLC间网络参数，或非0号站设置了远程主站参数（MELSECNET/H）。', '修正网络参数中的模块类型或站号，使之与系统一致。', 'LINK PARA. ERROR'],
+  ['PLC', 'Q', '3107', 'Tham số CC-Link sai', 'CC-Link参数错误', 'Tham số CC-Link cài sai, hoặc chế độ cài không được phiên bản module CC-Link hỗ trợ.', 'Kiểm tra và sửa tham số CC-Link.', 'CC-Link参数设置错误，或所设模式不被该CC-Link模块版本支持。', '检查并修正CC-Link参数。', 'LINK PARA. ERROR'],
+  ['PLC', 'Q', '3300', 'Tham số module chức năng sai địa chỉ', '智能模块参数错误', 'Địa chỉ I/O đầu trong tham số module chức năng (GX Configurator/GX Works2) khác địa chỉ thực.', 'Kiểm tra và sửa tham số module chức năng.', '智能模块参数中设定的起始I/O号与实际不符。', '检查并修正智能模块参数。', 'SP. PARA ERROR'],
+  ['PLC', 'Q', '4000', 'Mã lệnh không giải được', '指令代码错误', 'Chương trình có mã lệnh không giải mã được hoặc lệnh không dùng được trên CPU.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '程序中含有无法解码或CPU不可用的指令。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'INSTRCT. CODE ERR'],
+  ['PLC', 'Q', '4002', 'Tên lệnh chuyên dụng sai', '专用指令名称错误', 'Tên lệnh chuyên dụng sai, hoặc module chỉ định không thực hiện được lệnh đó.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '专用指令名称错误，或指定的模块无法执行该指令。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'INSTRCT. CODE ERR'],
+  ['PLC', 'Q', '4003', 'Số thiết bị của lệnh sai', '专用指令软元件数错误', 'Số lượng thiết bị khai báo cho lệnh chuyên dụng không đúng.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '专用指令指定的软元件数量不正确。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'INSTRCT. CODE ERR'],
+  ['PLC', 'Q', '4010', 'Thiếu lệnh END', '缺少END指令', 'Chương trình không có lệnh END (FEND).', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '程序中没有END（FEND）指令。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'MISSING END INS.'],
+  ['PLC', 'Q', '4020', 'Quá số con trỏ', '指针设置错误', 'Số con trỏ (P) dùng trong chương trình vượt giới hạn, hoặc con trỏ cục bộ vượt số bắt đầu của con trỏ chung.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '程序中使用的指针数超限，或局部指针超过公共指针起始号。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'CAN\'T SET(P)'],
+  ['PLC', 'Q', '4100', 'Lệnh không xử lý được dữ liệu', '运算错误', 'Lệnh chứa dữ liệu không xử lý được, hoặc lệnh truy cập thẻ ATA/SD bị lỗi.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó. Nếu liên quan thẻ nhớ: giảm nhiễu, tắt khóa ghi thẻ SD.', '指令中含有无法处理的数据，或指令访问ATA卡/SD卡失败。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。涉及存储卡时：采取抗干扰措施，关闭SD卡写保护。', 'OPERATION ERROR'],
+  ['PLC', 'Q', '4101', 'Dữ liệu/thiết bị vượt dải', '运算错误（超出范围）', 'Toán hạng hoặc dữ liệu của lệnh vượt dải cho phép, vượt số điểm thiết bị, hoặc dùng file register chưa cài.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '指令的操作数或数据超出允许范围、超过软元件点数，或使用了未设置的文件寄存器。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'OPERATION ERROR'],
+  ['PLC', 'Q', '4102', 'Số module/mạng/trạm sai trong lệnh', '运算错误（网络号/站号）', 'Số module, số mạng hoặc số trạm trong lệnh chuyên dụng sai, cài J\\ sai, hoặc chuỗi ký tự quá dài.', 'Sửa số module/mạng/trạm, cài J\\ hoặc độ dài chuỗi trong lệnh.', '专用指令中的模块号、网络号或站号错误，J\\设置错误，或字符串过长。', '修正指令中的模块号、网络号、站号、J\\设置或字符串长度。', 'OPERATION ERROR'],
+  ['PLC', 'Q', '4107', 'Quá 32 lệnh nhiều CPU cùng lúc', '运算错误（多CPU指令过多）', 'Một CPU thực hiện từ 33 lệnh chuyên dụng nhiều CPU trở lên cùng lúc.', 'Thêm khóa liên động bằng bit hoàn thành của lệnh chuyên dụng nhiều CPU.', '一个CPU同时执行了33条以上的多CPU专用指令。', '使用多CPU专用指令的完成位进行互锁。', 'OPERATION ERROR'],
+  ['PLC', 'Q', '4112', 'Chỉ định CPU không hợp lệ', '运算错误（CPU指定）', 'Lệnh chuyên dụng nhiều CPU chỉ định CPU mà lệnh không cho phép.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '多CPU专用指令指定了不允许的CPU。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'OPERATION ERROR'],
+  ['PLC', 'Q', '4200', 'Thiếu NEXT', 'FOR-NEXT错误（缺NEXT）', 'Có lệnh FOR mà không thực hiện NEXT tương ứng, hoặc số NEXT ít hơn FOR.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '执行FOR后没有执行对应的NEXT，或NEXT少于FOR。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'FOR-NEXT ERROR'],
+  ['PLC', 'Q', '4201', 'Thừa NEXT', 'FOR-NEXT错误（多NEXT）', 'Thực hiện NEXT mà không có FOR trước đó, hoặc số NEXT nhiều hơn FOR.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '没有FOR就执行了NEXT，或NEXT多于FOR。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'FOR-NEXT ERROR'],
+  ['PLC', 'Q', '4210', 'Con trỏ không tồn tại', '无法执行（指针不存在）', 'Con trỏ (P) dùng trong lệnh CALL/CJ… không tồn tại.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', 'CALL/CJ等指令使用的指针不存在。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'CAN\'T EXECUTE(P)'],
+  ['PLC', 'Q', '4211', 'Chương trình con thiếu RET', '子程序缺少RET', 'Chương trình con được gọi không có lệnh RET.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '被调用的子程序中没有RET指令。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'CAN\'T EXECUTE(P)'],
+  ['PLC', 'Q', '4221', 'Chương trình ngắt thiếu IRET', '中断程序缺少IRET', 'Chương trình ngắt đã chạy không có lệnh IRET.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '执行的中断程序中没有IRET指令。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'CAN\'T EXECUTE(I)'],
+  ['PLC', 'Q', '4230', 'Số CHK và CHKEND không khớp', '指令格式错误', 'Số lệnh CHK và CHKEND không bằng nhau.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', 'CHK与CHKEND指令数量不一致。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'INST. FORMAT ERR.'],
+  ['PLC', 'Q', '4350', 'Lệnh truyền nhiều CPU chỉ định sai', '多CPU通信错误', 'Lệnh truyền tốc độ cao nhiều CPU chỉ định sai CPU đích (CPU không dùng được, chính CPU này, I/O ngoài 3E0H–3E3H), hoặc chưa bật \'Use multiple CPU high speed communication\'.', 'Dùng phần mềm lập trình (GX Works2) đọc thông tin chung để biết vị trí bước lỗi, kiểm tra và sửa bước đó.', '多CPU高速通信指令指定的目标CPU错误（不可用、本机、I/O不在3E0H～3E3H），或未启用多CPU高速通信。', '用编程软件（GX Works2）读取公共信息中的出错程序位置，检查并修改该步。', 'MULTI-COM. ERROR'],
+  ['PLC', 'Q', '5000', 'Quá thời gian giám sát (chương trình khởi tạo)', '看门狗错误（初始程序）', 'Thời gian quét của chương trình kiểu initial vượt thời gian giám sát cài trong tab PLC RAS.', 'Đọc thời gian đo được, rút ngắn thời gian quét hoặc tăng thời gian giám sát; kiểm tra vòng lặp vô tận do lệnh nhảy. Lặp lại thì liên hệ Mitsubishi.', '初始执行型程序的扫描时间超过PLC RAS中设定的监视时间。', '读取实测时间，缩短扫描时间或增大监视时间；检查跳转造成的死循环。仍出现则联系三菱。', 'WDT ERROR'],
+  ['PLC', 'Q', '5001', 'Quá thời gian giám sát (WDT)', '看门狗错误', 'Thời gian quét chương trình vượt giá trị WDT cài trong tab PLC RAS.', 'Đọc thời gian đo được, rút ngắn thời gian quét hoặc tăng WDT; kiểm tra vòng lặp vô tận do lệnh nhảy, giảm số lần chạy chương trình ngắt. Lặp lại thì liên hệ Mitsubishi.', '程序扫描时间超过PLC RAS中设定的WDT值。', '读取实测时间，缩短扫描时间或增大WDT值；检查跳转造成的死循环，减少中断程序执行次数。仍出现则联系三菱。', 'WDT ERROR'],
+  ['PLC', 'Q', '5002', 'Ngắt tốc độ cao chạy quá 100 ms', '看门狗错误（高速中断）', 'Một chương trình ngắt tốc độ cao chạy lâu hơn 100 ms.', 'Rút gọn chương trình ngắt; hủy sampling trace, data logging, đo thời gian quét trong chương trình ngắt.', '一个高速中断程序执行超过100ms。', '精简中断程序；取消中断程序中的采样跟踪、数据记录和扫描时间测量等。', 'WDT ERROR'],
+  ['PLC', 'Q', '5010', 'Vượt thời gian quét cố định', '程序超时（恒定扫描）', 'Thời gian quét vượt thời gian constant scan cài trong tab PLC RAS.', 'Xem lại thời gian constant scan; tăng thời gian dư bằng cách sửa \'Constant scanning\' và \'Low Speed Program Execution Time\'.', '扫描时间超过PLC RAS中设定的恒定扫描时间。', '重新检查恒定扫描时间，修改恒定扫描和低速程序执行时间以增加余量。', 'PRG. TIME OVER'],
+  ['PLC', 'Q', '5011', 'Chương trình tốc độ thấp quá thời gian', '程序超时（低速程序）', 'Thời gian quét của chương trình kiểu low speed vượt thời gian giám sát cài trong tab PLC RAS.', 'Đọc thời gian đo được và rút ngắn quét, hoặc tăng thời gian giám sát low speed.', '低速执行型程序的扫描时间超过PLC RAS中设定的监视时间。', '读取实测时间并缩短扫描时间，或增大低速执行监视时间。', 'PRG. TIME OVER'],
+  ['PLC', 'Q', '7000', 'CPU khác trong hệ nhiều CPU bị dừng', '多CPU宕机', 'Một CPU (cài \'dừng tất cả khi có lỗi dừng\') bị lỗi; lắp CPU không hỗ trợ; CPU số 2–4 bị tháo/reset khi đang chạy; hoặc mất điện thoáng qua lúc bật nguồn.', 'Đọc thông tin chung để biết CPU nào lỗi và xử lý lỗi đó; tháo CPU không hỗ trợ; không reset/tháo CPU số 2–4; kiểm tra nguồn.', '设为“停止错误时全部停止”的CPU发生错误；装了不支持的CPU；运行中拔出或复位2～4号机；或上电时瞬时停电。', '读取公共信息找出出错CPU并排除其错误；拆除不支持的CPU；不要复位或拔出2～4号机；检查电源。', 'MULTI CPU DOWN'],
+  ['PLC', 'Q', '7002', 'CPU đích không phản hồi lúc khởi tạo', '多CPU宕机（初始通信无响应）', 'Trong giao tiếp khởi tạo, CPU đích không phản hồi, hoặc lắp CPU không hỗ trợ hệ nhiều CPU.', 'Thay/tháo CPU không hỗ trợ. Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '初始通信时目标CPU无响应，或装了不支持多CPU的CPU。', '更换或拆除不支持的CPU。复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MULTI CPU DOWN'],
+  ['PLC', 'Q', '7003', 'CPU đích không phản hồi', '多CPU宕机（无响应）', 'Ở giai đoạn giao tiếp khởi tạo, CPU đích không phản hồi.', 'Reset CPU rồi chạy lại; nếu lỗi lặp lại thì phần cứng hỏng, liên hệ đại lý Mitsubishi.', '初始通信阶段目标CPU无响应。', '复位CPU后重新运行；若仍重复出现，则为硬件故障，请联系三菱代理商。', 'MULTI CPU DOWN'],
+  ['PLC', 'Q', '7004', 'Lỗi dữ liệu giao tiếp giữa các CPU', '多CPU间数据错误', 'Có lỗi dữ liệu khi giao tiếp giữa các CPU trong hệ nhiều CPU.', 'Kiểm tra cấu hình hệ thống; nếu đúng thì nghi CPU hỏng, thay CPU hoặc liên hệ Mitsubishi.', '多CPU系统中CPU间通信发生数据错误。', '检查系统配置；配置无误则可能CPU故障，更换CPU或联系三菱。', 'MULTI CPU DOWN'],
+  ['PLC', 'Q', '7020', 'CPU khác báo lỗi', '其他CPU出错', 'Một CPU không cài \'dừng tất cả khi lỗi\' bị lỗi; CPU không lỗi phát hiện ra.', 'Đọc thông tin chung để biết CPU nào lỗi, kiểm tra và xử lý lỗi ở CPU đó (PLC CPU hoặc Motion CPU).', '未设为“停止错误时全部停止”的CPU发生错误，由其他正常CPU检测到。', '读取公共信息确认出错CPU，检查并排除该CPU（PLC CPU或运动CPU）的错误。', 'MULTI CPU ERROR'],
+  ['PLC', 'Q', '7030', 'Số CPU lắp nhiều hơn tham số', 'CPU配置错误（数量过多）', 'Số CPU lắp ở các slot CPU nhiều hơn số CPU cài trong Multiple CPU Setting.', 'Cho số CPU cài trong tham số bằng số CPU lắp thực; kiểm tra I/O Assignment cho khớp.', 'CPU槽中安装的CPU数多于多CPU设置中的数量。', '使参数中的CPU数与实际安装数一致，并使I/O分配与之相符。', 'CPU LAY ERROR'],
+  ['PLC', 'Q', '7031', 'Lỗi gán CPU', 'CPU配置错误（分配）', 'Có lỗi gán trong phạm vi số CPU cài ở Multiple CPU Setting.', 'Cho số CPU cài bằng số CPU lắp (tính cả slot CPU trống); I/O Assignment khớp cấu hình CPU thực.', '在多CPU设置的CPU数量范围内发生分配错误。', '使设置的CPU数与实际（含空CPU槽）一致，并使I/O分配与实际CPU配置相符。', 'CPU LAY ERROR'],
+  ['PLC', 'Q', '7035', 'CPU lắp sai slot', 'CPU安装位置错误', 'CPU được lắp vào slot không cho phép lắp CPU.', 'Lắp CPU vào slot hợp lệ và cắm chắc chắn.', 'CPU被安装在不允许安装CPU的槽位。', '将CPU安装到允许的槽位并插牢。', 'CPU LAY ERROR'],
+  ['PLC', 'Q', '7036', 'Số CPU (host) không khớp vị trí', 'CPU号与位置不符', 'Số CPU của máy này cài trong Multiple CPU Setting không khớp số CPU theo vị trí lắp.', 'Sửa số CPU host trong Multiple CPU Setting cho đúng vị trí lắp.', '多CPU设置中的本机CPU号与安装位置决定的CPU号不一致。', '将多CPU设置中的本机CPU号改为与安装位置一致。', 'CPU LAY ERROR'],
+  ['PLC', 'Q', '9000', 'Báo động (annunciator F)', '信号报警器（F）', 'Chương trình đã bật một annunciator F; **** là số F.', 'Đọc thông tin riêng để biết số F, tra chương trình xem F đó bật khi nào và xử lý nguyên nhân trên máy.', '程序将信号报警器F置ON；****为报警器编号。', '读取个别信息确认F编号，在程序中查明其置ON条件并排除设备原因。', 'F****'],
+  ['PLC', 'Q', '9010', 'Lệnh CHK phát hiện lỗi', 'CHK检测错误', 'Lệnh CHK phát hiện lỗi; các số trong thông báo cho biết tiếp điểm và cuộn dây liên quan. CPU vẫn chạy.', 'Đọc thông tin riêng để lấy số lỗi, kiểm tra phần chương trình và thiết bị tương ứng.', 'CHK指令检测到错误，信息中的数字表示相关触点和线圈。CPU继续运行。', '读取个别信息获取错误编号，检查对应程序及设备。', '<CHK>ERR ***-***']
+].map(([hang, dong, ma, vi, zh, nn, xl, nnZh, xlZh, en]) => {
+  const z = TT_LOI_ZH[dong + '|' + ma] || [];
+  return { hang, dong, ma, vi, zh, nn, xl, nnZh: nnZh || z[0] || '', xlZh: xlZh || z[1] || '', en: en || '', hsx: TT_HSX[dong] || 'KHAC' };
+});
 const mlDS = () => (S.base.maLoi || []).filter((x) => x.hoatDong);
 const mlChuan = (v) => String(v || '').toUpperCase().replace(/[\s.\-_]/g, '');
 // Mã đã bỏ số 0 đứng đầu mỗi cụm số: ERR02 → ERR2, AL001 → AL1, A.0B0 → AB0 (giữ nguyên chữ)
@@ -18540,14 +18720,18 @@ const mlSo = (v) => mlChuan(v).replace(/(^|[^0-9])0+(?=\d)/g, '$1');
 function ttLoiDaGap(ma) {
   const k = mlChuan(ma);
   if (k.length < 3) return [];
-  return (S.V.cvAll || []).filter((x) => [x.tieuDe, x.moTa, x.nguyenNhan, x.ketQua].some((v) => mlChuan(v).indexOf(k) >= 0))
+  // Mã chỉ có số (PLC, vd 2110): phải đứng riêng và cùng câu có chữ PLC/CPU, tránh khớp nhầm "1000 miếng/phút"
+  const so = /^\d+$/.test(k) ? new RegExp('(^|\\D)' + k + '(\\D|$)') : null;
+  const hop = (v) => so ? so.test(String(v || '')) && /PLC|CPU/i.test(String(v || '')) : mlChuan(v).indexOf(k) >= 0;
+  return (S.V.cvAll || []).filter((x) => [x.tieuDe, x.moTa, x.nguyenNhan, x.ketQua].some(hop))
     .sort((a, b) => String(b.lucTao).localeCompare(String(a.lucTao))).slice(0, 5);
 }
 function ttLoiTim(q, loc, loai) {
   const k = String(q || '').trim().toLowerCase(), kc = mlChuan(q), ks = mlSo(q);
   const hop = (x) => (loc === 'all' || loc === x.hsx) && (!loai || loai === 'all' || loai === x.hang);
   const built = loc === 'nm' ? [] : TT_LOI.filter(hop).filter((x) => !k || mlChuan(x.ma).indexOf(kc) >= 0 || (ks && mlSo(x.ma).indexOf(ks) >= 0)
-    || [x.vi, x.zh, x.nn, x.xl, x.dong, TT_HANG_TEN[x.hsx]].some((v) => String(v).toLowerCase().indexOf(k) >= 0));
+    || (x.en && kc.length >= 3 && mlChuan(x.en).indexOf(kc) >= 0)
+    || [x.vi, x.zh, x.nn, x.xl, x.nnZh, x.xlZh, x.en, x.dong, TT_DONG_TEN[x.dong], TT_HANG_TEN[x.hsx]].some((v) => String(v).toLowerCase().indexOf(k) >= 0));
   // Khớp đúng mã thì lên đầu
   built.sort((a, b) => (mlSo(b.ma) === ks) - (mlSo(a.ma) === ks));
   // Ghi chú của nhà máy không gắn hãng nên luôn hiện, trừ khi đang lọc đúng một hãng
@@ -18562,10 +18746,10 @@ function ttLoiCard(x) {
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <b class="mono" style="font-size:17px">${esc(x.ma)}</b>
       <span class="pill p-cho">${esc(TT_HANG_TEN[x.hsx] || '')} ${esc(TT_DONG_TEN[x.dong] || x.dong)}</span>
-      <span class="code">${x.hang === 'BT' ? t('ttLoi_bt') : t('ttLoi_sv')}</span></div>
+      <span class="code">${x.hang === 'PLC' ? 'PLC' : t(x.hang === 'BT' ? 'ttLoi_bt' : 'ttLoi_sv')}</span>${x.en ? `<span class="code">${esc(x.en)}</span>` : ''}</div>
     <div style="margin-top:4px"><b>${esc(x.vi)}</b> <span class="zi" lang="zh-CN">${esc(x.zh)}</span></div>
-    <dl class="kv kvwide" style="margin-top:8px"><dt>${t('ttLoiNguyenNhan')}</dt><dd>${esc(x.nn)}</dd>
-      <dt>${t('ttLoiXuLy')}</dt><dd>${esc(x.xl)}</dd></dl>
+    <dl class="kv kvwide" style="margin-top:8px"><dt>${t('ttLoiNguyenNhan')}</dt><dd>${svH(x.nn, x.nnZh)}</dd>
+      <dt>${t('ttLoiXuLy')}</dt><dd>${svH(x.xl, x.xlZh)}</dd></dl>
     ${nm.length ? `<div class="note" style="margin-top:10px"><b>${t('ttLoiNhaMay')}</b>${nm.map((n) => `<div style="margin-top:4px">${svH(n.cachXuLy, n.cachXuLyDich)}
       <button class="lnkbtn" data-act="mlSua" data-id="${esc(n.id)}">${IC.edit}</button></div>`).join('')}</div>` : ''}
     ${gap.length ? `<div class="help" style="margin-top:8px"><b>${t('ttLoiDaGap')}</b> — ${t('ttLoiDaGapN', { n: gap.length })}
@@ -18748,7 +18932,7 @@ VIEWS.tlTb = {
     return o + `<div class="note" style="margin-bottom:12px">${t('ttLoiCanh')}</div>
       <div class="tools"><div class="searchbox">${IC.search}<input class="inp" id="ttLoiQ" type="search" value="${esc(p.loi.q)}" placeholder="${esc(tp('ttLoiPh'))}" autocomplete="off"></div>
       <div class="hscroll stchips">${[['all', 'ttLoi_all'], ['MIT', 'ttLoi_mit'], ['INV', 'ttLoi_inv'], ['DEL', 'ttLoi_del'], ['PAN', 'ttLoi_pan'], ['YAS', 'ttLoi_yas'], ['nm', 'ttLoi_nm']].map(([v, k]) => `<button class="chip${p.loi.loc === v ? ' on' : ''}" data-act="ttLoiLoc" data-v="${v}">${esc(tv(k))}</button>`).join('')}</div>
-      <div class="hscroll stchips" style="margin-top:6px">${[['all', 'ttLoi_loaiAll'], ['BT', 'ttLoi_bt'], ['SV', 'ttLoi_sv']].map(([v, k]) => `<button class="chip${(p.loi.loai || 'all') === v ? ' on' : ''}" data-act="ttLoiLoai" data-v="${v}">${esc(tv(k))}</button>`).join('')}</div></div>
+      <div class="hscroll stchips" style="margin-top:6px">${[['all', 'ttLoi_loaiAll'], ['BT', 'ttLoi_bt'], ['SV', 'ttLoi_sv'], ['PLC', 'ttLoi_plc']].map(([v, k]) => `<button class="chip${(p.loi.loai || 'all') === v ? ' on' : ''}" data-act="ttLoiLoai" data-v="${v}">${esc(tv(k))}</button>`).join('')}</div></div>
       <div id="ttLoiBody" style="margin-top:12px">${ttLoiBody(p.loi)}</div>
       ${hoiDong('ttLoiNguon', null, 'margin-top:10px')}`;
   },
