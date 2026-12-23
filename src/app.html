@@ -1793,6 +1793,55 @@ h1.cvh .zh2{font-size:.8em;margin-top:4px}
   .bar .ttl b{font-size:21px}
   .bar .ttl small{font-size:17px}
 }
+/* ---------- Mô hình 3D (v2.113) ---------- */
+.x3dnut{float:right;margin:0 0 4px 8px}.x3dnut~.cvh{clear:right}
+.x3dso{display:grid;grid-template-columns:27fr 28fr 22fr 23fr;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.x3dso>div{padding:8px 4px 8px 9px;min-width:0;line-height:1.3}.x3dso>div+div{border-left:1px solid var(--line)}
+.x3dso span,.x3dso small{display:block;font-size:11px;color:var(--ink2);white-space:nowrap}.x3dso span .zi{display:inline;margin-left:.3em;font-size:10.5px}.x3dso small .zi{display:none}
+.x3dso b{display:block;font-size:14.5px;overflow-wrap:anywhere}.x3dso b .zi{display:none}.x3dso .chay b{color:var(--green)}
+.x3dbar{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.x3dbar .chip{min-height:38px;flex:none}.x3dbar .chip b{font-family:var(--f-mono);margin-right:3px}
+.x3dwrap{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.x3dcho{position:relative;height:44vh;min-height:290px;max-height:460px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--soft)}
+.x3dcho>.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.x3dgoc,.x3dgoc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.x3dgoc canvas{cursor:grab}.x3dgoc canvas:active{cursor:grabbing}
+.x3dnhan{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.x3dl,.x3dm{position:absolute;left:0;top:0;pointer-events:auto;border:0;white-space:nowrap;text-align:left;line-height:1.2;font-weight:600;box-shadow:0 1px 4px rgba(10,20,40,.28)}
+.x3dl>span>span,.x3dm>span>span,.x3dl small,.x3dm small{display:block}.x3dl small,.x3dm small{font-family:var(--f-zh);font-size:10.5px;font-weight:500}
+.x3dl{display:flex;align-items:center;gap:7px;background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px 4px 4px;font-size:12px}
+.x3dl b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:#1E5EEA;color:#fff;font-family:var(--f-mono);font-size:13px}.x3dl small{color:var(--ink2)}
+.x3dm{background:#0F1B2D;color:#fff;border-radius:6px;padding:3px 7px;font-size:11.5px}.x3dm small{color:#B4C2D6}
+.x3dl.on{background:#1E5EEA;color:#fff}.x3dl.on small{color:#DCE6FA}.x3dm.on{background:#1E5EEA}.x3dm.on small{color:#DCE6FA}
+.x3dgoc.gon .x3dl{padding:1px;border-radius:7px}.x3dgoc.gon .x3dl b{min-width:21px;height:21px;font-size:12px}.x3dgoc.gon .x3dl>span{display:none}.x3dnhan.toi .x3dm:not(.on){box-shadow:0 0 0 1px #3A4D69}
+.x3dhoi{position:absolute;right:10px;top:10px;z-index:2}.x3dzoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px;z-index:2}
+.x3dzoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}
+.x3dcc{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:8px}
+.x3dcc button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:10px;min-height:44px;padding:4px 0;font-size:12px;letter-spacing:-.01em;font-weight:600;line-height:1.2}
+.x3dcc .zi{display:block;margin:0;font-size:11px;font-weight:500;color:inherit;opacity:.8}.x3dcc button.on{background:var(--brand-bg);border-color:var(--brand);color:var(--brand)}
+.x3ddan{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:13px;margin-bottom:8px;color:var(--ink3)}.x3ddan button{border:0;background:none;padding:0;color:var(--brand);font-weight:600;min-height:28px}
+.x3dben h2{margin:0;font-size:18px;line-height:1.3}.x3dben h2 .zi{display:block;margin:0;font-size:14px;font-weight:500}.x3dben h2 i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.x3dben>p{margin:8px 0 0;font-size:14px}.x3dben>p .zi{display:block;margin:3px 0 0;font-size:13px}.x3dben h3{margin:18px 0 6px;font-size:13px;color:var(--ink2);font-weight:600}
+.x3dben .x3dma{display:inline-block;margin-top:8px;font-family:var(--f-mono);font-weight:700;font-size:15px;background:var(--soft);border-radius:8px;padding:5px 10px;overflow-wrap:anywhere;user-select:all}
+.x3dben dl{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr);gap:8px 14px;margin:12px 0 0;font-size:14px}
+.x3dben dt{color:var(--ink2)}.x3dben dt .zi,.x3dben dd .zi{display:block;margin:0;font-size:12px;font-weight:400}.x3dben dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.x3dds{display:grid;gap:4px}
+.x3dds button{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 10px;font-size:13.5px;font-weight:600;min-height:42px;text-align:left;line-height:1.25}
+.x3dds button>span{min-width:0;flex:1}.x3dds .zi{display:block;margin:0;font-size:12px;font-weight:400}.x3dds em{font-style:normal;font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--ink2);text-align:right;flex:none;max-width:52%;overflow-wrap:anywhere}
+.x3dds i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(0,0,0,.15)}.x3dds em.qua{color:var(--red)}.x3dds button.trong{color:var(--ink3);background:none}
+.x3dds.hai{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (hover:hover){.x3dds button:hover{border-color:var(--brand)}}
+@media (max-width:374px){.x3dso{grid-template-columns:1fr 1fr}.x3dso>div:nth-child(3){border-left:0}.x3dso>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (min-width:1024px){
+  .x3dso{grid-template-columns:repeat(4,minmax(0,1fr))}.x3dso>div{padding:9px 16px}.x3dso b{font-size:18px}.x3dso span,.x3dso small{font-size:12px}
+  #x3dDoan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible}
+  #x3dDoan .chip{white-space:normal;text-align:left;border-radius:10px;padding:6px 8px;font-size:12.5px;line-height:1.25}#x3dDoan .zi{display:block;margin:0;font-size:11px}
+  .x3dwrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .x3dtrai{position:sticky;top:calc(var(--bar-h) + 12px)}
+  .x3dcho{height:calc(100vh - 366px);min-height:380px;max-height:none}
+  .x3dcc{display:flex}.x3dcc button{padding:4px 16px;font-size:13px}
+}
+@media (min-width:1340px){#x3dDoan{grid-template-columns:auto repeat(9,minmax(0,1fr))}.x3dcho{height:calc(100vh - 318px);min-height:400px}}
 </style>
 </head>
 <body>
@@ -2144,7 +2193,10 @@ const LIB = {
   h5q: 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
   qr: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
   // Chụp tờ in thành ảnh để ghép file PDF trên điện thoại (v2.101); như hai thư viện trên, mở một lần có mạng là app giữ lại dùng khi mất mạng
-  h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+  h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  // Mô hình 3D (v2.113): r147 là bản cuối còn OrbitControls dạng script thường; chỉ tải khi mở màn 3D
+  three: 'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',
+  orbit: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js'
 };
 
 // ===================== Từ điển song ngữ =====================
@@ -2923,6 +2975,7 @@ const HAN_CHE = new Set(['cvNew', 'list', 'kho', 'khoNhap', 'khoNhac', 'khoMin',
 // phụ trợ) thì mở được màn Thiết bị để xem — chỉ xem, các nút thêm / sửa / xuất vẫn theo quyền riêng (v2.62)
 const xemTB = () => xemHet() || can('xemsx') || can('xemhcd');
 const xemDuoc = (v) => (v === 'sp' || v === 'spXem' ? can('xemsp') : v === 'spSua' ? can('xemsp') && can('suasp') : v === 'sx' ? can('xemkh')
+  : v === 'x3d' ? xemHet() || can('xemsx')
   : xemHet() || !HAN_CHE.has(v) || (v === 'list' && xemTB()));
 // Thanh tab điện thoại: Trang chủ · Thiết bị · [Quét] · Công việc · Điện/Nước (Cá nhân: nút tròn góc trên). Máy tính: sidebar bên trái.
 // Tài khoản kỹ thuật: Trang chủ · Bảo dưỡng · [Quét] · Sửa chữa · Điện/Nước
@@ -2935,7 +2988,7 @@ const xemDuoc = (v) => (v === 'sp' || v === 'spXem' ? can('xemsp') : v === 'spSu
 // v2.86: nhóm Sản xuất gom màn Sản xuất (ca, chạy / dừng, đổi mã, khí nén, nhập kế hoạch), Sản phẩm, Máy nén khí
 const NHOM = [
   ['nhomViec', [['cv', 'navCV', 'list'], ['ngt', 't_ngt', 'check'], ['list', 'navMay', 'gear'], ['kho', 'navKho', 'box']]],
-  ['nhomSX', [['sx', 't_sx', 'cal'], ['sp', 'navSP', 'list'], ['mnk', 'navMNK', 'drop']]],
+  ['nhomSX', [['sx', 't_sx', 'cal'], ['x3d', 't_x3d', 'box'], ['sp', 'navSP', 'list'], ['mnk', 'navMNK', 'drop']]],
   ['nhomDien', [['dien', 'navDien', 'bolt']]],
   ['nhomNS', [['tc', 'navTC', 'clock'], ['truc', 'navTruc', 'users']]],
   ['nhomCC', [['kd', 't_kd', 'check'], ['tlTb', 't_tlTb', 'img'], ['tt', 't_tt', 'wrench']]],
@@ -2998,7 +3051,7 @@ const TAB_OF = { chuyen: 'list', chEdit: 'list', lkChuyen: 'list', lkNhap: 'list
   tcGhi: 'tc', tcXem: 'tc', tcThang: 'tc', tcCfg: 'tc', tlCfg: 'me', tlGan: 'me', tlDS: 'me',
   trucGhi: 'truc', trucTong: 'truc', phanCa: 'truc', trucNguoi: 'truc', khoNhac: 'kho', khoMin: 'kho', datMua: 'kho', dmDS: 'kho', dmXem: 'kho',
   kd: 'list', kdEdit: 'list', kdGhi: 'list', kdXem: 'list', tt: 'list', ttLoiEdit: 'list', tlTb: 'list', ngt: 'cv', ngtGhi: 'cv', ngtXem: 'cv',
-  mnkGhi: 'mnk', mnkDS: 'mnk', spXem: 'sp', spSua: 'sp', sxCa: 'sx', sxDoi: 'sx', sxChuyen: 'sx', khNhap: 'sx', sxLs: 'sx', sxTuan: 'sx' };
+  mnkGhi: 'mnk', mnkDS: 'mnk', spXem: 'sp', spSua: 'sp', sxCa: 'sx', sxDoi: 'sx', sxChuyen: 'sx', khNhap: 'sx', sxLs: 'sx', sxTuan: 'sx', x3d: 'sx' };
 const topV = () => S.stack[S.stack.length - 1];
 const isWide = () => window.matchMedia && window.matchMedia('(min-width:1024px)').matches;
 function initials(n) { const w = String(n || '?').trim().split(/\s+/); return (w.length > 1 ? w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); }
@@ -3039,10 +3092,11 @@ function render() {
 }
 // Vẽ lại nhưng không phá ô đang gõ
 // Chỉ vẽ lại các màn hiển thị dữ liệu; màn đang nhập liệu (sửa máy, báo tin…) giữ nguyên
-const LIVE_VIEWS = ['home', 'cal', 'list', 'chuyen', 'lkChuyen', 'hist', 'may', 'queue', 'sync', 'dien', 'me', 'duyet', 'cv', 'cvView', 'cvLap', 'sx', 'ns'];
+const LIVE_VIEWS = ['home', 'cal', 'list', 'chuyen', 'lkChuyen', 'hist', 'may', 'queue', 'sync', 'dien', 'me', 'duyet', 'cv', 'cvView', 'cvLap', 'sx', 'ns', 'x3d'];
 function softRender() {
   const a = document.activeElement, cur = topV();
   if (!cur || LIVE_VIEWS.indexOf(cur.v) < 0) { renderSync(); return; }
+  if (cur.v === 'x3d' && X3D.dangKeo) { renderSync(); return; }      // đang xoay mô hình: đừng giật hình khỏi tay
   if (a && $('#main') && $('#main').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { renderSync(); return; }
   if ($('#main')) render();
 }
@@ -3567,7 +3621,7 @@ function dskDien() {
   return dskSec('dkDien', 'dien', 'bolt', 'nhomDien', '', dskHang(h), 'data-act="tab" data-v="dien"');
 }
 // Màu từng mục (lối tắt, thanh bên): cùng màu với khối trên trang chủ
-const DSK_MAU = { sx: 'sx', sp: 'sx', mnk: 'sx', nhanDinh: 'sx', list: 'tb', kd: 'tb', tlTb: 'tb', tt: 'tb', cal: 'bd', ngt: 'bd', kho: 'kho', cv: 'cv', dien: 'dien', tc: 'ns', truc: 'ns', me: 'ht' };
+const DSK_MAU = { sx: 'sx', x3d: 'sx', sp: 'sx', mnk: 'sx', nhanDinh: 'sx', list: 'tb', kd: 'tb', tlTb: 'tb', tt: 'tb', cal: 'bd', ngt: 'bd', kho: 'kho', cv: 'cv', dien: 'dien', tc: 'ns', truc: 'ns', me: 'ht' };
 // Thanh bên máy tính: Sản xuất trước, rồi Thiết bị · Bảo dưỡng · Kho linh kiện · Công việc (điện thoại "Thêm" giữ thứ tự cũ)
 const DSK_NHOM = ['nhomSX', 'nhomViec', 'nhomDien', 'nhomNS', 'nhomCC', 'nhomHT'], DSK_VIEC = ['list', 'cal', 'kho', 'cv', 'ngt', 'nhanDinh'];
 const nhomDSDk = () => nhomDS().slice().sort((a, b) => DSK_NHOM.indexOf(a[0]) - DSK_NHOM.indexOf(b[0]))
@@ -4770,7 +4824,7 @@ VIEWS.chuyen = {
     const c = S.V.chByMa[p.ma];
     if (!c) return `<div class="card empty">${t('notFound')}</div>`;
     const today = TODAY(), a = mayCuaCh(c.ma), s = chTomTat(c.ma, today);
-    let o = `<div class="card pad chhead"><span class="code">${esc(mh(c.ma))}</span>${c.maHT ? ` <span class="code">${esc(c.ma)}</span>` : ''}${c.maTaiSan && c.maTaiSan !== c.ma ? ` <span class="code">${esc(c.maTaiSan)}</span>` : ''}
+    let o = `<div class="card pad chhead">${X3D_MAY[c.ma] && xemDuoc('x3d') ? `<button class="btn ghost sm x3dnut" data-act="x3dMo" data-ma="${esc(c.ma)}">${IC.box} ${t('x3dXem')}</button>` : ''}<span class="code">${esc(mh(c.ma))}</span>${c.maHT ? ` <span class="code">${esc(c.ma)}</span>` : ''}${c.maTaiSan && c.maTaiSan !== c.ma ? ` <span class="code">${esc(c.maTaiSan)}</span>` : ''}
       <h1 class="cvh">${esc(c.ten || c.ma)}${c.tenZh ? `<span class="zh2" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}</h1>
       <div class="sub">${esc(c.viTri || '')}${c.viTri ? ' · ' : ''}${tv('chSoMay', { n: s.n })}${s.qua ? ` · <b class="warnx">${tv('chQua', { n: s.qua })}</b>` : ''}</div></div>`;
     o += chSpHtml(c) + khChHtml(c);
@@ -15745,6 +15799,7 @@ VIEWS.sx = {
     if (!srvOld('sx86')) { const ym = khBay().slice(0, 7);
       h += sxTile('mt-indigo', 'clock', 'mSxLs', `${+ym.slice(5)}<small>/${ym.slice(0, 4)}</small>`, t('mSxLsSub'), 'data-act="go" data-v="sxLs" id="khTileLs"'); }
     h += khtTile();
+    if (xemDuoc('x3d')) h += sxTile('mt-sky', 'box', 't_x3d', `${Object.keys(X3D_MAY).length}<small> ${esc(tv('khMay'))}</small>`, t('x3dTileSub'), 'data-act="go" data-v="x3d" id="khTile3D"');
     if (sua) { const moi = kh.ca.slice().sort((a, b) => String(b.capNhat || '').localeCompare(String(a.capNhat || '')))[0];
       h += sxTile('mt-cyan', 'dl', 'khNhapBtn', `${kh.ca.length}<small> ${esc(tv('mSxCa'))}</small>`, moi && moi.tep ? t('khFileTen', { f: moi.tep }) : t('khChuaNhap'), 'data-act="go" data-v="khNhap" id="khTileNhap"'); }
     h += '</div>';
@@ -23653,6 +23708,153 @@ Object.assign(ACT, {
     const tt = $('.toast'); if (tt) tt.remove();
     await saveFile(blob, 'Linh-kien-cho-tao-ma_' + TODAY() + '.xlsx');
   }
+});
+
+// ===================== Mô hình 3D · 3D模型 (v2.113) =====================
+// Máy dựng theo bản vẽ của nhà sản xuất, mỗi máy một file src/may3d-<mã chuyền>.js; thêm file là màn này tự nhận.
+// Kích thước, mã cụm, vật liệu lấy từ bản vẽ; số vận hành lấy từ dữ liệu app đang có, không gọi thêm máy chủ.
+// Tốc độ là số trong sổ thiết bị, chạy / dừng là theo KẾ HOẠCH CA; app chưa nối cảm biến / PLC nên không có số đo tức thời.
+/*@@MAY3D@@*/
+Object.assign(TITLES, { x3d: 't_x3d' });
+Object.assign(TX, {
+  t_x3d: ['Mô hình 3D', '3D模型'], x3dXem: ['Xem 3D', '3D查看'], x3dTileSub: ['Dựng theo bản vẽ, kèm thông số', '按图纸建模，附参数'],
+  x3dToan: ['Toàn máy', '整机'], x3dDoanN: ['Đoạn {n}', '第{n}段'],
+  x3dThang: ['Nhìn thẳng', '正视'], x3dNhan: ['Nhãn tên', '标签'], x3dVL: ['Vật liệu', '材料'], x3dDong: ['Chuyển động', '动画'],
+  x3dPhong: ['Phóng to', '放大'], x3dThu: ['Thu nhỏ', '缩小'], x3dVeGiua: ['Về góc nhìn đầu', '重置视角'],
+  x3dDangTai: ['Đang tải mô hình 3D…', '正在加载3D模型…'], x3dLoi: ['Không tải được thư viện 3D. Lần đầu mở cần có mạng.', '3D库加载失败，首次打开需要联网。'], x3dThuLai: ['Thử lại', '重试'],
+  x3dKhongHT: ['Trình duyệt này không hiển thị được 3D. Vẫn xem được thông số bên dưới.', '此浏览器不支持3D，仍可查看下方参数。'],
+  x3dTrangThai: ['Trạng thái', '状态'], x3dChay: ['Chạy', '开机'], x3dDung: ['Dừng', '停机'], x3dChuaKH: ['Chưa có kế hoạch ca', '无班次计划'], x3dTheoCa: ['theo kế hoạch', '按计划'], x3dCa: ['Kế hoạch ca', '班次计划'],
+  x3dTocDo: ['Tốc độ', '速度'], x3dMp: ['miếng/phút', '片/分钟'], x3dSize: ['Size', '规格'], x3dSizeDV: ['mm', '毫米'], x3dKhi: ['Khí nén', '用气'], x3dKhiDV: ['m³/phút', 'm³/分钟'],
+  x3dKT: ['Kích thước máy', '整机尺寸'], x3dKTv: ['dài {d} m, cao {c} m', '长{d}米，高{c}米'], x3dVLToc: ['Tốc độ dải vật liệu', '材料线速度'], x3dVLTocV: ['khoảng {v} m/phút ({n} miếng × {b} mm)', '约{v}米/分钟（{n}片×{b}mm）'],
+  x3dBanVe: ['Bản vẽ', '图纸'], x3dSua: ['Sửa chữa đang mở', '未完成维修'], x3dBD: ['Bảo dưỡng', '保养'], x3dMo: ['Mở hồ sơ chuyền', '打开产线档案'],
+  x3dVLs: ['Vật liệu chạy trên máy', '机上材料'], x3dVLqua: ['Vật liệu qua đoạn này', '经过本段的材料'], x3dNhom: ['Tìm cụm trên máy', '按类型查找'], x3dKhoi: ['Thiết bị trên chuyền', '产线设备'],
+  x3dKhoiKhong: ['Bản vẽ không có khối này nên mô hình không vẽ.', '图纸未包含该类设备，模型中未画出。'],
+  x3dDai: ['Dài', '长度'], x3dCao: ['Cao', '高度'], x3dTu: ['Tính từ đầu vào', '距入料端'], x3dTuV: ['{a} → {b} m', '{a} → {b} 米'], x3dCum: ['Cụm máy trong đoạn', '本段机构'], x3dPhu: ['Con lăn kéo, hút, khí', '牵引、吸口、气源'],
+  x3dViTri: ['Vị trí trên máy', '在机位置'], x3dViTriV: ['{x} m từ đầu vào, cao {y} m', '距入料端{x}米，高{y}米'],
+  x3dMaGhi: ['Mã cụm trên bản vẽ. Đối chiếu tem máy trước khi đặt hàng.', '图纸上的部件号，订购前请核对机上铭牌。'],
+  x3dKho: ['Khổ', '幅宽'], x3dUoc: ['khoảng {v} mm (ước lượng)', '约{v}mm（估算）'], x3dCuon: ['Cuộn to nhất', '最大卷径'], x3dDuong: ['Đi qua các cụm', '经过的机构'], x3dKhongCo: ['Chưa có máy nào được dựng 3D.', '暂无3D模型。'],
+  x3dl_cat: ['Dao, ép, hàn', '切刀·压合站'], x3dl_keo: ['Phun, quét keo', '喷胶·刮胶'], x3dl_jp: ['Chỉnh lệch', '纠偏器'], x3dl_cam: ['Camera', '相机'], x3dl_banh: ['Bánh chuyển, trống', '转移轮·转鼓'], x3dl_gap: ['Gấp, dán miệng gói', '折叠·快易贴'],
+  x3dl_xa: ['Trục xả cuộn', '放卷轴'], x3dl_noi: ['Nối cuộn', '接料机构'], x3dl_tru: ['Giàn trữ', '储料架'], x3dl_bang: ['Băng tải, băng hút', '输送带·吸附带'], x3dl_loai: ['Loại phế', '剔废'], x3dl_xep: ['Xếp chồng, băng ra', '理片·出料'],
+  x3dl_lk: ['Lô kéo', '牵引辊'], x3dl_tay: ['Tay căng', '张力臂'], x3dl_hut: ['Miệng hút', '吸口'], x3dl_khi: ['Lọc khí', '气源处理'], x3dl_khac: ['Cụm khác', '其他'],
+  x3dH1: ['Kéo để xoay, lăn chuột hoặc chụm hai ngón để phóng to. Bấm vào cụm máy, vật liệu hoặc tấm lưng máy để xem thông số.', '拖动旋转，滚轮或双指缩放。点击机构、材料或背板查看参数。'],
+  x3dH2: ['Hình dựng theo bản vẽ {v} (số xuất xưởng {s}). Vị trí dọc máy, chiều cao, đường kính lô và đường đi của vật liệu đo từ bản vẽ. Bản vẽ chỉ có mặt phía người vận hành, nên bề dày khung phía sau, độ nhô của từng cụm và khổ vật liệu ghi dấu ≈ là ước lượng. Sản phẩm chạy trên hình là minh hoạ, chậm hơn thật nhiều lần.',
+    '模型按图纸 {v}（出厂编号 {s}）建立，沿机长位置、高度、辊径和走料路线取自图纸。图纸只有操作侧立面，因此机架后侧深度、各机构凸出量及标 ≈ 的材料幅宽为估算。产品运动仅为示意，比实际慢很多。'],
+  x3dH3: ['Tốc độ, khí nén lấy từ sổ thiết bị. Chạy / dừng theo kế hoạch ca, không phải số đo trực tiếp trên máy.', '速度、用气取自设备台账。开/停按班次计划，非现场实时测量。']
+});
+const X3D_NHOM = ['cat', 'keo', 'jp', 'cam', 'banh', 'gap', 'xa', 'noi', 'tru', 'bang', 'loai', 'xep', 'lk', 'tay', 'hut', 'khi', 'khac'], X3D_PHU = new Set(['lk', 'tay', 'hut', 'khi']);
+const X3D_KHOI = { keo: 'keo', chinhlech: 'jp', hutbui: 'hut' };      // khối thiết bị khai trong app → nhóm cụm vẽ trên mô hình
+const x3dM = (mm, n) => (mm / 1000).toFixed(n === undefined ? 1 : n).replace('.', ',');
+const x3dTx = (v) => (Array.isArray(v) ? esc(v[0]) + (v[1] && v[1] !== v[0] ? `<span class="zi" lang="zh-CN">${esc(v[1])}</span>` : '') : esc(v));
+const x3dDl = (ds) => `<dl>${ds.filter((r) => r && r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const x3dNut = (chon, trong, cls) => `<button${cls ? ` class="${cls}"` : ''} data-act="x3dChon" ${Object.keys(chon).map((k) => `data-${k}="${esc(chon[k])}"`).join(' ')}>${trong}</button>`;
+const x3dCums = (d) => Object.values(d.m.cum).sort((a, b) => a.x0 + a.x1 - b.x0 - b.x1);
+const x3dDong1 = (c) => x3dNut({ cum: c.id }, `<span>${x3dTx(c.ten)}</span><em>${c.ma ? esc(c.ma) + '<br>' : ''}${x3dM((c.x0 + c.x1) / 2)} m</em>`);      // số mét tính từ đầu vào
+const x3dVlDong = (d, ds) => `<div class="x3dds">${ds.map(([k, v]) => x3dNut({ vl: k }, `<i style="background:${v.mau}"></i><span>${x3dTx(v.ten)}</span><em>${v.uoc ? '≈ ' : ''}${v.kho} mm</em>`)).join('')}</div>`;
+// Máy đang xem, chuyền tương ứng trong app và trạng thái theo kế hoạch ca. Lựa chọn không còn trên máy thì bỏ.
+function x3dDuLieu(p) {
+  const ma = X3D_MAY[p.ma] ? p.ma : Object.keys(X3D_MAY)[0]; if (!ma) return null;
+  const m = X3D.may(ma), c = S.V.chByMa[ma] || null, o = c && khXem() ? khCaHT() : null, tt = khTrangThai(o);
+  if (p.cum && !m.cum[p.cum]) p.cum = ''; if (p.vl && !m.vl[p.vl]) p.vl = ''; if (p.doan !== undefined && !m.doan[p.doan]) p.doan = undefined;
+  return { ma, m, c, o, kh: tt ? tt.chay.some((x) => x.ma === ma) : null };
+}
+function x3dSoHtml(d) {
+  const c = d.c || {}, o = (cls, k, v, dv) => `<div${cls ? ` class="${cls}"` : ''}><span>${t(k)}</span><b>${v}</b><small>${dv ? t(dv) : ''}</small></div>`;
+  return `<div class="x3dso" id="x3dSo">${o(d.kh ? 'chay' : '', 'x3dTrangThai', d.kh === null ? '—' : t(d.kh ? 'x3dChay' : 'x3dDung'), d.kh === null ? 'x3dChuaKH' : 'x3dTheoCa')}
+    ${o('', 'x3dTocDo', esc(c.tocDoThucTe || c.tocDoChuan || '—'), 'x3dMp')}${o('', 'x3dSize', esc(c.tinhNang || '—'), 'x3dSizeDV')}${o('', 'x3dKhi', c.khiNen ? esc(fmtNum(+c.khiNen, 'raw')) : '—', 'x3dKhiDV')}</div>`;
+}
+// Khối thiết bị khai trong app (máy keo, máy chỉnh lệch…) của chuyền đang xem
+const x3dKhoiHtml = (d, k) => (d.c && k ? `<div id="x3dKhoi" style="margin-top:12px">${chModPanel(d.c, k, chModData(d.ma, TODAY())[k], TODAY(), false)}</div>` : '');
+function x3dBenHtml(d, p) {
+  const { m, c } = d, md = c ? chModData(d.ma, TODAY()) : null, dan = (...ds) => `<div class="x3ddan">${x3dNut({}, t('x3dToan'))}${ds.map((x) => `<span>›</span>${x}`).join('')}</div>`, vls = Object.entries(m.vl);
+  const the = (h, sau) => `<div class="card pad x3dben">${h}</div>${sau || ''}`, h3 = (k) => `<h3>${t(k)}</h3>`;
+  const doanNut = (i) => x3dNut({ doan: i }, t('x3dDoanN', { n: i + 1 }));
+  if (p.cum) {
+    const x = m.cum[p.cum], kh = Object.keys(X3D_KHOI).find((k) => X3D_KHOI[k] === x.loai);
+    return the(`${dan(doanNut(x.d))}<h2>${x3dTx(x.ten)}</h2>${x.ma ? `<span class="x3dma">${esc(x.ma)}</span>` : ''}
+      ${x3dDl(x.ts.map(([k, v]) => [x3dTx(k), x3dTx(v)]).concat([[t('x3dViTri'), t('x3dViTriV', { x: x3dM((x.x0 + x.x1) / 2), y: x3dM((x.y0 + x.y1) / 2) })]]))}
+      ${x.ma && /\d/.test(x.ma) ? `<p class="help" style="margin:12px 0 0">${t('x3dMaGhi')}</p>` : ''}`, md && md[kh] && md[kh].n ? x3dKhoiHtml(d, kh) : '');
+  }
+  if (p.vl) {
+    const v = m.vl[p.vl], qua = x3dCums(d).filter((x) => x.vl.includes(p.vl));
+    return the(`${dan()}<h2><i style="background:${v.mau}"></i>${x3dTx(v.ten)}</h2><p>${x3dTx(v.viec)}</p>
+      ${x3dDl([[t('x3dKho'), v.uoc ? t('x3dUoc', { v: v.kho }) : v.kho + ' mm'], [t('x3dCuon'), x3dTx(v.cuon)], [t('x3dTu'), t('x3dTuV', { a: x3dM(v.x[0]), b: x3dM(v.x[1]) })]])}
+      ${h3('x3dDuong')}<div class="x3dds">${qua.map(x3dDong1).join('')}</div>`);
+  }
+  if (p.loai || p.mod) {
+    const ds = x3dCums(d).filter((x) => x.loai === p.loai), k = p.loai ? 'x3dl_' + p.loai : 'chm_' + p.mod;
+    return the(`${dan()}<h2>${t(k)}</h2>${ds.length ? `<div class="x3dds" style="margin-top:12px">${ds.map(x3dDong1).join('')}</div>` : `<p class="help" style="margin:8px 0 0">${t('x3dKhoiKhong')}</p>`}`, x3dKhoiHtml(d, p.mod));
+  }
+  if (p.doan !== undefined) {
+    const x = m.doan[p.doan], ds = x3dCums(d).filter((y) => y.d === p.doan), ch = ds.filter((y) => !X3D_PHU.has(y.loai)), ph = ds.filter((y) => X3D_PHU.has(y.loai));
+    return the(`${dan()}<h2>${esc(tv('x3dDoanN', { n: p.doan + 1 }))} · ${x3dTx(x.ten)}</h2>
+      ${x3dDl([[t('x3dDai'), x3dM(x.x1 - x.x0, 2) + ' m'], [t('x3dCao'), x3dM(x.cao, 2) + ' m'], [t('x3dTu'), t('x3dTuV', { a: x3dM(x.x0), b: x3dM(x.x1) })]])}
+      ${h3('x3dCum')}<div class="x3dds">${ch.map(x3dDong1).join('')}</div>
+      ${ph.length ? h3('x3dPhu') + `<div class="x3dds">${ph.map(x3dDong1).join('')}</div>` : ''}
+      ${h3('x3dVLqua')}${x3dVlDong(d, vls.filter(([, v]) => v.x[0] < x.x1 && v.x[1] > x.x0))}`);
+  }
+  const today = TODAY(), s = c ? chTomTat(d.ma, today) : null, sua = c ? scCuaCh(d.ma).filter(cvMo).length : 0, sp = c && can('xemsp') && !srvOld('spdang') ? chSpDang(c) : null;
+  const n1 = c ? +(String(c.tocDoThucTe || c.tocDoChuan || '').match(/\d+(?:\.\d+)?/) || [0])[0] : 0, dem = {}; Object.values(m.cum).forEach((x) => { dem[x.loai] = (dem[x.loai] || 0) + 1; });
+  return the(`<h2><span class="mono">${esc(mh(d.ma))}</span>${c ? `<span class="zi" lang="vi" style="font-family:inherit">${esc(c.ten || '')}</span>${c.tenZh ? `<span class="zi" lang="zh-CN">${esc(c.tenZh)}</span>` : ''}` : ''}</h2>
+    ${x3dDl([d.o && d.kh !== null && [t('x3dCa'), `${esc(khNhanVi(d.o))}<span class="zi" lang="zh-CN">${esc(khNhanZh(d.o))}</span>`],
+      sp && [t('chSpDang'), `<span class="mono">${esc(sp.ma)}</span>`], c && [t('ch_tocDoChuan'), esc(c.tocDoChuan || '')],
+      n1 && [t('x3dVLToc'), t('x3dVLTocV', { v: Math.round(n1 * m.buoc / 1000), n: n1, b: m.buoc })], [t('x3dKT'), t('x3dKTv', { d: x3dM(m.tong), c: x3dM(m.cao, 2) })],
+      ...(c ? ['quyCach', 'nhaSX', 'viTri', 'soXuatXuong', 'ngaySX'].map((k) => [t('ch_' + k), x3dTx(String(c[k] || '').split(' · '))]) : []), [t('x3dBanVe'), `<span class="mono">${esc(m.may.banVe)}</span>`],
+      c && [t('x3dSua'), sua ? `<b class="warnx">${sua}</b>` : '0'], s && s.n && [t('x3dBD'), s.qua ? `<b class="warnx">${t('chQua', { n: s.qua })}</b>` : s.nay || s.sap ? t('chSap', { n: s.nay + s.sap }) : t('chOk')]])}
+    ${h3('x3dVLs')}${x3dVlDong(d, vls)}
+    ${h3('x3dNhom')}<div class="x3dds hai" id="x3dNhom">${X3D_NHOM.filter((k) => dem[k]).map((k) => x3dNut({ loai: k }, `<span>${t('x3dl_' + k)}</span><em>${dem[k]}</em>`)).join('')}</div>
+    ${md ? h3('x3dKhoi') + `<div class="x3dds hai" id="x3dKhois">${CH_MOD.map(({ k }) => x3dNut({ mod: k }, `<span>${t('chm_' + k)}</span><em${md[k].qua ? ' class="qua"' : ''}>${md[k].n || '—'}</em>`, md[k].n ? '' : 'trong')).join('')}</div>` : ''}
+    ${c ? `<div class="btns" style="margin-top:14px"><button class="btn" data-act="chuyen" data-ma="${esc(d.ma)}">${t('x3dMo')}</button></div>` : ''}`);
+}
+function x3dGan(p) {
+  const cho = $('#x3dCho'), d = S._x3d; if (!cho || !d) return;
+  const bao = (k, nut) => { let e = cho.querySelector('.empty'); if (!e) { e = document.createElement('div'); e.className = 'empty'; cho.appendChild(e); } e.innerHTML = `<span>${t(k)}</span>` + (nut ? `<button class="btn sm" data-act="x3dLai">${t('x3dThuLai')}</button>` : ''); };
+  if (!X3D.hoTro()) { bao('x3dKhongHT'); return; }
+  if (!window.THREE || !window.THREE.OrbitControls) {
+    bao('x3dDangTai');
+    loadScript(LIB.three).then(() => loadScript(LIB.orbit)).then(() => { if (topV().v === 'x3d') x3dGan(topV().p); }, () => { if (topV().v === 'x3d' && $('#x3dCho')) bao('x3dLoi', 1); });
+    return;
+  }
+  const e = cho.querySelector('.empty'); if (e) e.remove();
+  const th = document.documentElement.dataset.theme, f = x3dBat(d);
+  try {
+    X3D.dat(cho, { ma: d.ma, chon: { doan: p.doan, cum: p.cum, vl: p.vl, loai: p.loai }, nhan: f.nhan, vatLieu: f.vl, thang: f.thang, chay: f.dong, toi: th ? th === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches, khiChon: x3dChon, le: isWide() ? [64, 20, 20, 20] : [40, 10, 10, 10] });
+  } catch (err) { console.warn(err); bao('x3dKhongHT'); }
+}
+// Bốn công tắc của mô hình. Chuyển động: mặc định theo kế hoạch ca (chuyền dừng thì mô hình đứng yên), máy đặt giảm chuyển động thì tắt
+function x3dBat(d) {
+  const f = S.f.x3d || {};
+  return { thang: !!f.thang, nhan: f.nhan !== false, vl: f.vl !== false, dong: f.dong !== undefined ? f.dong : d.kh !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches };
+}
+function x3dChon(o) {
+  const p = topV().p, moi = Object.assign({ doan: undefined, cum: '', vl: '', loai: '', mod: '' }, o);
+  if (moi.mod) moi.loai = X3D_KHOI[moi.mod] || ''; else if (moi.loai) moi.mod = Object.keys(X3D_KHOI).find((k) => X3D_KHOI[k] === moi.loai) || '';
+  if (Object.keys(moi).every((k) => (p[k] === undefined ? '' : p[k]) === (moi[k] === undefined ? '' : moi[k]))) return;
+  Object.assign(p, moi); render();
+}
+VIEWS.x3d = {
+  html(p) {
+    const d = S._x3d = x3dDuLieu(p);
+    if (!d) return `<div class="card empty">${t('x3dKhongCo')}</div>`;
+    const doan = p.cum ? d.m.cum[p.cum].d : p.doan, f = x3dBat(d), chip = (on, chon, trong) => x3dNut(chon, trong, 'chip' + (on ? ' on' : ''));
+    const cc = (k, chu) => `<button class="${f[k] ? 'on' : ''}" data-act="x3dBat" data-k="${k}" aria-pressed="${f[k]}">${t(chu)}</button>`;
+    return `${x3dSoHtml(d)}<div class="x3dbar" id="x3dDoan">${chip(doan === undefined && !p.vl && !p.loai && !p.mod, {}, t('x3dToan'))}${d.m.doan.map((x, i) => chip(doan === i, { doan: i }, `<b>${i + 1}</b> ${x3dTx(x.ngan)}`)).join('')}</div>
+      <div class="x3dwrap"><div class="x3dtrai"><div class="x3dcho" id="x3dCho"><div class="x3dhoi">${hoiNut(['x3dH1', 'x3dH2', 'x3dH3'], { v: d.m.may.banVe, s: d.m.may.soXX })}</div><div class="x3dzoom"><button data-act="x3dZoom" data-k="0.75" aria-label="${esc(tp('x3dPhong'))}">+</button><button data-act="x3dZoom" data-k="1.33" aria-label="${esc(tp('x3dThu'))}">−</button><button data-act="x3dZoom" data-k="0" aria-label="${esc(tp('x3dVeGiua'))}">${IC.home}</button></div></div>
+        <div class="x3dcc" id="x3dCC">${cc('thang', 'x3dThang')}${cc('nhan', 'x3dNhan')}${cc('vl', 'x3dVL')}${cc('dong', 'x3dDong')}</div></div>
+      <div id="x3dBen">${x3dBenHtml(d, p)}</div></div>`;
+  },
+  after(p) {
+    x3dGan(p); const c = $('#x3dDoan .on');                          // điện thoại: đưa nút đoạn đang chọn vào giữa hàng
+    if (c) c.parentNode.scrollLeft = c.offsetLeft - c.parentNode.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
+  }
+};
+document.addEventListener('x3dmat', () => { if (topV() && topV().v === 'x3d') setTimeout(() => { if (topV().v === 'x3d') render(); }, 300); });
+Object.assign(ACT, {
+  x3dMo: (el) => go('x3d', { ma: el.dataset.ma }),
+  // Bấm trong bảng bên: điện thoại cuộn về đầu để thấy cụm vừa chọn trên mô hình
+  x3dChon: (el) => { const s = el.dataset; x3dChon({ doan: s.doan === undefined ? undefined : +s.doan, cum: s.cum || '', vl: s.vl || '', loai: s.loai || '', mod: s.mod || '' }); window.scrollTo(0, 0); },
+  x3dBat: (el) => { const k = el.dataset.k; S.f.x3d = Object.assign({}, S.f.x3d, { [k]: !x3dBat(S._x3d)[k] }); render(); },
+  x3dZoom: (el) => { const k = +el.dataset.k; if (k) X3D.thu(k); else X3D.canhLai(); },
+  x3dLai: () => render()
 });
 
 // Link từ tem QR: ...?m=M001

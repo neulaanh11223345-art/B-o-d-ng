@@ -157,7 +157,7 @@ assert.match(await text('.tabs .tab[data-v="cv"]'), /Sửa chữa/);
 // Đo tủ điện thì có, vì chính kỹ thuật là người đi đo.
 await page.click('.tabs .tab[data-v="them"]'); await wait(600);
 const them7 = await page.locator('#main .row .nm').allTextContents();
-assert.deepEqual(them7, ['Công việc', 'Nghiệm thu sửa chữa', 'Bảo dưỡng', 'Thiết bị', 'Sản xuất', 'Máy nén khí', 'Điện / Nước', 'Đo tủ điện', 'Tăng ca', 'Lịch trực', 'Cá nhân'],
+assert.deepEqual(them7, ['Công việc', 'Nghiệm thu sửa chữa', 'Bảo dưỡng', 'Thiết bị', 'Sản xuất', 'Mô hình 3D', 'Máy nén khí', 'Điện / Nước', 'Đo tủ điện', 'Tăng ca', 'Lịch trực', 'Cá nhân'],
   'kỹ thuật thấy đúng mười một mục (có Thiết bị để xem; Sản xuất, Máy nén khí chung một nhóm): ' + JSON.stringify(them7));
 await page.click('.tabs .tab[data-v="home"]'); await wait();
 assert.match(await text('.mtiles'), /Sửa chữa/);
@@ -4366,7 +4366,7 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   await pg.click('#sxTile'); await w(600);
   const h76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), ca: document.querySelector('#khTileCa').innerText.replace(/\s+/g, ' '),
     khi: document.querySelector('#khTileKhi').innerText.replace(/\s+/g, ' '), chiXem: !!document.querySelector('#sxChiXem') }));
-  assert.deepEqual(h76.o, ['khTileCa', 'khTileChuyen', 'khTileDoi', 'khTileKhi', 'khTileLs', 'khTileNhap'], 'màn Sản xuất: 6 ô chức năng');
+  assert.deepEqual(h76.o, ['khTileCa', 'khTileChuyen', 'khTileDoi', 'khTileKhi', 'khTileLs', 'khTileTuan', 'khTile3D', 'khTileNhap'], 'màn Sản xuất: 8 ô chức năng');
   assert.match(h76.ca, /Chọn ca.*Đêm nay.*Ca đêm 02\/12.*Đang chạy/, 'ô Chọn ca: ca hiện tại');
   assert.match(h76.khi, /Cần mở \d+ máy · [\d,.]+ m³\/phút/, 'ô Khí nén');
   assert.equal(h76.chiXem, false);
@@ -4401,7 +4401,7 @@ ok('Bản 2.83: bảng phân công — In / Lưu PDF (A4 ngang, logo, song ngữ
   assert.deepEqual(n76, { lo: false, sx: true }, 'không gửi mã / tên sản phẩm cho tài khoản không có quyền');
   await pg.click('#sxTile'); await w(600);
   const o76 = await pg.evaluate(() => ({ o: [...document.querySelectorAll('#sxHub .mtile')].map((x) => x.id), chiXem: !!document.querySelector('#sxChiXem') }));
-  assert.deepEqual(o76, { o: ['khTileCa', 'khTileChuyen', 'khTileKhi', 'khTileLs'], chiXem: true }, 'Kỹ thuật: chỉ xem — không có ô Thay đổi mã, Nhập kế hoạch');
+  assert.deepEqual(o76, { o: ['khTileCa', 'khTileChuyen', 'khTileKhi', 'khTileLs', 'khTile3D'], chiXem: true }, 'Kỹ thuật: chỉ xem — không có ô Thay đổi mã, Nhập kế hoạch');
   await sh76('76f-ky-thuat-chi-xem');
   await pg.click('#khTileCa'); await w(600);
   assert.equal(await pg.textContent('#khDem .on b'), '3', 'vẫn thấy số chuyền chạy của ca ngày 03/12');
@@ -4813,6 +4813,41 @@ ok('Bản 2.90 / 2.92: giao diện máy tính — thanh bên trắng, tiêu đ�
   assert.deepEqual(r.t2.map((x) => [x[0], x[1], x[2]]), [['aTrucNayChua', 7, 0], ['aPcNayChua', 4, 0]], 'sang tuần mà chưa có lịch: nhắc đỏ');
 }
 ok('Bản 2.111: nhắc khi tuần này / tuần sau chưa có lịch trực hoặc chưa phân công ca trực');
+
+// v2.113: Mô hình 3D máy VKY01 — chọn đoạn, cụm, vật liệu, nhóm cụm. Thư viện 3D chặn lại để thử lúc không có mạng: thông số vẫn xem được
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), pg = await ctx.newPage(), loi = [];
+  pg.on('pageerror', (e) => loi.push(e.message));
+  await pg.route('**/three@*/**', (r) => r.abort());
+  await pg.goto(URL_DEMO); await pg.waitForSelector('#lNV'); await pg.fill('#lNV', 'NV001');
+  for (const k of '111111') await pg.click(`.keypad button[data-k="${k}"]`);
+  await pg.waitForSelector('#main', { timeout: 20000 }); await pg.waitForTimeout(600);
+  const ben = () => pg.textContent('#x3dBen'), nut = async (sel) => { await pg.click(sel); await pg.waitForTimeout(150); };
+  // Nút Xem 3D chỉ có ở hồ sơ chuyền đã dựng hình
+  await pg.evaluate(() => go('chuyen', { ma: 'VKY02' })); assert.equal(await pg.locator('[data-act="x3dMo"]').count(), 0);
+  await pg.evaluate(() => go('chuyen', { ma: 'VKY01' })); await nut('[data-act="x3dMo"]');
+  await pg.waitForSelector('#x3dCho [data-act="x3dLai"]');
+  assert.match(await pg.textContent('#x3dSo'), /Chạy[\s\S]*1700\/1500[\s\S]*150\/175[\s\S]*5/);
+  assert.match(await ben(), /264 m\/phút[\s\S]*HNHD-H2506L/);
+  // Số đo khớp các số ghi trên bản vẽ; cụm nào cũng nằm trong máy, có tên hai thứ tiếng và thuộc một nhóm
+  const r = await pg.evaluate(() => {
+    const m = X3D.may('VKY01'), cs = Object.values(m.cum), co = (v) => !!(v && v[0] && v[1]);
+    return { dai: m.doan.map((d) => d.x1 - d.x0), cum: cs.length, vl: Object.keys(m.vl).length,
+      sai: cs.filter((c) => !(c.x0 > -150 && c.x1 < m.tong + 150 && c.y0 >= -60 && c.y1 < m.cao + 200 && co(c.ten) && co(c.ngan) && X3D_NHOM.includes(c.loai) && c.ts.every((x) => co(x[0]) && x[1]))).map((c) => c.id) };
+  });
+  assert.deepEqual(r, { dai: [2500, 2500, 3700, 1800, 3400, 3200, 3250, 4050, 4000], cum: 166, vl: 8, sai: [] });
+  await nut('#x3dDoan [data-doan="2"]'); assert.match(await ben(), /Đoạn 3[\s\S]*3,70 m[\s\S]*5,0 → 8,7 m/);
+  await nut('#x3dBen [data-cum="keo-g1"]'); assert.match(await ben(), /Keo G1[\s\S]*Lớp mặt[\s\S]*8,3 m từ đầu vào/);
+  await nut('.x3ddan [data-doan="2"]'); assert.match(await ben(), /Cụm máy trong đoạn/);
+  await nut('.x3ddan button'); await nut('#x3dBen [data-vl="dan"]');
+  assert.match(await ben(), /Lớp dẫn thấm[\s\S]*45 mm/);
+  assert.deepEqual(await pg.evaluate(() => ['jp06', 'jp07', 'jp01'].map((k) => !!document.querySelector(`#x3dBen [data-cum="${k}"]`))), [true, true, false], 'chỉ liệt kê cụm nằm trên đường của vật liệu');
+  await nut('.x3ddan button'); await nut('#x3dNhom [data-loai="jp"]'); assert.equal(await pg.locator('#x3dBen .x3dds [data-cum]').count(), 10);
+  await nut('.x3ddan button'); await nut('#x3dKhois [data-mod="hutbui"]'); assert.match(await pg.textContent('#x3dKhoi'), /Máy hút bụi VKY01/);
+  assert.deepEqual(loi, []);
+  await ctx.close();
+}
+ok('Bản 2.113: Mô hình 3D VKY01 — chọn đoạn, cụm, vật liệu, nhóm cụm xem thông số; không tải được thư viện 3D vẫn xem được');
 
 assert.deepEqual(errs, [], 'không có lỗi JavaScript');
 await browser.close();
