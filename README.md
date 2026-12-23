@@ -1,4 +1,4 @@
-# Credible Việt Nam CMMS · 设备管理 — v2.113.0
+# Credible Việt Nam CMMS · 设备管理 — v2.112.0
 
 App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết bị, ghi số điện/nước và kho linh kiện cho nhà máy Credible Việt Nam.
 
@@ -11,11 +11,11 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 | File | Dùng để |
 |---|---|
-| `Code.gs-v2.113.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
+| `Code.gs-v2.112.0.txt` | Mã máy chủ, dán vào Apps Script của Google Sheet |
 | `docs/` | Bộ PWA để đăng lên web (GitHub Pages): `index.html` (app thật), `demo.html` (bản xem thử), `sw.js`, `manifest.webmanifest`, `icons/` |
-| `app-v2.113.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
-| `demo-v2.113.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
-| `src/` | Mã nguồn: `app.html`, `may3d.js` (phần dựng hình 3D), `may3d-vky01.js` (số đo máy VKY01), `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
+| `app-v2.112.0.html` | Giống `docs/index.html`, một file duy nhất (nếu muốn đăng ở chỗ khác) |
+| `demo-v2.112.0.html` | Bản xem thử chạy hoàn toàn trong trình duyệt, có máy chủ giả và dữ liệu mẫu |
+| `src/` | Mã nguồn: `app.html`, `Code.gs`, `sw.js`, `config.json` (link máy chủ, phiên bản), `demo/` |
 | `tools/build.mjs` | Ghép `src/` thành các file trên: `node tools/build.mjs` (bản cũ ở thư mục gốc tự chuyển vào `ban-cu/`) |
 | `tests/` | Kiểm thử máy chủ (`npm test`) và kiểm thử toàn luồng trên bản xem thử (`npm run e2e`) |
 | `ban-cu/` | Các bản trước (v1.6.0, v2.38.0, v2.86.0 … v2.88.1, v2.89.0, v2.90.0 … v2.99.1), giữ lại để đối chiếu hoặc quay lại khi cần |
@@ -26,7 +26,7 @@ App quản lý công việc (giao việc, sửa chữa), bảo dưỡng thiết 
 
 ## Xem thử ngay (không cần cài gì)
 
-Mở `docs/demo.html` (hoặc `demo-v2.113.0.html`) bằng trình duyệt. Tài khoản mẫu:
+Mở `docs/demo.html` (hoặc `demo-v2.112.0.html`) bằng trình duyệt. Tài khoản mẫu:
 
 | Mã nhân viên | PIN | Vai trò | Xem được |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 > **Không muốn dán tay mỗi lần có bản mới:** cài script **Tự cập nhật máy chủ** một lần theo [`tools/tu-cap-nhat/HUONG-DAN.md`](tools/tu-cap-nhat/HUONG-DAN.md) (khoảng 10–15 phút). Sau đó cứ mỗi giờ, script tự lấy Code.gs mới nhất trên GitHub của app này và app Ghi chú, dán vào máy chủ, tạo phiên bản mới và cập nhật bản triển khai, giữ nguyên link. Các bước dưới đây chỉ cần khi chưa cài script.
 
 1. Mở Google Sheet đang dùng → **Tiện ích mở rộng → Apps Script**.
-2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.113.0.txt`, rồi bấm **Lưu**.
+2. Xoá hết mã cũ trong `Code.gs`, dán toàn bộ `Code.gs-v2.112.0.txt`, rồi bấm **Lưu**.
 3. Vào **Triển khai → Quản lý triển khai** → bấm bút chì → **Phiên bản: Phiên bản mới** → **Triển khai**.
    - **Không** chọn "Tùy chọn triển khai mới", vì làm vậy sẽ ra link khác.
 4. Mở app và đăng nhập. Lần tải dữ liệu đầu tiên, máy chủ sẽ tự làm hai việc:
@@ -63,7 +63,7 @@ Bản xem thử không gọi Google Dịch thật, chỉ dịch được các c�
 ## Cài mới từ đầu (chưa có bản cũ)
 
 1. Tạo **Google Sheet mới** (trống) → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.113.0.txt` → **Lưu**.
+2. Xoá mã có sẵn, dán toàn bộ `Code.gs-v2.112.0.txt` → **Lưu**.
 3. Chọn hàm `caiDatBanDau` → **Chạy** → cấp quyền khi Google hỏi. Hàm này tạo các trang, 3 tài khoản đầu tiên (NV001/111111 Quản trị, NV002/222222 Quản lý, NV003/333333 Kỹ thuật) và danh sách máy mẫu của nhà máy.
 4. Chọn hàm `thuDich` → **Chạy** để kiểm tra tự dịch.
 5. **Triển khai → Tùy chọn triển khai mới** → loại **Ứng dụng web**; "Thực thi với: **Tôi**", "Người có quyền truy cập: **Bất kỳ ai**" → **Triển khai** → chép link kết thúc bằng `/exec`.
@@ -100,20 +100,6 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 - Việc chờ gửi chỉ được gửi khi app đang mở và có mạng. iOS không có gửi ngầm.
 - Không xoá icon khỏi màn hình chính khi còn việc chờ gửi. Xoá icon là mất dữ liệu đang lưu trên máy.
 - Đèn flash khi quét QR chỉ hiện khi trình duyệt cho điều khiển. Nhiều iPhone không cho, khi đó nút đèn sẽ bị ẩn.
-
-## Điểm mới của v2.113.0: Mô hình 3D máy VKY01
-
-- Mục mới **Mô hình 3D** trong nhóm Sản xuất (thanh bên, màn Sản xuất), và nút **Xem 3D** ở hồ sơ VKY01. Máy dựng theo bản vẽ tổng thể HNHD-H2506L: 9 đoạn, 166 cụm máy, 8 loại vật liệu.
-- Kéo để xoay, lăn chuột / chụm hai ngón để phóng. Bấm vào một **đoạn**, một **cụm máy** hoặc một **vật liệu**, trên hình hay trong danh sách đều được, để xem thông số: mã cụm trên bản vẽ, đường kính lô, bộ chỉnh lệch JP01–JP09, keo G1–G6, cách đầu vào mấy mét.
-- Chọn một vật liệu thì đường đi của nó qua các lô nổi lên, có mũi tên theo chiều chạy.
-- **Tìm cụm trên máy**: chọn một nhóm (dao, keo, chỉnh lệch, camera, lọc khí…) để thấy các cụm đó nằm ở đâu trên máy.
-- Dải số trên cùng: trạng thái theo kế hoạch ca, tốc độ, size, khí nén. Phần dưới: sản phẩm đang chạy (nếu có quyền xem sản phẩm), sửa chữa đang mở, bảo dưỡng, thiết bị đã khai trên chuyền.
-- Bốn công tắc dưới hình: **Nhìn thẳng** (như trên bản vẽ, kéo để trượt dọc máy), **Nhãn tên**, **Vật liệu**, **Chuyển động**.
-- **Giới hạn**: bản vẽ chỉ có mặt phía người vận hành, nên bề dày khung phía sau, độ nhô của từng cụm và khổ vật liệu ghi dấu ≈ là ước lượng. Mã cụm đọc từ chữ rất nhỏ trên bản vẽ, đối chiếu tem máy trước khi đặt hàng. Tốc độ, khí nén lấy từ sổ thiết bị, chạy / dừng theo kế hoạch ca, không phải số đo trực tiếp từ máy.
-- Thêm máy khác: thêm một file `src/may3d-<mã chuyền>.js` (theo mẫu `may3d-vky01.js`) rồi chạy lại `node tools/build.mjs`.
-- Lần đầu mở cần có mạng để tải thư viện 3D (three.js).
-- **Máy chủ**: Code.gs chỉ đổi số phiên bản, không cần dán lại.
-- **Cách cập nhật**: đăng lại app (thư mục `docs/`), đóng hẳn app rồi mở lại.
 
 ## Điểm mới của v2.112.0: điểm danh có mục Về sớm
 
@@ -273,5 +259,5 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 ```bash
 node tools/build.mjs                    # tạo lại các file từ src/
 npm test                                # 116 bài kiểm thử máy chủ (chạy Code.gs với Apps Script giả lập) + 4 bài của script Tự cập nhật
-node tests/e2e.mjs                      # 84 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
+node tests/e2e.mjs                      # 82 bước toàn luồng trên bản xem thử (cần Playwright + Chromium)
 ```

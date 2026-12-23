@@ -19,10 +19,7 @@ const code = rd('src/Code.gs');
 const m = /var PHIEN_BAN = '([^']+)'/.exec(code);
 if (!m || m[1] !== ver) throw new Error(`PHIEN_BAN trong Code.gs (${m && m[1]}) khác version trong config.json (${ver})`);
 
-// Mô hình 3D để file riêng cho dễ sửa, ghép vào app lúc build: may3d.js (phần dựng hình) rồi tới từng máy may3d-<mã chuyền>.js
-if (!rd('src/app.html').includes('/*@@MAY3D@@*/')) throw new Error('src/app.html thiếu /*@@MAY3D@@*/');
-const may3d = ['may3d.js', ...readdirSync(join(ROOT, 'src')).filter((f) => /^may3d-.+\.js$/.test(f)).sort()];
-const app = rd('src/app.html').replace('/*@@MAY3D@@*/', () => may3d.map((f) => rd('src/' + f)).join('\n'));
+const app = rd('src/app.html');
 if (!app.includes('/*@@CONFIG@@*/')) throw new Error('src/app.html thiếu /*@@CONFIG@@*/');
 const shim = rd('src/demo/gas-shim.js');
 const extra = rd('src/demo/demo-extra.js');
