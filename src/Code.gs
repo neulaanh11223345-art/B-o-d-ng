@@ -17,7 +17,7 @@
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.112.0';
+var PHIEN_BAN = '2.113.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -1918,23 +1918,43 @@ function pcCapDS(ng) {
   thuTu.forEach(function (c) { if (theo[c].length === 2) ds.push(theo[c]); });
   return ds;
 }
-// Cặp trực hai tuần liền: tuần đầu người thứ nhất ca ngày, tuần sau đổi ca cho nhau, hết hai tuần mới sang cặp sau.
-// truoc1 = tuần gần nhất đã xếp, truoc2 = tuần trước nữa (để biết cặp đó đã trực mấy tuần).
-function pcTiepTheoCap(caps, truoc1, truoc2) {
+// Các tuần đã xếp của một nhóm TRƯỚC tuần tuNgay, tuần gần nhất đứng đầu: [{ tuan, NGAY: mã người, DEM: mã người }]
+function pcLichSu(ds, tuNgay, nhom) {
+  var theo = {};
+  ds.forEach(function (x) {
+    if (x.nhom !== nhom || !x.nguoiId || x.tuNgay >= tuNgay) return;
+    if (!theo[x.tuNgay]) theo[x.tuNgay] = { tuan: x.tuNgay };
+    theo[x.tuNgay][x.ca] = x.nguoiId;
+  });
+  return Object.keys(theo).sort().reverse().map(function (k) { return theo[k]; });
+}
+// Cặp trực hai tuần liền, tuần sau đổi ca cho nhau; hết hai tuần thì sang cặp ĐÃ NGHỈ LÂU NHẤT (v2.113).
+// Trước đây cứ lấy cặp có số kế tiếp, nên khi tổ đang quay 1 → 3 → 2 thì sau cặp 2 lại ra cặp 3 (vừa trực xong),
+// còn cặp 1 bị bỏ. Nay xem lịch sử: cặp chưa trực bao giờ được xếp trước (theo thứ tự cặp), rồi tới cặp trực lâu nhất.
+// Trong một cặp, ca luôn đổi so với lần trực gần nhất của chính cặp đó (ai ca ngày lần trước thì lần này ca đêm).
+// ls = pcLichSu(...): các tuần đã xếp trước đó, gần nhất đứng đầu.
+function pcTiepTheoCap(caps, ls) {
   var trong = function (cap, o) {
     if (!o) return false;
     return cap.some(function (x) { return x.id === o.NGAY || x.id === o.DEM; });
   };
   var viTri = function (o) { for (var i = 0; i < caps.length; i++) if (trong(caps[i], o)) return i; return -1; };
-  var i = viTri(truoc1);
-  if (i < 0) return { NGAY: caps[0][0], DEM: caps[0][1] };          // chưa xếp bao giờ: cặp đầu, hướng 1
-  var cap = caps[i];
-  if (viTri(truoc2) === i) {                                        // cặp này đã trực hai tuần → sang cặp sau
-    var sau = caps[(i + 1) % caps.length];
-    return { NGAY: sau[0], DEM: sau[1] };
-  }
-  // mới trực một tuần → vẫn cặp này, đổi ca cho nhau
-  return truoc1.NGAY === cap[0].id ? { NGAY: cap[1], DEM: cap[0] } : { NGAY: cap[0], DEM: cap[1] };
+  // Đổi ca so với tuần o của cặp đó; cặp chưa trực bao giờ thì người thứ nhất ca ngày
+  var doiCa = function (cap, o) {
+    var a = o && (o.NGAY === cap[0].id || o.DEM === cap[1].id) ? 1 : 0;
+    return { NGAY: cap[a], DEM: cap[1 - a] };
+  };
+  var lanCuoi = function (cap) { for (var k = 0; k < ls.length; k++) if (trong(cap, ls[k])) return k; return -1; };
+  var i = viTri(ls[0]);
+  if (i >= 0 && viTri(ls[1]) !== i) return doiCa(caps[i], ls[0]);   // mới trực một tuần → vẫn cặp này, đổi ca
+  var chon = -1, xa = -2;
+  caps.forEach(function (cap, j) {
+    if (j === i && caps.length > 1) return;                          // cặp vừa trực đủ hai tuần thì nghỉ
+    var k = lanCuoi(cap), d = k < 0 ? Infinity : k;                   // chưa trực bao giờ = nghỉ lâu nhất
+    if (d > xa) { xa = d; chon = j; }
+  });
+  var cap = caps[chon], k2 = lanCuoi(cap);
+  return doiCa(cap, k2 >= 0 ? ls[k2] : null);
 }
 // Người kế tiếp: mỗi ca dịch xuống một người so với tuần trước (ai trực ca đêm tuần trước thì tuần sau trực ca ngày).
 // Chưa có tuần nào thì lấy hai người đầu danh sách.
@@ -1954,10 +1974,8 @@ function luanPhienTuan(u, p) {
   PC_NHOM.forEach(function (nhom) {
     var ng = ntNhom(nts, nhom);
     if (!ng.length) return;
-    var truoc1 = pcTuanTruoc(ds, tuNgay, nhom), caps = pcCapDS(ng);
-    var chon = caps.length
-      ? pcTiepTheoCap(caps, truoc1, truoc1 ? pcTuanTruoc(ds, truoc1.tuan, nhom) : null)
-      : pcTiepTheo(ng, truoc1);
+    var caps = pcCapDS(ng);
+    var chon = caps.length ? pcTiepTheoCap(caps, pcLichSu(ds, tuNgay, nhom)) : pcTiepTheo(ng, pcTuanTruoc(ds, tuNgay, nhom));
     PC_CA.forEach(function (ca) { out.push(sachPC(pcDat(ds, tuNgay, nhom, ca, chon[ca], u, bay))); });
   });
   if (!out.length) throw loi('CAN_NGUOI', 'Chưa có người trong danh sách trực ca · 值班人名单为空');
