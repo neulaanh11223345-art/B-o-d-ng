@@ -1794,6 +1794,48 @@ test('phân công ca trực: danh sách riêng, xếp tay từng ô, luân phiê
   assert.equal(trong.nguoiId, '');
 });
 
+test('luân phiên ca trực (v2.113): đủ hai tuần thì sang cặp đã nghỉ lâu nhất, không phải cặp số kế tiếp; ca đổi theo lần trực trước của cặp', () => {
+  const b = setup();
+  const nt = ok(b.call('data', {}, b.ql)).nguoiTruc;
+  const sx = nt.filter((x) => x.nhom === 'SX' && x.hoatDong).sort((a, c) => a.thuTu - c.thuTu);
+  const [n1, c1, d2, t2, v3, h3] = sx;   // cặp 1: n1 c1 · cặp 2: d2 t2 · cặp 3: v3 h3
+  const dat = (tu, ngay, dem) => {
+    ok(b.call('shiftSet', { tuNgay: tu, nhom: 'SX', ca: 'NGAY', id: ngay.id }, b.ql));
+    ok(b.call('shiftSet', { tuNgay: tu, nhom: 'SX', ca: 'DEM', id: dem.id }, b.ql));
+  };
+  const xep = (tu) => {
+    const r = ok(b.call('shiftRotate', { tuNgay: tu }, b.ql)).phanCa;
+    const f = (ca) => r.find((x) => x.nhom === 'SX' && x.ca === ca).nguoiId;
+    return [f('NGAY'), f('DEM')];
+  };
+  // Lịch tay đúng như tổ đang quay: cặp 1 → cặp 3 → cặp 2, mỗi cặp hai tuần
+  dat('2026-11-23', c1, n1); dat('2026-11-30', n1, c1);
+  dat('2026-12-07', h3, v3); dat('2026-12-14', v3, h3);
+  dat('2026-12-21', t2, d2); dat('2026-12-28', d2, t2);
+  // Cặp 2 vừa đủ hai tuần: phải sang cặp 1 (nghỉ lâu nhất), không phải cặp 3 vừa trực 07–20/12
+  assert.deepEqual(xep('2027-01-04'), [c1.id, n1.id], 'cặp 1, ca đổi so với lần trực 30/11 (Ninh ngày → lần này Công ngày)');
+  assert.deepEqual(xep('2027-01-11'), [n1.id, c1.id], 'tuần hai của cặp 1, đổi ca');
+  assert.deepEqual(xep('2027-01-18'), [h3.id, v3.id], 'rồi tới cặp 3');
+  assert.deepEqual(xep('2027-01-25'), [v3.id, h3.id]);
+  assert.deepEqual(xep('2027-02-01'), [t2.id, d2.id], 'rồi cặp 2, giữ đúng vòng 1 → 3 → 2');
+  assert.deepEqual(xep('2027-02-08'), [d2.id, t2.id]);
+  assert.deepEqual(xep('2027-02-15'), [c1.id, n1.id], 'hết vòng quay lại cặp 1');
+  // Sáu tuần liền: mỗi cặp đúng hai tuần, không cặp nào bị bỏ hay lặp
+  const dem = {};
+  ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08'].forEach((tu) => {
+    const r = ok(b.call('data', {}, b.ql)).phanCa.find((x) => x.tuNgay === tu && x.nhom === 'SX' && x.ca === 'NGAY');
+    const cap = sx.find((x) => x.id === r.nguoiId).cap;
+    dem[cap] = (dem[cap] || 0) + 1;
+  });
+  assert.deepEqual(dem, { 1: 2, 2: 2, 3: 2 });
+  // Xếp lại một tuần đã có (bấm luân phiên hai lần) cho cùng kết quả, vì chỉ xem các tuần trước nó
+  assert.deepEqual(xep('2027-01-04'), [c1.id, n1.id]);
+  // Tuần trước là lịch tay lẫn cặp / bỏ trống thì vẫn chọn cặp nghỉ lâu nhất
+  ok(b.call('shiftSet', { tuNgay: '2027-02-15', nhom: 'SX', ca: 'NGAY', id: '' }, b.ql));
+  ok(b.call('shiftSet', { tuNgay: '2027-02-15', nhom: 'SX', ca: 'DEM', id: '' }, b.ql));
+  assert.deepEqual(xep('2027-02-15'), [c1.id, n1.id], 'tuần trống không tính là đã trực');
+});
+
 test('danh sách người trực ca: sửa tên, thêm người, bỏ khỏi danh sách là đánh dấu đã nghỉ và không xếp luân phiên nữa', () => {
   const b = setup();
   const nt0 = ok(b.call('data', {}, b.ql)).nguoiTruc;
