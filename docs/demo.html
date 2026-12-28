@@ -2139,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.113.0";
+const APP_VER = "2.113.1";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2543,7 +2543,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.113.0';
+var PHIEN_BAN = '2.113.1';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -20984,7 +20984,7 @@ VIEWS.scGhi = {
       if (!v('scNN')) thieu.push(['Nguyên nhân', '原因']);
       if (!v('scKQ')) thieu.push(['Kết quả / cách xử lý', '处理结果']);
       if (!p.sel.lam) thieu.push(['Người làm', '执行人']);
-      if ($('#scDv') && !$('#scDv').value) thieu.push(['Quạt nào', '哪台风机']);
+      if ($('#scDv') && !$('#scDv').value) thieu.push(TX[dvNhanO(S.V.byMa[$('#scMa').value])[0]]);
       if (thieu.length) return err(thieuHtml(thieu));
       const ngay = $('#scNgay').value || TODAY();
       if (!validD(ngay) || ngay > TODAY()) return err(t('NGAY_SAI'));
@@ -30176,7 +30176,8 @@ Object.assign(TX, {
   qgKhong: ['Chưa có quạt gió nào trong danh sách thiết bị', '设备列表中暂无风机'],
   qgLS: ['Lịch sử sửa chữa của quạt này', '该风机维修记录'], qgChuaSua: ['Chưa sửa lần nào', '暂无维修记录'],
   qgGhiSC: ['Ghi sửa chữa quạt này', '记录该风机维修'], qgNghiemThu: ['Lập biên bản nghiệm thu', '新建验收单'],
-  qgQuatNao: ['Quạt nào', '哪台风机'], qgChonQuat: ['— Chọn quạt đem sửa —', '— 选择送修风机 —'], qgXemDS: ['Xem từng quạt', '查看每台风机'],
+  qgQuatNao: ['Quạt nào', '哪台风机'], qgChonQuat: ['— Chọn quạt đem sửa —', '— 选择送修风机 —'],
+  dvBoPhanNao: ['Máy / bộ phận nào', '哪台设备/部件'], dvChonBoPhan: ['— Chọn máy hoặc bộ phận đem sửa —', '— 选择送修设备或部件 —'], qgXemDS: ['Xem từng quạt', '查看每台风机'],
   srvMissDvMay: ['Máy chủ chưa lưu được quạt nào đem sửa. Cập nhật Code.gs rồi Triển khai lại.', '服务器尚不能保存送修的风机。请更新 Code.gs 并重新部署。'],
   ngtLoai: ['Thiết bị đem sửa', '送修设备'], ngtLoaiQuat: ['Quạt gió · chọn trong danh sách', '风机 · 从列表选择'],
   ngtLoaiDC: ['Động cơ / khác · tự ghi', '电机 / 其他 · 手动填写'], ngtChonQuat: ['Chọn quạt gió', '选择风机'],
@@ -30413,11 +30414,14 @@ function ngtQuatList(qs) {
   });
   return o || `<div class="help">${t('khoKhongThay')}</div>`;
 }
-// Ô "Quạt nào" khi thiết bị đang chọn là bản ghi quạt gió gộp nhiều quạt
+// Ô chọn máy con khi thiết bị đang chọn là bản ghi gộp: bản ghi quạt gió hỏi "Quạt nào"; bản ghi gộp loại
+// khác (hệ thống máy in phun, máy chỉnh lệch, tủ điện…) không có quạt nên hỏi "Máy / bộ phận nào" (v2.113.1)
+const dvNhanO = (m) => (laQuatGio(m) ? ['qgQuatNao', 'qgChonQuat'] : ['dvBoPhanNao', 'dvChonBoPhan']);
 function dvChonHtml(id, ma, cur) {
   const m = ma && S.V.byMa[ma];
   if (!m || !(m.chiTiet || []).length || srvOld('dvmay')) return '';
-  return `<label class="fld"><span>${t(K('qgQuatNao'))}</span><select class="inp" id="${id}"><option value="">${esc(tp(K('qgChonQuat')))}</option>
+  const [kNhan, kChon] = dvNhanO(m);
+  return `<label class="fld"><span>${t(kNhan)}</span><select class="inp" id="${id}"><option value="">${esc(tp(kChon))}</option>
     ${quatCua(m).map((q) => `<option value="${esc(q.ten)}"${q.ten === cur ? ' selected' : ''}>${q.maDV ? esc(q.maDV) + ' · ' : ''}${esc(q.ten)}${tsLay(q.ts, RE_CS, 1) ? ' · ' + esc(tsLay(q.ts, RE_CS, 1)) + ' kW' : ''}</option>`).join('')}</select></label>`;
 }
 Object.assign(ACT, {

@@ -2520,6 +2520,7 @@ await page.locator('[data-act="qgXem"]', { hasText: 'Quạt số 2' }).click(); 
 assert.match(await text('.sheet'), /YE3-160M-2/, 'bấm một quạt ra thông số của đúng quạt đó');
 await page.click('[data-act="qgGhiSC"]'); await wait(600);
 assert.equal(await page.inputValue('#scDv'), 'Quạt số 2', 'ghi sửa chữa chọn sẵn đúng quạt');
+assert.match(await text('#scDvBox'), /Quạt nào/, 'bản ghi quạt gió vẫn hỏi "Quạt nào"');
 await page.fill('#scMT', 'Quạt rung mạnh'); await page.fill('#scNN', 'Lệch tâm cánh'); await page.fill('#scKQ', 'Cân bằng lại cánh');
 await page.evaluate(() => { topV().p.sel.lam = S.me.id; });
 await page.click('#scOk'); await wait(1200);
@@ -2550,6 +2551,29 @@ await page.evaluate(() => closeSheet());
 await shot('74-quat-gio-theo-chuyen');
 await page.evaluate(() => { while (S.stack.length > 1) back(); }); await wait(300);
 ok('Bản 2.52 + 2.53: quạt gió theo chuyền — số quạt mỗi chuyền, bấm ra từng quạt; mỗi quạt một mã, quét mã mở đúng quạt; sửa chữa ghi đúng quạt');
+
+// 38b. Bản ghi gộp không phải quạt (hệ thống máy in phun): ô chọn máy con không hỏi quạt (v2.113.1)
+await page.evaluate(async () => {
+  while (S.stack.length > 1) back();
+  const bp = (ma, ten) => ({ cot: [['Mã máy', ma], ['Tên', ten]] });
+  await send('importMachines', { rows: [{ ten: 'Hệ thống máy in phun VKY08', tenPhu: 'VKY08喷印系统', nhom: 'Máy in phun · 喷印机', khoi: 'HCD', chuyen: 'VKY08',
+    chiTiet: [bp('P08002', 'Đầu in phun'), bp('P08003', 'Tủ điện điều khiển'), bp('P08004', 'Tủ hút chân không')] }] });
+  rebuild(); go('scGhi', {});
+}); await wait(700);
+// Chọn thẳng hệ thống in phun trong ô Thiết bị (mở từ máy thì app quy về chuyền)
+await chonTB('scMa', await page.evaluate(() => S.V.may.find((x) => x.ten === 'Hệ thống máy in phun VKY08').ma));
+const box38b = await text('#scDvBox');
+assert.doesNotMatch(box38b, /qu[aạ]t|风机/i, 'hệ thống máy in phun không hỏi chọn quạt: ' + box38b);
+assert.match(box38b, /Máy \/ bộ phận nào/, 'ô ghi "Máy / bộ phận nào"');
+assert.match(box38b, /Đầu in phun/, 'vẫn chọn được bộ phận của hệ thống');
+await page.fill('#scMT', 'Rò mực'); await page.fill('#scNN', 'Hỏng gioăng'); await page.fill('#scKQ', 'Thay gioăng');
+await page.evaluate(() => { topV().p.sel.lam = S.me.id; });
+await page.click('#scOk'); await wait(600);
+const loi38b = await text('#scErr');
+assert.match(loi38b, /Máy \/ bộ phận nào/, 'chưa chọn thì báo thiếu "Máy / bộ phận nào"');
+assert.doesNotMatch(loi38b, /Quạt nào/, 'không báo thiếu "Quạt nào"');
+await page.evaluate(() => { while (S.stack.length > 1) back(); }); await wait(300);
+ok('Bản 2.113.1: hệ thống máy in phun (bản ghi gộp không phải quạt) hỏi "Máy / bộ phận nào", không hỏi chọn quạt');
 
 // 39. Biên bản nghiệm thu: chọn quạt gió trong danh sách → điền sẵn thông số, ghi đúng quạt; động cơ thì ghi tay
 await page.evaluate(() => { while (S.stack.length > 1) back(); go('ngtGhi', {}); }); await wait(700);
