@@ -2139,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.114.0";
+const APP_VER = "2.114.1";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2543,7 +2543,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.114.0';
+var PHIEN_BAN = '2.114.1';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -12357,6 +12357,7 @@ VIEWS.may = {
           <thead><tr>${nhan.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div></div>`;
       }
       if (m.noiDung) o += sec('content') + `<div class="card pad"><p class="pre">${esc(m.noiDung)}</p></div>`;
+      if (laInPhun(m)) o += `<div class="btns" style="margin-top:14px"><button class="btn g" data-act="pbdMo" data-ma="${esc(m.ma)}">${IC.print} ${t('pbdMo')}</button></div>`;
       if (gcUrl()) o += `<div class="btns" style="margin-top:14px">${gcNut(gcMaCua(m))}</div>`;
       if (can('confirm') && m.hoatDong && !srvOld('lkthem')) o += `<div class="btns" style="margin-top:16px"><button class="btn ghost" data-act="lktMo" data-ma="${esc(m.ma)}">${IC.plus} ${t('lktMoMay')}</button></div>`;
       if (can('may') && can('suatb')) {
@@ -12658,6 +12659,8 @@ function chModPanel(c, k, x, today, sua) {
     o += '</div>';
   }
   const nut = [];
+  // Phiếu bảo dưỡng máy in phun (v2.114.1): mở ngay từ ô Máy in phun của chuyền
+  if (k === 'inphun' && x.may.length) nut.push(`<button class="btn g sm" data-act="pbdMo" data-ma="${esc(x.may[0].ma)}">${IC.print} ${t('pbdMo')}</button>`);
   if (sua && def) nut.push(`<button class="btn sm" data-act="chModThem" data-ch="${esc(c.ma)}" data-k="${k}">${IC.plus} ${esc(tv('chmThem', { m: tv('chm_' + k) }))}</button>`);
   if (can('may') && chModQRKeys(x).length) nut.push(`<button class="btn ghost sm" data-act="chModQR" data-ch="${esc(c.ma)}" data-k="${k}">${IC.qr} ${t('chmQR', { n: chModQRKeys(x).length })}</button>`);
   if (sua && x.thieuMa) {
@@ -30497,6 +30500,7 @@ function qgXemMo(ma, i) {
     <div class="btns" style="margin-top:8px">${qgSuaDuoc() ? (gop ? `<button class="btn ghost sm" data-act="qgSua" data-ma="${esc(m.ma)}" data-i="${q.i}">${IC.edit} ${t(K('qgSuaBtn'))}</button>`
       : `<button class="btn ghost sm" data-act="qgSuaMay" data-ma="${esc(m.ma)}">${IC.edit} ${t(K('qgSuaBtn'))}</button>`) : ''}
       ${gop ? '' : `<button class="btn ghost sm" data-act="qgMoHS" data-ma="${esc(m.ma)}">${IC.list} ${t('qgMoHS')}</button>`}
+      ${laInPhun(m) ? `<button class="btn ghost sm" data-act="pbdMo" data-ma="${esc(m.ma)}">${IC.print} ${t('pbdMo')}</button>` : ''}
       ${can('may') && code ? `<button class="btn ghost sm" data-act="labelsOne" data-ma="${esc(q.maDV ? 'DV:' + q.maDV : m.ma)}">${IC.qr} ${t('printQR')}</button>` : ''}</div>
     <div class="lshd">${t(K('qgLS'))} <span class="nhomn">${sc.length + nt.length}</span></div>
     ${sc.length ? `<div class="list">${sc.map((x) => scRow(x, false)).join('')}</div>` : ''}
