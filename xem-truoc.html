@@ -996,6 +996,8 @@ img.anhloi{background:var(--soft)}
 .tools{display:flex;flex-direction:column;gap:10px}
 @media (min-width:1024px){.tools{flex-direction:row;align-items:center}.tools .searchbox{flex:0 1 380px}}
 .dtwrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-height:calc(100vh - 250px)}
+.dtwrap.scnguoi{max-height:none;margin-bottom:6px}
+.dtwrap.scnguoi td small{font-size:11.5px;white-space:nowrap}
 table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
 table.dt thead th{position:sticky;top:0;z-index:2;background:var(--soft);text-align:left;font-weight:700;font-size:12.5px;color:var(--ink2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.dt thead th small{display:block;font-family:var(--f-zh);font-weight:500;font-size:11px;color:var(--ink3)}
@@ -2139,7 +2141,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.114.3";
+const APP_VER = "2.115.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2543,7 +2545,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.114.3';
+var PHIEN_BAN = '2.115.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -12302,9 +12304,36 @@ function scRow(x, coMay) {
     ${x.ketQua ? `<div class="sub scl"><b>${esc(tv('scKQ'))} ${esc(tz('scKQ'))}</b>${svH(soDong(x.ketQua), soDong(x.ketQuaDich))}</div>` : ''}
     <div class="scf"><span>${IC.user}${esc([x.nguoiLam].concat((x.uidPhu || []).map(nvTen)).filter(Boolean).join(', ') || '—')}</span></div></button>`;
 }
-function scLichSu(list, coMay) {
+// Tổng hợp theo người sửa: mỗi lần sửa tính cho mọi người có tên (người làm chính và người làm cùng), giờ dừng máy tính đủ cho mỗi người.
+// Người đã nghỉ không còn trong danh sách nhân viên: lấy tên từ các việc người đó làm chính.
+function scTheoNguoi(list) {
+  const tenCu = {};
+  (S.V.cvAll || []).forEach((x) => { if (x.uidLam && x.nguoiLam && !tenCu[x.uidLam]) tenCu[x.uidLam] = x.nguoiLam; });
+  const m = {}, them = (k, ten, zh, x, chinh) => {
+    const o = m[k] || (m[k] = { k, ten, zh, lan: 0, chinh: 0, phut: 0 });
+    o.lan++; if (chinh) o.chinh++; o.phut += +x.phutDung || 0;
+  };
+  list.forEach((x) => {
+    const ai = [];
+    if (x.uidLam || x.nguoiLam) ai.push([x.uidLam || 'n:' + x.nguoiLam, x.uidLam, x.nguoiLam, 1]);
+    (x.uidPhu || []).forEach((id) => { if (id && id !== x.uidLam && !ai.some((a) => a[0] === id)) ai.push([id, id, '', 0]); });
+    if (!ai.length) { them('', tv('scChuaNguoi'), tz('scChuaNguoi'), x, 0); return; }
+    ai.forEach(([k, id, ten, chinh]) => { const n = id && S.V.nvById[id]; them(k, n ? n.ten : ten || tenCu[id] || id, n && n.tenZh && n.tenZh !== n.ten ? n.tenZh : '', x, chinh); });
+  });
+  return Object.keys(m).map((k) => m[k]).sort((a, b) => b.phut - a.phut || b.lan - a.lan || a.ten.localeCompare(b.ten));
+}
+function scTheoNguoiHtml(list) {
+  const ds = scTheoNguoi(list);
+  if (!ds.length) return '';
+  const th = (k, c) => `<th class="${c || ''}">${esc(tv(k))}<small>${esc(tz(k))}</small></th>`;
+  return sec('scTheoNguoi', ds.length) + `<div class="dtwrap scnguoi"><table class="dt"><thead><tr>${th('scSTT', 'num')}${th('scNguoiSua')}${th('scSoLan', 'num')}${th('thDungGio', 'num')}</tr></thead><tbody>
+    ${ds.map((r, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(r.ten)}</b>${r.zh ? `<span class="zi" lang="zh-CN">${esc(r.zh)}</span>` : ''}</td><td class="num"><b>${r.lan}</b>${r.k && r.chinh < r.lan ? `<small class="muted"> · ${esc(tv('scChinhCungN', { a: r.chinh, b: r.lan - r.chinh }))}</small>` : ''}</td><td class="num">${r.phut ? fmtNum(r.phut / 60, 1) : '—'}</td></tr>`).join('')}
+    </tbody></table></div>${hoiDong('scTheoNguoiHelp')}`;
+}
+function scLichSu(list, coMay, theoNguoi) {
   const dung = list.reduce((a, x) => a + (+x.phutDung || 0), 0);
   return `<div class="kstrip k3">${kstHtml('k-orange', 'scSoLan', null, list.length, '')}${kstHtml('', 'scTongDung', null, `${fmtNum(dung / 60, 1)}<small> h</small>`, '')}${kstHtml('', 'scGanNhat', null, list.length ? `${fmtDM(scNgay(list[0]))}<small> ${scNgay(list[0]).slice(0, 4)}</small>` : '—', '')}</div>`
+    + (theoNguoi ? scTheoNguoiHtml(list) + (list.length ? sec('scDanhSach', list.length) : '') : '')
     + (list.length ? `<div class="list">${list.map((x) => scRow(x, coMay)).join('')}</div>` : `<div class="card empty">${t('scChuaCo')}</div>`);
 }
 VIEWS.may = {
@@ -20339,6 +20368,9 @@ Object.assign(TX, {
   tabSC: ['Sự cố', '故障'], scLS: ['Lịch sử sự cố', '故障记录'], scLSCh: ['Lịch sử sự cố của chuyền', '产线故障记录'],
   scLanN: ['{n} lần sửa chữa', '维修{n}次'], scGanNhat: ['Gần nhất', '最近'], scChuaCo: ['Chưa có sự cố nào', '暂无故障记录'],
   scSoLan: ['Số lần sửa', '维修次数'], scTongDung: ['Tổng dừng máy', '累计停机'],
+  scTheoNguoi: ['Theo người sửa chữa', '按维修人统计'], scNguoiSua: ['Người sửa chữa', '维修人'], scSTT: ['STT', '序号'], scDanhSach: ['Các lần sửa', '维修明细'],
+  scChuaNguoi: ['Chưa ghi người sửa', '未填维修人'], scChinhCungN: ['chính {a} · cùng {b}', '主修{a} · 协助{b}'],
+  scTheoNguoiHelp: ['Một lần sửa có nhiều người thì tính cho mỗi người (người làm chính và người làm cùng), giờ dừng máy của lần đó cũng tính đủ cho mỗi người. Vì vậy cộng các dòng có thể lớn hơn tổng ở trên. Bảng theo tháng và ô tìm đang chọn.', '一次维修有多人时，每人各计一次（主修人和协助人），该次停机时间也分别全额计入每人，所以各行相加可能大于上面的合计。本表按当前所选月份和搜索内容统计。'],
   chLblSec: ['Chuyền sản xuất', '生产线'], lblCh: ['Quét để xem chuyền và lịch sử sự cố', '扫码查看产线及故障记录'],
   t_scGhi: ['Ghi sửa chữa', '记录维修'], scGhiBtn: ['Ghi sửa chữa', '记录维修'],
   scGhiHelp: ['Ghi việc sửa chữa đã làm. Lưu xong là việc đã xong, không cần ai xác nhận.', '记录已完成的维修，保存即完成，无需确认。'],
@@ -21066,11 +21098,11 @@ VIEWS.scDS = {
       ${all ? '' : `<div class="stepper"><button data-act="scStep" data-d="-1" aria-label="-">${IC.left}</button><b>${t('monthN', { m: mo })} / ${y}</b><button data-act="scStep" data-d="1" aria-label="+">${IC.right}</button></div>`}</div>
       <div class="searchbox">${IC.search}<input class="inp" id="scQ" type="search" value="${esc(S.f.scQ || '')}" placeholder="${esc(tp('scTimPh'))}" autocomplete="off"></div>
       <div class="btns" style="margin:12px 0">${can('confirm') && !srvOld('sc') ? `<button class="btn" data-act="go" data-v="scGhi">${IC.plus} ${t('scGhiBtn')}</button>` : ''}<button class="btn ghost" data-act="scXuat">${IC.dl} ${t('scXuatBtn')}</button></div>
-      <div id="scBody">${scLichSu(scLoc(), true)}</div>`;
+      <div id="scBody">${scLichSu(scLoc(), true, 1)}</div>`;
   },
   after(p) {
     const i = $('#scQ'); if (!i) return;
-    i.addEventListener('input', () => { S.f.scQ = i.value; $('#scBody').innerHTML = scLichSu(scLoc(p.loai), true); });
+    i.addEventListener('input', () => { S.f.scQ = i.value; $('#scBody').innerHTML = scLichSu(scLoc(p.loai), true, !p.loai); });
   }
 };
 // ---------- Xong việc ----------
@@ -32125,17 +32157,8 @@ window.addEventListener('load', async () => {
   await ngu(700);
   if (document.querySelector('#lNV')) { document.querySelector('#lNV').value = 'NV001'; S.pin = '111111'; await doLogin(); }
   await ngu(900);
-  const v = q.get('v') || 'pbd';
-  if (v === 'may') { go('may', { ma: 'M001', tab: 'bd' }); return; }
-  if (v === 'ch') { go('chuyen', { ma: q.get('ma') || 'VKY01' }); return; }
-  go('pbdIn', { ma: q.get('ma') || 'M001' }); await ngu(300);
-  const p = topV().p, nd = pcNguoiDS(); p.nhom = [0, 1, 2, 0].map((i, j) => (q.get('thieu') && j === 3 ? [] : [nd[i % nd.length].k])); render();
-  
-  if (v === 'in') { document.body.innerHTML = '<div style="width:794px;margin:0 auto;box-shadow:0 0 0 1px #ccc">' + pbdInHtml(p) + '</div>'; return; }
-  if (v === 'pdf') {
-    window.pdfGhep = (trang) => { document.body.style.background='#e5e7eb'; document.body.innerHTML = '<div id="pdfTrang" style="padding:8px 0">' + trang.map((t) => '<img src="' + t.jpg + '" style="width:' + (q.get('w') || 794) + 'px;display:block;margin:0 auto 12px;box-shadow:0 0 0 1px #999">').join('') + '</div>'; window.__soTrang = trang.length; return new Blob(['x']); };
-    document.querySelector('[data-act="pbdInGo"]').click();
-  }
+  S.f.scKy = q.get('ky') || 'all';
+  go('scDS', {});
 });
 </script></body>
 </html>
