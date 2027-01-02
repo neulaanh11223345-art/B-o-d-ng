@@ -516,7 +516,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .ntthem{display:flex;gap:8px;padding:10px 14px;align-items:center}.ntthem .inp{flex:1}
 .ntzh{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
 /* Bảng phân công công việc (v2.81) */
-.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}.pbdds{display:flex;flex-direction:column;gap:12px}.pbdnhom .nm{margin-bottom:4px}.pbdnhom .nm .zi{display:block}.pbdhm{display:flex;gap:8px;padding:3px 0;font-size:14px}.pbdhm>.mono{flex:0 0 30px;color:var(--ink2)}.pbdhm .zi{display:block}.pcchonds.pcbdds{max-height:36vh}.pcbdtag{display:inline-flex;align-items:center;gap:4px}.pcbdtag svg{width:13px;height:13px}
+.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}.pbdds{display:flex;flex-direction:column;gap:12px}.card.pbdnhom{margin-bottom:10px}.pbdnhom .pbdng{margin:6px 0 8px}.pbdnhom .nm{margin-bottom:4px}.pbdnhom .nm .zi{display:block}.pbdhm{display:flex;gap:8px;padding:3px 0;font-size:14px}.pbdhm>.mono{flex:0 0 30px;color:var(--ink2)}.pbdhm .zi{display:block}.pcchonds.pcbdds{max-height:36vh}.pcbdtag{display:inline-flex;align-items:center;gap:4px}.pcbdtag svg{width:13px;height:13px}
 .ntgio{margin:4px 0 10px}.ntgiom{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--soft)}
 .ntgiom .codv .inp{max-width:180px}.ntdat{color:var(--green);font-weight:600;margin-top:4px}
 .ngtmuc .stt{font:700 12.5px/1.5 var(--f-mono);color:var(--ink3)}
@@ -13570,20 +13570,23 @@ Object.assign(TX, {
   t_pbdIn: ['Phiếu bảo dưỡng máy in phun', '喷印机保养单'], pbdMo: ['Phiếu bảo dưỡng', '保养单'],
   pbdHT: ['Hệ thống máy in phun', '喷印系统'], pbdNgay: ['Ngày bảo dưỡng', '保养日期'], pbdNguoi: ['Người phụ trách', '负责人'],
   pbdHM: ['Hạng mục bảo dưỡng', '保养项目'], pbdIn: ['In / Lưu PDF', '打印 / 存PDF'],
-  pbdCanNguoi: ['Chọn ít nhất một người phụ trách', '请至少选择一名负责人'], pbdChuaNguoi: ['Chưa có danh sách nhân viên', '还没有员工名单'],
-  pbdHelp: ['Tích người phụ trách rồi bấm In / Lưu PDF. Phiếu in ra có dòng ký tên cho từng người đã chọn. Trên điện thoại app tạo file PDF (bấm Gửi / Lưu vào Tệp); trên máy tính mở hộp thoại in. Khổ A4 dọc.',
-    '勾选负责人后点击“打印 / 存PDF”。打印出的保养单为每位所选人员留有签名栏。手机上生成PDF文件（点发送 / 存储到文件）；电脑上打开打印对话框。A4竖版。']
+  pbdCanNguoiN: ['Chọn người phụ trách cho mục {n}', '请为第{n}项选择负责人'], pbdChuaNguoi: ['Chưa có danh sách nhân viên', '还没有员工名单'],
+  pbdLuu: ['Lưu phiếu · đã bảo dưỡng', '保存 · 已保养'], pbdLuuHoi: ['Lưu phiếu và ghi {m} đã bảo dưỡng ngày {d}?', '保存保养单并记录{m}已于{d}保养？'],
+  pbdNgaySau: ['Chưa đến ngày bảo dưỡng này, chưa lưu được', '尚未到保养日期，不能保存'], pbdDaLuu: ['Đã lưu phiếu, {m} đã ghi bảo dưỡng', '已保存，{m}已记录保养'],
+  pbdHelp: ['Chọn người phụ trách cho từng mục rồi bấm In / Lưu PDF. Phiếu in ra ghi tên người phụ trách và chỗ ký xác nhận ở từng mục, cuối phiếu có ô Người kiểm tra. Làm xong bấm Lưu phiếu: app ghi máy này đã bảo dưỡng ngày đó, như nút Xác nhận bảo dưỡng. Khổ A4 dọc.',
+    '为每一项选择负责人后点击“打印 / 存PDF”。打印出的保养单在每一项写明负责人并留签名确认栏，最后有检查人栏。完成后点击“保存”：系统记录该设备当天已保养，与“确认保养”相同。A4竖版。']
 });
 Object.assign(TITLES, { pbdIn: 't_pbdIn' });
 const laInPhun = (m) => !!m && chModOf(m) === 'inphun';
 const pbdMayDS = () => activeMay().filter(laInPhun).sort(sapMay);
-// Nháp theo máy (máy này): người phụ trách đã chọn lần trước
+// Nháp theo máy (máy này): người phụ trách của từng mục (v2.114.2: mỗi mục một / vài người)
 const pbdKho = () => store.get('bd_pbd', {}) || {};
-function pbdLuu(p) { const k = pbdKho(); k[p.ma] = { nguoi: p.nguoi }; store.set('bd_pbd', k); }
+function pbdLuuNhap(p) { const k = pbdKho(); k[p.ma] = { nhom: p.nhom }; store.set('bd_pbd', k); }
 function pbdNap(p) {
-  const d = pbdKho()[p.ma], ds = pcNguoiDS();
-  p.nguoi = d && Array.isArray(d.nguoi) ? d.nguoi.filter((k) => ds.some((n) => n.k === k)) : pcBDPhuTrach(S.V.byMa[p.ma]);
+  const d = pbdKho()[p.ma], ds = pcNguoiDS(), con = (a) => (Array.isArray(a) ? a.filter((k) => ds.some((n) => n.k === k)) : []);
+  p.nhom = PBD_IN.map((g, i) => con(d && Array.isArray(d.nhom) ? d.nhom[i] : []));
 }
+const pbdTen = (ks) => (ks || []).map(pcTen).filter((n) => n.ten);
 VIEWS.pbdIn = {
   html(p) {
     const ds = pbdMayDS();
@@ -13591,43 +13594,37 @@ VIEWS.pbdIn = {
     const m = S.V.byMa[p.ma];
     if (!m) return `<div class="card empty">${t('notFound')}</div>`;
     if (!p.ngay) p.ngay = TODAY();
-    if (!p.nguoi) pbdNap(p);
+    if (!p.nhom) pbdNap(p);
     const ng = pcNguoiDS(), nghi = (n) => { if (!n.id) return ''; const x = ddMa(p.ngay, n.id); return DD_NGHI.indexOf(x) >= 0 ? x : ''; };
     const tenMay = (x) => mh(x.ma) + ' · ' + x.ten + (x.tenPhu && x.tenPhu !== x.ten ? ' · ' + x.tenPhu : '');
+    const chips = (i) => (ng.length ? `<div class="chips">${ng.map((n) => { const x = nghi(n), on = p.nhom[i].indexOf(n.k) >= 0; return `<button type="button" class="chip${on ? ' on' : ''}${x ? ' pcnghi' : ''}" data-act="pbdNguoi" data-i="${i}" data-k="${esc(n.k)}"${x ? ` title="${esc(tp('dd_' + x))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${x ? ` <small>· ${esc(tv('dd_' + x))}</small>` : ''}</button>`; }).join('')}</div>`
+      : `<div class="note warn">${t('pbdChuaNguoi')}</div>`);
     let o = `<div class="card pad">${hoiDong('pbdHelp')}
       <label class="fld" style="margin-top:10px"><span>${t('pbdHT')}</span><select class="inp" id="pbdMa" data-chg="pbdMa">${(ds.indexOf(m) < 0 ? [m].concat(ds) : ds).map((x) => `<option value="${esc(x.ma)}"${x.ma === m.ma ? ' selected' : ''}>${esc(tenMay(x))}</option>`).join('')}</select></label>
-      <label class="fld"><span>${t('pbdNgay')}</span><input class="inp" type="date" id="pbdNgay" data-chg="pbdNgay" value="${esc(p.ngay)}"></label>
-      <div class="fld"><span>${t('pbdNguoi')}</span>${ng.length ? `<div class="chips">${ng.map((n) => { const x = nghi(n), on = p.nguoi.indexOf(n.k) >= 0; return `<button type="button" class="chip${on ? ' on' : ''}${x ? ' pcnghi' : ''}" data-act="pbdNguoi" data-k="${esc(n.k)}"${x ? ` title="${esc(tp('dd_' + x))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${x ? ` <small>· ${esc(tv('dd_' + x))}</small>` : ''}</button>`; }).join('')}</div>`
-        : `<div class="note warn">${t('pbdChuaNguoi')}</div>`}</div></div>`;
-    o += sec('pbdHM', PBD_IN.reduce((n, g) => n + g[2].length, 0)) + `<div class="card pad pbdds">${PBD_IN.map(([vi, zh, ds2], i) => `<div class="pbdnhom"><div class="nm"><b>${i + 1}. ${esc(vi)}</b><span class="zi" lang="zh-CN">${esc(zh)}</span></div>
-      ${ds2.map(([a, b], j) => `<div class="pbdhm"><span class="mono">${i + 1}.${j + 1}</span><div>${esc(a)}<span class="zi" lang="zh-CN">${esc(b)}</span></div></div>`).join('')}</div>`).join('')}</div>`;
+      <label class="fld"><span>${t('pbdNgay')}</span><input class="inp" type="date" id="pbdNgay" data-chg="pbdNgay" value="${esc(p.ngay)}"></label></div>`;
+    o += sec('pbdHM', PBD_IN.reduce((n, g) => n + g[2].length, 0)) + PBD_IN.map(([vi, zh, ds2], i) => `<div class="card pad pbdnhom">
+      <div class="nm"><b>${i + 1}. ${esc(vi)}</b><span class="zi" lang="zh-CN">${esc(zh)}</span></div>
+      <div class="fld pbdng"><span>${t('pbdNguoi')}</span>${chips(i)}</div>
+      ${ds2.map(([a, b], j) => `<div class="pbdhm"><span class="mono">${i + 1}.${j + 1}</span><div>${esc(a)}<span class="zi" lang="zh-CN">${esc(b)}</span></div></div>`).join('')}</div>`).join('');
     o += `<div class="err" id="pbdErr" hidden></div>
-      <div class="btns" style="margin-top:14px"><button type="button" class="btn pri" data-act="pbdInGo">${IC.print} ${t('pbdIn')}</button></div>`;
+      <div class="btns" style="margin-top:14px"><button type="button" class="btn pri" data-act="pbdInGo">${IC.print} ${t('pbdIn')}</button>
+      ${can('confirm') && m.hoatDong ? `<button type="button" class="btn g" data-act="pbdLuuGo">${IC.check} ${t('pbdLuu')}</button>` : ''}</div>`;
     return o;
   }
 };
-// Ô ký tên cuối phiếu: mỗi người phụ trách đã chọn một ô (tên Việt / Trung, chỗ ký), thêm ô Người kiểm tra; tối đa 4 ô một hàng
-function pbdKyHtml(ng) {
-  const o = ng.map((n) => ['Người phụ trách · 负责人', n.ten, n.zh]).concat([['Người kiểm tra · 检查人', '', '']]);
-  const c = o.length <= 4 ? o.length : 3, hang = [];
-  for (let i = 0; i < o.length; i += c) hang.push(o.slice(i, i + c));
-  const td = (x) => `<td style="border:1px solid #000;padding:2px 5px;vertical-align:top;width:${100 / c}%">
-      <div style="font-size:8.5pt;font-weight:700">${esc(x[0])}</div>
-      <div style="font-size:9.5pt;height:4.5mm">${esc(x[1])}${x[2] ? `<span style="font-size:8pt;color:#222" lang="zh-CN"> · ${esc(x[2])}</span>` : ''}</div>
-      <div style="height:10mm"></div><div style="border-top:1px dotted #000;font-size:7.5pt;text-align:center;color:#444">Ký tên · 签名</div></td>`;
-  return `<table style="border-collapse:collapse;width:100%;margin-top:3mm;table-layout:fixed"><tbody>${hang.map((h) => `<tr>${h.map(td).join('')}${h.length < c ? `<td style="width:${100 / c}%" colspan="${c - h.length}"></td>` : ''}</tr>`).join('')}</tbody></table>`;
-}
-// Tờ in A4 dọc: logo, tiêu đề Trung + Việt, hệ thống / chuyền / ngày, bảng hạng mục có ô hoàn thành, ô ký tên của từng người phụ trách
+// Tờ in A4 dọc: logo, tiêu đề Trung + Việt, hệ thống / chuyền / ngày, bảng hạng mục có ô hoàn thành;
+// dòng tiêu đề mỗi mục ghi người phụ trách và chỗ ký xác nhận; cuối phiếu ô Người kiểm tra
 function pbdInHtml(p) {
   const m = S.V.byMa[p.ma] || {}, w = wday(p.ngay);
   const hai2 = (vi, zh) => esc(vi || '') + (zh ? `<div style="font-size:8pt;color:#222" lang="zh-CN">${esc(zh)}</div>` : '');
   const B = 'border:1px solid #000;padding:1.5px 4px;vertical-align:middle;font-size:9pt;line-height:1.18;word-wrap:break-word';
   const H = 'border:1px solid #000;padding:2px 5px;font-size:9.5pt;font-weight:700;text-align:center;background:#D9E1F2;line-height:1.2';
   const L = 'border:1px solid #000;padding:2px 5px;font-size:9pt;font-weight:700;background:#F2F2F2;line-height:1.2';
+  const G = 'border:1px solid #000;padding:2px 4px;vertical-align:middle;background:#EEF2F8;line-height:1.2';
   const o = () => `<span style="display:inline-block;width:4mm;height:4mm;border:1.2px solid #000;vertical-align:middle"></span>`;
   const [tv0, tz0] = hai(m.ten, m.tenPhu);
   const ch = m.chuyen ? mh(m.chuyen) : '';
-  const ng = p.nguoi.map(pcTen).filter((n) => n.ten);
+  const nguoi = (i) => { const ns = pbdTen(p.nhom[i]); return `<div style="font-size:8.5pt;font-weight:400;margin-top:1px">Người phụ trách · 负责人: <b>${esc(ns.map((n) => n.ten).join(', '))}</b>${ns.some((n) => n.zh) ? ` <span lang="zh-CN">(${esc(ns.map((n) => n.zh || n.ten).join('，'))})</span>` : ''}</div>`; };
   return `<div class="pbdsheet" style="font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:#000;background:#fff;padding:8mm 12mm">
     <style>@media print{@page{size:A4 portrait;margin:0}.pbdsheet tr{break-inside:avoid;page-break-inside:avoid}.pbdsheet,.pbdsheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
     <div style="position:relative;min-height:11mm"><img src="${LOGO_FULL}" alt="Credible 可悦" style="height:10mm;width:auto;position:absolute;left:0;top:0">
@@ -13640,20 +13637,45 @@ function pbdInHtml(p) {
     <table style="border-collapse:collapse;width:100%;margin-top:2.5mm;table-layout:fixed">
       <colgroup><col style="width:6%"><col style="width:67%"><col style="width:9%"><col style="width:18%"></colgroup>
       <thead style="display:table-header-group"><tr>${[['STT', '序号'], ['Hạng mục bảo dưỡng', '保养项目'], ['Hoàn thành', '完成'], ['Ghi chú', '备注']].map((x) => `<th style="${H}">${x[0]}<br><span lang="zh-CN">${x[1]}</span></th>`).join('')}</tr></thead>
-      <tbody>${PBD_IN.map(([vi, zh, ds], i) => `<tr><td style="${B};text-align:center;font-weight:700;background:#EEF2F8">${i + 1}</td><td style="${B};font-weight:700;background:#EEF2F8" colspan="3">${esc(vi)} · <span lang="zh-CN">${esc(zh)}</span></td></tr>`
+      <tbody>${PBD_IN.map(([vi, zh, ds], i) => `<tr><td style="${G};text-align:center;font-weight:700;font-size:9.5pt">${i + 1}</td><td style="${G};font-size:9.5pt"><b>${esc(vi)} · <span lang="zh-CN">${esc(zh)}</span></b>${nguoi(i)}</td>
+          <td style="${G};vertical-align:top;height:8mm" colspan="2"><div style="font-size:7.5pt;color:#444">Ký xác nhận · 签名确认</div></td></tr>`
         + ds.map(([a, b], j) => `<tr><td style="${B};text-align:center">${i + 1}.${j + 1}</td><td style="${B}">${hai2(a, b)}</td><td style="${B};text-align:center">${o()}</td><td style="${B}"></td></tr>`).join('')).join('')}</tbody></table>
-    ${pbdKyHtml(ng)}</div>`;
+    <div style="display:flex;justify-content:flex-end;gap:8mm;margin-top:6mm;font-size:10pt;font-weight:700"><div>Người kiểm tra · 检查人: ____________________</div><div>Ký tên · 签名: ________________</div></div></div>`;
 }
+// Mục chưa có người phụ trách (số thứ tự từ 1), không thiếu thì 0
+const pbdThieu = (p) => p.nhom.findIndex((ks) => !pbdTen(ks).length) + 1;
+function pbdBaoLoi(h) { const fe = $('#pbdErr'); if (!fe) return; fe.innerHTML = h || ''; fe.hidden = !h; }
 Object.assign(ACT, {
   pbdMo: (el) => go('pbdIn', { ma: el.dataset.ma || '' }),
-  pbdMa: (el) => { const p = topV().p; p.ma = el.value; p.nguoi = null; render(); },
+  pbdMa: (el) => { const p = topV().p; p.ma = el.value; p.nhom = null; render(); },
   pbdNgay: (el) => { const p = topV().p; if (el.value) { p.ngay = el.value; render(); } },
-  pbdNguoi: (el) => { const p = topV().p, k = el.dataset.k, j = p.nguoi.indexOf(k); if (j >= 0) p.nguoi.splice(j, 1); else p.nguoi.push(k); pbdLuu(p); render(); },
+  pbdNguoi: (el) => {
+    const p = topV().p, ks = p.nhom[+el.dataset.i]; if (!ks) return;
+    const k = el.dataset.k, j = ks.indexOf(k); if (j >= 0) ks.splice(j, 1); else ks.push(k);
+    pbdLuuNhap(p); const y = window.scrollY; render(); window.scrollTo(0, y);
+  },
   pbdInGo: async () => {
-    const p = topV().p, fe = $('#pbdErr');
-    if (!p.nguoi.map(pcTen).some((n) => n.ten)) { if (fe) { fe.innerHTML = t('pbdCanNguoi'); fe.hidden = false; } return; }
-    if (fe) fe.hidden = true;
+    const p = topV().p, n = pbdThieu(p);
+    if (n) { pbdBaoLoi(t('pbdCanNguoiN', { n })); return; }
+    pbdBaoLoi('');
     await inGiay(pbdInHtml(p), 'Phieu-bao-duong-may-in-phun_' + String(mh(p.ma)).replace(/[^\w.-]+/g, '-') + '_' + p.ngay + '.pdf');
+  },
+  // Lưu phiếu (v2.114.2): ghi máy đã bảo dưỡng ngày đó, như nút Xác nhận bảo dưỡng (không cần máy chủ mới)
+  pbdLuuGo: async (el) => {
+    const p = topV().p, m = S.V.byMa[p.ma], n = pbdThieu(p); if (!m) return;
+    if (n) { pbdBaoLoi(t('pbdCanNguoiN', { n })); return; }
+    if (p.ngay > TODAY()) { pbdBaoLoi(t('pbdNgaySau')); return; }
+    pbdBaoLoi('');
+    if (!confirm(tp('pbdLuuHoi', { m: mh(m.ma), d: fmtD(p.ngay) }))) return;
+    const ten = [];
+    p.nhom.forEach((ks) => pbdTen(ks).forEach((x) => { if (ten.indexOf(x.ten) < 0) ten.push(x.ten); }));
+    const ghiChu = 'Phiếu bảo dưỡng máy in phun · 喷印机保养单\n' + PBD_IN.map(([vi, zh], i) => (i + 1) + '. ' + vi + ' · ' + zh + ': ' + pbdTen(p.nhom[i]).map((x) => x.ten).join(', ')).join('\n');
+    el.disabled = true;
+    const r = await send('confirm', { ma: m.ma, ngay: p.ngay, nguoi: ten.join(', ').slice(0, 150), ghiChu: ghiChu.slice(0, 500) });
+    el.disabled = false;
+    if (r.err) { pbdBaoLoi(errMsg(r.err)); return; }
+    toast(r.queued ? t('savedLocal') : t('pbdDaLuu', { m: mh(m.ma) }));
+    render();
   }
 });
 function giaoWorkbook() {
