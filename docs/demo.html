@@ -516,7 +516,7 @@ table.cal tr.grp th.nmc{background:var(--bg);font-size:12px;color:var(--ink2);fo
 .ntthem{display:flex;gap:8px;padding:10px 14px;align-items:center}.ntthem .inp{flex:1}
 .ntzh{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.35}
 /* Bảng phân công công việc (v2.81) */
-.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}.pcchonds.pcbdds{max-height:36vh}.pcbdtag{display:inline-flex;align-items:center;gap:4px}.pcbdtag svg{width:13px;height:13px}
+.pcrow{margin-bottom:10px}.pcchonds{max-height:52vh;overflow:auto}.pcchon{cursor:pointer;gap:10px}.pcchon input{width:20px;height:20px;flex:none}.pcchon.co{opacity:.6}.pch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.chip.pcnghi{opacity:.6;border-style:dashed}.pbdds{display:flex;flex-direction:column;gap:12px}.pbdnhom .nm{margin-bottom:4px}.pbdnhom .nm .zi{display:block}.pbdhm{display:flex;gap:8px;padding:3px 0;font-size:14px}.pbdhm>.mono{flex:0 0 30px;color:var(--ink2)}.pbdhm .zi{display:block}.pcchonds.pcbdds{max-height:36vh}.pcbdtag{display:inline-flex;align-items:center;gap:4px}.pcbdtag svg{width:13px;height:13px}
 .ntgio{margin:4px 0 10px}.ntgiom{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--soft)}
 .ntgiom .codv .inp{max-width:180px}.ntdat{color:var(--green);font-weight:600;margin-top:4px}
 .ngtmuc .stt{font:700 12.5px/1.5 var(--f-mono);color:var(--ink3)}
@@ -2139,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "";
 const MODE = "demo";
-const APP_VER = "2.113.0";
+const APP_VER = "2.114.0";
 const DemoBackend = (function () {
 // ===== Giả lập dịch vụ Google Apps Script (dùng cho bản xem thử và kiểm tra) =====
 // SpreadsheetApp, CacheService, LockService, PropertiesService, Utilities,
@@ -2543,7 +2543,7 @@ var DriveApp = (function () {
  * Số điện từ file Excel (DL_EXCEL ở cuối file) tự nhập một lần khi app tải dữ liệu lần đầu.
  * Muốn nhập lại tay: chọn hàm nhapLaiSoDienExcel → Chạy (số đã có không bị ghi đè, không tạo trùng).
  */
-var PHIEN_BAN = '2.113.0';
+var PHIEN_BAN = '2.114.0';
 var TZ = 'Asia/Ho_Chi_Minh';
 var HAN_PHIEN_NGAY = 30;           // đăng nhập giữ 30 ngày
 var LUI_TOI_DA = 366;              // xác nhận lùi ngày tối đa
@@ -12379,6 +12379,7 @@ VIEWS.may = {
       o += hmSection(m);
       if (m.hoatDong) o += sec('plan') + `<div class="card pad"><div class="dates">${nextPlans(m, 6).map((d) => `<span>${fmtD(d)}</span>`).join('')}</div></div>`;
       if (m.hoatDong && can('confirm')) o += `<div class="btns" style="margin-top:12px"><button class="btn g" data-act="xn" data-ma="${esc(m.ma)}">${IC.check} ${t('confirmBD')}</button>${can('giaoviec') ? `<button class="btn ghost" data-act="cvNewBD" data-ma="${esc(m.ma)}">${IC.user} ${t('cvGiaoBD')}</button>` : ''}</div>`;
+      if (laInPhun(m)) o += `<div class="btns" style="margin-top:12px"><button class="btn ghost" data-act="pbdMo" data-ma="${esc(m.ma)}">${IC.print} ${t('pbdMo')}</button></div>`;
     } else {
       // Lịch sử chung: bảo dưỡng + công việc (sửa chữa…) của máy, mới nhất lên trên
       const ev = h.map((x) => ({ d: x.ngay + ' ' + (x.thoiGian || '').slice(11), html: hRow(x, false) }))
@@ -21814,6 +21815,119 @@ Object.assign(ACT, {
     if (n < 0) toast(t('pcDichLoi'), true);
     el.disabled = false; render();
     await inGiay(pcvInHtml(f), 'Phan-cong-cong-viec_' + f.ngay + '.pdf', { ngang: true });
+  }
+});
+// ===================== Phiếu bảo dưỡng máy in phun · 喷印机保养单 (v2.114) =====================
+// Nội dung do bộ phận thiết bị soạn (02/01/2027), 4 nhóm hạng mục. Mở từ máy in phun → tab Bảo dưỡng → Phiếu bảo dưỡng.
+// Chọn hệ thống, ngày, tích người phụ trách rồi In / Lưu PDF; mỗi người phụ trách có một dòng để ký tên trên phiếu.
+// Chỉ lưu nháp (người đã chọn) trên máy này, không gửi lên máy chủ.
+const PBD_IN = [
+  ['Đầu in phun', '喷印头', [
+    ['Vệ sinh sạch sẽ đầu in phun', '清洁干净喷印头'],
+    ['Thay lọc đầu in và lọc internal đầu in', '更换喷印头过滤器及喷印头内部过滤器'],
+    ['Kiểm tra gioong làm kín', '检查密封圈'],
+    ['Kiểm tra giắc cắm đầu in', '检查喷印头插头']]],
+  ['Dây khí chân không, ống mực, encoder', '真空气管、墨管、编码器', [
+    ['Kiểm tra dây khí chân không có bị hỏng, rò rỉ, tắc mực hay không (nếu có thì thay)', '检查真空气管有无损坏、泄漏、被墨水堵塞（如有则更换）'],
+    ['Kiểm tra dây ống mực xem đã được cố định chưa, có bị rò rỉ mực hay ống có bị rách không', '检查墨管是否已固定，有无漏墨，墨管有无破裂'],
+    ['Kiểm tra dây ống mực có bị cọ sát vào các dây đai truyền động không', '检查墨管有无与传动皮带摩擦'],
+    ['Encoder có được vặn chặt hay không (quay thử xem có bị trượt encoder không)', '编码器是否拧紧（转动测试编码器有无打滑）'],
+    ['Cáp encoder có được đi gọn không', '编码器线缆是否布线整齐']]],
+  ['Tủ điều khiển máy in', '喷印机控制柜', [
+    ['Vệ sinh sạch sẽ tủ điều khiển máy in', '清洁干净喷印机控制柜'],
+    ['Kiểm tra và vệ sinh hút bụi bên trong tủ', '检查柜内并吸尘清洁'],
+    ['Kiểm tra, vệ sinh dàn lạnh điều hòa tủ', '检查、清洁电柜空调蒸发器'],
+    ['Kiểm tra và đổ nước điều hòa', '检查并倒掉空调积水']]],
+  ['Máy bơm mực màu xanh và màu tím', '蓝色、紫色墨泵', [
+    ['Vệ sinh sạch sẽ máy bơm mực', '清洁干净墨泵'],
+    ['Mở bảng mạch và động cơ rồi vệ sinh', '打开电路板和电机进行清洁'],
+    ['Xả hết mực hiện có ra ngoài, sau đó vệ sinh sạch sẽ bên trong buồng mực. Chú ý vệ sinh không để buồng mực dính bụi bẩn từ bên ngoài vào', '排空现有墨水，然后清洁干净墨腔内部。清洁时注意不要让外部灰尘污物进入墨腔'],
+    ['Thay bộ lọc của máy bơm mực', '更换墨泵过滤器'],
+    ['Kiểm tra gioong phớt', '检查密封垫、油封'],
+    ['Sau khi vệ sinh, cho mực cũ vào và xả lại một lần nữa cho sạch sẽ', '清洁后加入旧墨水再冲洗排放一次，确保干净'],
+    ['Cho mực vào và bật máy in chạy thử', '加入墨水，开启喷印机试运行']]]
+];
+Object.assign(TX, {
+  t_pbdIn: ['Phiếu bảo dưỡng máy in phun', '喷印机保养单'], pbdMo: ['Phiếu bảo dưỡng', '保养单'],
+  pbdHT: ['Hệ thống máy in phun', '喷印系统'], pbdNgay: ['Ngày bảo dưỡng', '保养日期'], pbdNguoi: ['Người phụ trách', '负责人'],
+  pbdHM: ['Hạng mục bảo dưỡng', '保养项目'], pbdIn: ['In / Lưu PDF', '打印 / 存PDF'],
+  pbdCanNguoi: ['Chọn ít nhất một người phụ trách', '请至少选择一名负责人'], pbdChuaNguoi: ['Chưa có danh sách nhân viên', '还没有员工名单'],
+  pbdHelp: ['Tích người phụ trách rồi bấm In / Lưu PDF. Phiếu in ra có dòng ký tên cho từng người đã chọn. Trên điện thoại app tạo file PDF (bấm Gửi / Lưu vào Tệp); trên máy tính mở hộp thoại in. Khổ A4 dọc.',
+    '勾选负责人后点击“打印 / 存PDF”。打印出的保养单为每位所选人员留有签名栏。手机上生成PDF文件（点发送 / 存储到文件）；电脑上打开打印对话框。A4竖版。']
+});
+Object.assign(TITLES, { pbdIn: 't_pbdIn' });
+const laInPhun = (m) => !!m && chModOf(m) === 'inphun';
+const pbdMayDS = () => activeMay().filter(laInPhun).sort(sapMay);
+// Nháp theo máy (máy này): người phụ trách đã chọn lần trước
+const pbdKho = () => store.get('bd_pbd', {}) || {};
+function pbdLuu(p) { const k = pbdKho(); k[p.ma] = { nguoi: p.nguoi }; store.set('bd_pbd', k); }
+function pbdNap(p) {
+  const d = pbdKho()[p.ma], ds = pcNguoiDS();
+  p.nguoi = d && Array.isArray(d.nguoi) ? d.nguoi.filter((k) => ds.some((n) => n.k === k)) : pcBDPhuTrach(S.V.byMa[p.ma]);
+}
+VIEWS.pbdIn = {
+  html(p) {
+    const ds = pbdMayDS();
+    if (!p.ma || !S.V.byMa[p.ma]) p.ma = (ds[0] || {}).ma || '';
+    const m = S.V.byMa[p.ma];
+    if (!m) return `<div class="card empty">${t('notFound')}</div>`;
+    if (!p.ngay) p.ngay = TODAY();
+    if (!p.nguoi) pbdNap(p);
+    const ng = pcNguoiDS(), nghi = (n) => { if (!n.id) return ''; const x = ddMa(p.ngay, n.id); return DD_NGHI.indexOf(x) >= 0 ? x : ''; };
+    const tenMay = (x) => mh(x.ma) + ' · ' + x.ten + (x.tenPhu && x.tenPhu !== x.ten ? ' · ' + x.tenPhu : '');
+    let o = `<div class="card pad">${hoiDong('pbdHelp')}
+      <label class="fld" style="margin-top:10px"><span>${t('pbdHT')}</span><select class="inp" id="pbdMa" data-chg="pbdMa">${(ds.indexOf(m) < 0 ? [m].concat(ds) : ds).map((x) => `<option value="${esc(x.ma)}"${x.ma === m.ma ? ' selected' : ''}>${esc(tenMay(x))}</option>`).join('')}</select></label>
+      <label class="fld"><span>${t('pbdNgay')}</span><input class="inp" type="date" id="pbdNgay" data-chg="pbdNgay" value="${esc(p.ngay)}"></label>
+      <div class="fld"><span>${t('pbdNguoi')}</span>${ng.length ? `<div class="chips">${ng.map((n) => { const x = nghi(n), on = p.nguoi.indexOf(n.k) >= 0; return `<button type="button" class="chip${on ? ' on' : ''}${x ? ' pcnghi' : ''}" data-act="pbdNguoi" data-k="${esc(n.k)}"${x ? ` title="${esc(tp('dd_' + x))}"` : ''}>${esc(n.ten)}${n.zh ? ` <span class="zi" lang="zh-CN">${esc(n.zh)}</span>` : ''}${x ? ` <small>· ${esc(tv('dd_' + x))}</small>` : ''}</button>`; }).join('')}</div>`
+        : `<div class="note warn">${t('pbdChuaNguoi')}</div>`}</div></div>`;
+    o += sec('pbdHM', PBD_IN.reduce((n, g) => n + g[2].length, 0)) + `<div class="card pad pbdds">${PBD_IN.map(([vi, zh, ds2], i) => `<div class="pbdnhom"><div class="nm"><b>${i + 1}. ${esc(vi)}</b><span class="zi" lang="zh-CN">${esc(zh)}</span></div>
+      ${ds2.map(([a, b], j) => `<div class="pbdhm"><span class="mono">${i + 1}.${j + 1}</span><div>${esc(a)}<span class="zi" lang="zh-CN">${esc(b)}</span></div></div>`).join('')}</div>`).join('')}</div>`;
+    o += `<div class="err" id="pbdErr" hidden></div>
+      <div class="btns" style="margin-top:14px"><button type="button" class="btn pri" data-act="pbdInGo">${IC.print} ${t('pbdIn')}</button></div>`;
+    return o;
+  }
+};
+// Tờ in A4 dọc: logo, tiêu đề Trung + Việt, hệ thống / chuyền / ngày, bảng hạng mục có ô hoàn thành, dòng ký tên của từng người phụ trách
+function pbdInHtml(p) {
+  const m = S.V.byMa[p.ma] || {}, w = wday(p.ngay);
+  const hai2 = (vi, zh) => esc(vi || '') + (zh ? `<div style="font-size:9.5pt;color:#222;margin-top:1px" lang="zh-CN">${esc(zh)}</div>` : '');
+  const B = 'border:1px solid #000;padding:3.5px 6px;vertical-align:middle;font-size:10.5pt;line-height:1.3;word-wrap:break-word';
+  const H = 'border:1px solid #000;padding:4px 6px;font-size:10.5pt;font-weight:700;text-align:center;background:#D9E1F2;line-height:1.25';
+  const L = 'border:1px solid #000;padding:4px 6px;font-size:10pt;font-weight:700;background:#F2F2F2;width:17%;line-height:1.25';
+  const o = (x) => `<span style="display:inline-block;width:4.5mm;height:4.5mm;border:1.2px solid #000"></span>`;
+  const [tv0, tz0] = hai(m.ten, m.tenPhu);
+  const ch = m.chuyen ? mh(m.chuyen) : '';
+  const ng = p.nguoi.map(pcTen).filter((n) => n.ten);
+  return `<div class="pbdsheet" style="font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;color:#000;background:#fff;padding:10mm 12mm">
+    <style>@media print{@page{size:A4 portrait;margin:0}.pbdsheet tr{break-inside:avoid;page-break-inside:avoid}.pbdsheet,.pbdsheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+    <div><img src="${LOGO_FULL}" alt="Credible 可悦" style="height:12mm;width:auto"></div>
+    <div style="text-align:center;font-size:17pt;font-weight:700;margin-top:2mm" lang="zh-CN">喷印机保养单</div>
+    <div style="text-align:center;font-size:12.5pt;font-weight:700;margin-top:1mm">PHIẾU BẢO DƯỠNG MÁY IN PHUN</div>
+    <table style="border-collapse:collapse;width:100%;margin-top:4mm;table-layout:fixed"><tbody>
+      <tr><td style="${L}">Hệ thống<br><span lang="zh-CN">喷印系统</span></td><td style="${B}" colspan="3">${hai2(tv0 + (m.ma ? ' (' + mh(m.ma) + ')' : ''), tz0 && tz0 !== tv0 ? tz0 : '')}</td></tr>
+      <tr><td style="${L}">Chuyền<br><span lang="zh-CN">产线</span></td><td style="${B}">${esc(ch)}</td>
+        <td style="${L}">Ngày bảo dưỡng<br><span lang="zh-CN">保养日期</span></td><td style="${B}">${esc(fmtD(p.ngay))} (${WD_VI_F[w]} · ${WD_ZH_F[w]})</td></tr></tbody></table>
+    <table style="border-collapse:collapse;width:100%;margin-top:3mm;table-layout:fixed">
+      <colgroup><col style="width:7%"><col style="width:57%"><col style="width:11%"><col style="width:25%"></colgroup>
+      <thead style="display:table-header-group"><tr>${[['STT', '序号'], ['Hạng mục bảo dưỡng', '保养项目'], ['Hoàn thành', '完成'], ['Ghi chú', '备注']].map((x) => `<th style="${H}">${x[0]}<br><span lang="zh-CN">${x[1]}</span></th>`).join('')}</tr></thead>
+      <tbody>${PBD_IN.map(([vi, zh, ds], i) => `<tr><td style="${B};text-align:center;font-weight:700;background:#EEF2F8">${i + 1}</td><td style="${B};font-weight:700;background:#EEF2F8" colspan="3">${esc(vi)} · <span lang="zh-CN">${esc(zh)}</span></td></tr>`
+        + ds.map(([a, b], j) => `<tr><td style="${B};text-align:center">${i + 1}.${j + 1}</td><td style="${B}">${hai2(a, b)}</td><td style="${B};text-align:center">${o()}</td><td style="${B}"></td></tr>`).join('')).join('')}</tbody></table>
+    <table style="border-collapse:collapse;width:100%;margin-top:5mm;table-layout:fixed">
+      <colgroup><col style="width:7%"><col style="width:48%"><col style="width:45%"></colgroup>
+      <thead><tr><th style="${H}">STT<br><span lang="zh-CN">序号</span></th><th style="${H}">Người phụ trách<br><span lang="zh-CN">负责人</span></th><th style="${H}">Ký tên<br><span lang="zh-CN">签名</span></th></tr></thead>
+      <tbody>${ng.map((n, i) => `<tr><td style="${B};text-align:center;height:13mm">${i + 1}</td><td style="${B}">${hai2(n.ten, n.zh)}</td><td style="${B}"></td></tr>`).join('')}</tbody></table>
+    <div style="display:flex;justify-content:flex-end;margin-top:8mm;font-size:11pt;font-weight:700"><div>Người kiểm tra · 检查人: ______________________</div></div></div>`;
+}
+Object.assign(ACT, {
+  pbdMo: (el) => go('pbdIn', { ma: el.dataset.ma || '' }),
+  pbdMa: (el) => { const p = topV().p; p.ma = el.value; p.nguoi = null; render(); },
+  pbdNgay: (el) => { const p = topV().p; if (el.value) { p.ngay = el.value; render(); } },
+  pbdNguoi: (el) => { const p = topV().p, k = el.dataset.k, j = p.nguoi.indexOf(k); if (j >= 0) p.nguoi.splice(j, 1); else p.nguoi.push(k); pbdLuu(p); render(); },
+  pbdInGo: async () => {
+    const p = topV().p, fe = $('#pbdErr');
+    if (!p.nguoi.map(pcTen).some((n) => n.ten)) { if (fe) { fe.innerHTML = t('pbdCanNguoi'); fe.hidden = false; } return; }
+    if (fe) fe.hidden = true;
+    await inGiay(pbdInHtml(p), 'Phieu-bao-duong-may-in-phun_' + String(mh(p.ma)).replace(/[^\w.-]+/g, '-') + '_' + p.ngay + '.pdf');
   }
 });
 function giaoWorkbook() {
