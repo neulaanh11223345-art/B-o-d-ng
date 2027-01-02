@@ -2139,7 +2139,7 @@ const XW = (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzyfoIi9E0cSMIIcaXTQra0CBWSd8MBhrItcfTcUhatgNnep3IFSLyaU8oQS2-_cQlNKA/exec";
 const MODE = "live";
-const APP_VER = "2.114.2";
+const APP_VER = "2.114.3";
 const DemoBackend = null;
 
 const IS_DEMO = MODE === 'demo';
@@ -13543,31 +13543,32 @@ Object.assign(ACT, {
 // Nội dung do bộ phận thiết bị soạn (02/01/2027), 4 nhóm hạng mục. Mở từ máy in phun → tab Bảo dưỡng → Phiếu bảo dưỡng.
 // Chọn hệ thống, ngày, tích người phụ trách rồi In / Lưu PDF; mỗi người phụ trách có một dòng để ký tên trên phiếu.
 // Chỉ lưu nháp (người đã chọn) trên máy này, không gửi lên máy chủ.
+// Thứ tự mục theo Kai 02/01/2027: buồng mực → tủ điều khiển → dây khí, ống mực, encoder → đầu in phun
 const PBD_IN = [
-  ['Đầu in phun', '喷印头', [
-    ['Vệ sinh sạch sẽ đầu in phun', '清洁干净喷印头'],
-    ['Thay lọc đầu in và lọc internal đầu in', '更换喷印头过滤器及喷印头内部过滤器'],
-    ['Kiểm tra gioong làm kín', '检查密封圈'],
-    ['Kiểm tra giắc cắm đầu in', '检查喷印头插头']]],
-  ['Dây khí chân không, ống mực, encoder', '真空气管、墨管、编码器', [
-    ['Kiểm tra dây khí chân không có bị hỏng, rò rỉ, tắc mực hay không (nếu có thì thay)', '检查真空气管有无损坏、泄漏、被墨水堵塞（如有则更换）'],
-    ['Kiểm tra dây ống mực xem đã được cố định chưa, có bị rò rỉ mực hay ống có bị rách không', '检查墨管是否已固定，有无漏墨，墨管有无破裂'],
-    ['Kiểm tra dây ống mực có bị cọ sát vào các dây đai truyền động không', '检查墨管有无与传动皮带摩擦'],
-    ['Encoder có được vặn chặt hay không (quay thử xem có bị trượt encoder không)', '编码器是否拧紧（转动测试编码器有无打滑）'],
-    ['Cáp encoder có được đi gọn không', '编码器线缆是否布线整齐']]],
-  ['Tủ điều khiển máy in', '喷印机控制柜', [
-    ['Vệ sinh sạch sẽ tủ điều khiển máy in', '清洁干净喷印机控制柜'],
-    ['Kiểm tra và vệ sinh hút bụi bên trong tủ', '检查柜内并吸尘清洁'],
-    ['Kiểm tra, vệ sinh dàn lạnh điều hòa tủ', '检查、清洁电柜空调蒸发器'],
-    ['Kiểm tra và đổ nước điều hòa', '检查并倒掉空调积水']]],
-  ['Máy bơm mực màu xanh và màu tím', '蓝色、紫色墨泵', [
+  ['Buồng mực màu xanh và màu tím', '蓝色、紫色墨腔', [
     ['Vệ sinh sạch sẽ máy bơm mực', '清洁干净墨泵'],
     ['Mở bảng mạch và động cơ rồi vệ sinh', '打开电路板和电机进行清洁'],
     ['Xả hết mực hiện có ra ngoài, sau đó vệ sinh sạch sẽ bên trong buồng mực. Chú ý vệ sinh không để buồng mực dính bụi bẩn từ bên ngoài vào', '排空现有墨水，然后清洁干净墨腔内部。清洁时注意不要让外部灰尘污物进入墨腔'],
     ['Thay bộ lọc của máy bơm mực', '更换墨泵过滤器'],
     ['Kiểm tra gioong phớt', '检查密封垫、油封'],
     ['Sau khi vệ sinh, cho mực cũ vào và xả lại một lần nữa cho sạch sẽ', '清洁后加入旧墨水再冲洗排放一次，确保干净'],
-    ['Cho mực vào và bật máy in chạy thử', '加入墨水，开启喷印机试运行']]]
+    ['Cho mực vào và bật máy in chạy thử', '加入墨水，开启喷印机试运行']]],
+  ['Tủ điều khiển máy in', '喷印机控制柜', [
+    ['Vệ sinh sạch sẽ tủ điều khiển máy in', '清洁干净喷印机控制柜'],
+    ['Kiểm tra và vệ sinh hút bụi bên trong tủ', '检查柜内并吸尘清洁'],
+    ['Kiểm tra, vệ sinh dàn lạnh điều hòa tủ', '检查、清洁电柜空调蒸发器'],
+    ['Kiểm tra và đổ nước điều hòa', '检查并倒掉空调积水']]],
+  ['Dây khí chân không, ống mực, encoder', '真空气管、墨管、编码器', [
+    ['Kiểm tra dây khí chân không có bị hỏng, rò rỉ, tắc mực hay không (nếu có thì thay)', '检查真空气管有无损坏、泄漏、被墨水堵塞（如有则更换）'],
+    ['Kiểm tra dây ống mực xem đã được cố định chưa, có bị rò rỉ mực hay ống có bị rách không', '检查墨管是否已固定，有无漏墨，墨管有无破裂'],
+    ['Kiểm tra dây ống mực có bị cọ sát vào các dây đai truyền động không', '检查墨管有无与传动皮带摩擦'],
+    ['Encoder có được vặn chặt hay không (quay thử xem có bị trượt encoder không)', '编码器是否拧紧（转动测试编码器有无打滑）'],
+    ['Cáp encoder có được đi gọn không', '编码器线缆是否布线整齐']]],
+  ['Đầu in phun', '喷印头', [
+    ['Vệ sinh sạch sẽ đầu in phun', '清洁干净喷印头'],
+    ['Thay lọc đầu in và lọc internal đầu in', '更换喷印头过滤器及喷印头内部过滤器'],
+    ['Kiểm tra gioong làm kín', '检查密封圈'],
+    ['Kiểm tra giắc cắm đầu in', '检查喷印头插头']]]
 ];
 Object.assign(TX, {
   t_pbdIn: ['Phiếu bảo dưỡng máy in phun', '喷印机保养单'], pbdMo: ['Phiếu bảo dưỡng', '保养单'],
@@ -13584,10 +13585,12 @@ const laInPhun = (m) => !!m && chModOf(m) === 'inphun';
 const pbdMayDS = () => activeMay().filter(laInPhun).sort(sapMay);
 // Nháp theo máy (máy này): người phụ trách của từng mục (v2.114.2: mỗi mục một / vài người)
 const pbdKho = () => store.get('bd_pbd', {}) || {};
-function pbdLuuNhap(p) { const k = pbdKho(); k[p.ma] = { nhom: p.nhom }; store.set('bd_pbd', k); }
+function pbdLuuNhap(p) { const k = pbdKho(); k[p.ma] = { nhom: p.nhom, v: 2 }; store.set('bd_pbd', k); }
 function pbdNap(p) {
   const d = pbdKho()[p.ma], ds = pcNguoiDS(), con = (a) => (Array.isArray(a) ? a.filter((k) => ds.some((n) => n.k === k)) : []);
-  p.nhom = PBD_IN.map((g, i) => con(d && Array.isArray(d.nhom) ? d.nhom[i] : []));
+  // Nháp trước v2.114.3 lưu theo thứ tự mục cũ (1-2-3-4) → đảo lại cho khớp thứ tự mới
+  const cu = d && Array.isArray(d.nhom) ? (d.v === 2 ? d.nhom : d.nhom.slice().reverse()) : [];
+  p.nhom = PBD_IN.map((g, i) => con(cu[i]));
 }
 const pbdTen = (ks) => (ks || []).map(pcTen).filter((n) => n.ten);
 VIEWS.pbdIn = {
