@@ -21922,11 +21922,9 @@ function pbdInHtml(p) {
       <colgroup><col style="width:6%"><col style="width:67%"><col style="width:9%"><col style="width:18%"></colgroup>
       <thead style="display:table-header-group"><tr>${[['STT', '序号'], ['Hạng mục bảo dưỡng', '保养项目'], ['Hoàn thành', '完成'], ['Ghi chú', '备注']].map((x) => `<th style="${H}">${x[0]}<br><span lang="zh-CN">${x[1]}</span></th>`).join('')}</tr></thead>
       <tbody>${PBD_IN.map(([vi, zh, ds], i) => `<tr><td style="${G};text-align:center;font-weight:700;font-size:9.5pt">${i + 1}</td><td style="${G};font-size:9.5pt"><b>${esc(vi)} · <span lang="zh-CN">${esc(zh)}</span></b>${nguoi(i)}</td>
-          <td style="${G};vertical-align:top;height:9mm" colspan="2"><div style="font-size:7.5pt;color:#444">Ký xác nhận · 签名确认</div></td></tr>`
+          <td style="${G};vertical-align:top;height:8mm" colspan="2"><div style="font-size:7.5pt;color:#444">Ký xác nhận · 签名确认</div></td></tr>`
         + ds.map(([a, b], j) => `<tr><td style="${B};text-align:center">${i + 1}.${j + 1}</td><td style="${B}">${hai2(a, b)}</td><td style="${B};text-align:center">${o()}</td><td style="${B}"></td></tr>`).join('')).join('')}</tbody></table>
-    <table style="border-collapse:collapse;width:100%;margin-top:3mm;table-layout:fixed"><tbody><tr><td style="width:60%"></td>
-      <td style="border:1px solid #000;padding:2px 5px;vertical-align:top"><div style="font-size:8.5pt;font-weight:700">Người kiểm tra · 检查人</div><div style="height:12mm"></div>
-        <div style="border-top:1px dotted #000;font-size:7.5pt;text-align:center;color:#444">Ký tên · 签名</div></td></tr></tbody></table></div>`;
+    <div style="display:flex;justify-content:flex-end;gap:8mm;margin-top:6mm;font-size:10pt;font-weight:700"><div>Người kiểm tra · 检查人: ____________________</div><div>Ký tên · 签名: ________________</div></div></div>`;
 }
 // Mục chưa có người phụ trách (số thứ tự từ 1), không thiếu thì 0
 const pbdThieu = (p) => p.nhom.findIndex((ks) => !pbdTen(ks).length) + 1;
