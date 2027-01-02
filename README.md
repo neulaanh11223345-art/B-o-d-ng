@@ -105,7 +105,7 @@ Cách gợi ý là dùng GitHub Pages, miễn phí và có https (iPhone bắt b
 
 - Mở một **hệ thống máy in phun** → tab **Bảo dưỡng** → nút **Phiếu bảo dưỡng 保养单**.
 - Trong màn phiếu: chọn hệ thống (đổi được sang chuyền khác), ngày bảo dưỡng, rồi tích **người phụ trách** (danh sách nhân viên như Bảng phân công; người nghỉ ngày đó có ghi chú). Lần đầu app chọn sẵn theo ô Người phụ trách của máy; lần sau nhớ người đã tích (lưu trên máy này).
-- Bấm **In / Lưu PDF**: tờ A4 dọc song ngữ, có logo, 4 nhóm 20 hạng mục (đầu in phun; dây khí chân không, ống mực, encoder; tủ điều khiển máy in; máy bơm mực xanh, tím), ô Hoàn thành và cột Ghi chú. Cuối phiếu mỗi người phụ trách đã tích có một dòng để ký tên, thêm dòng Người kiểm tra. Chưa tích ai thì app nhắc, không in.
+- Bấm **In / Lưu PDF**: tờ A4 dọc song ngữ, có logo, 4 nhóm 20 hạng mục (đầu in phun; dây khí chân không, ống mực, encoder; tủ điều khiển máy in; máy bơm mực xanh, tím), ô Hoàn thành và cột Ghi chú. Cuối phiếu mỗi người phụ trách đã tích có một ô ghi tên (Việt, Trung) và chỗ ký, thêm ô Người kiểm tra; cả phiếu vừa một trang A4. Chưa tích ai thì app nhắc, không in.
 - Trên điện thoại app tạo file PDF (Gửi / Lưu vào Tệp); trên máy tính mở hộp thoại in.
 - **Cách cập nhật**: đăng lại app (thư mục `docs/`), đóng hẳn app rồi mở lại. Code.gs chỉ đổi số phiên bản, không cần dán lại.
 
